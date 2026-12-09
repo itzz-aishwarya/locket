@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { render } from 'preact';
-import { STAGE_H, STAGE_PAD, STAGE_W } from './constants';
+import { measureStage, STAGE_H, STAGE_W } from './constants';
 import { createGame } from './game/createGame';
 import { initSound } from './lib/sound';
 import { watchForUpdates } from './lib/update';
@@ -13,8 +13,6 @@ import './ui/pixel.css';
 // when the phone is upright, drawn turned 90° (see orientation.ts).
 // While a text field has focus the keyboard shrinks the window, so the layout is frozen until typing ends.
 const root = document.getElementById('root')!;
-document.documentElement.style.setProperty('--stage-h', `${STAGE_H}px`);
-document.documentElement.style.setProperty('--stage-pad', `${STAGE_PAD}px`);
 const typing = () => document.activeElement instanceof HTMLInputElement;
 layoutRoot(root);
 
@@ -33,6 +31,7 @@ function syncUi() {
 function onResize() {
   if (typing()) return;
   layoutRoot(root);
+  if (measureStage()) game.scale.setGameSize(STAGE_W, STAGE_H); // iPad rotated or resized: taller or shorter stage
   game.scale.refresh();
   requestAnimationFrame(syncUi);
 }

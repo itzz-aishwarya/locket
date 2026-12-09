@@ -2,9 +2,20 @@
 // Taller screens (iPad, computers) get a taller stage, same width and up to 640 high, so nothing is letterboxed:
 // the garden shows more ground, the top bar stays on top, and menus sit in a 390-high band in the middle (STAGE_PAD).
 export const STAGE_W = 844;
-const long = Math.max(innerWidth, innerHeight), short = Math.min(innerWidth, innerHeight);
-export const STAGE_H = Math.max(390, Math.min(640, Math.round((STAGE_W * short) / long)));
-export const STAGE_PAD = (STAGE_H - 390) / 2;
+export let STAGE_H = 390;
+export let STAGE_PAD = 0;
+/** Re-measures the screen (on load, rotation, split view). Returns true when the stage height changed. */
+export function measureStage() {
+  const long = Math.max(innerWidth, innerHeight), short = Math.min(innerWidth, innerHeight);
+  const h = Math.max(390, Math.min(640, Math.round((STAGE_W * short) / long)));
+  if (h === STAGE_H) return false;
+  STAGE_H = h;
+  STAGE_PAD = (h - 390) / 2;
+  document.documentElement.style.setProperty('--stage-h', `${STAGE_H}px`);
+  document.documentElement.style.setProperty('--stage-pad', `${STAGE_PAD}px`);
+  return true;
+}
+measureStage();
 
 // The garden world is drawn at 2 screen px per art px (decision 35).
 export const WORLD_ZOOM = 2;

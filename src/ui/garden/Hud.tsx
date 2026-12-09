@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
-import { STAGE_H } from '../../constants';
 import { on } from '../../game/bridge';
 import { bagCount, useGame } from '../../state/game';
 import { useProfile } from '../../state/profile';
@@ -76,9 +75,9 @@ export function Hud({ busy, onProfile, onShop, onLocket, onChat, onBoard, onInvi
 function Joystick() {
   const [st, setSt] = useState<{ x: number; y: number; kx: number; ky: number } | null>(null);
   useEffect(() => on('stick', setSt), []);
-  const x = st ? st.x - 48 : 24, y = st ? st.y - 48 : STAGE_H - 118; // at rest: bottom-left
+  const x = st ? `${st.x - 48}px` : '24px', y = st ? `${st.y - 48}px` : 'calc(var(--stage-h, 390px) - 118px)'; // at rest: bottom-left
   return (
-    <div aria-hidden="true" style={{ position: 'absolute', left: `${x}px`, top: `${y}px`, width: '96px', height: '96px', opacity: st ? 0.92 : 0.45, pointerEvents: 'none' }}>
+    <div aria-hidden="true" style={{ position: 'absolute', left: x, top: y, width: '96px', height: '96px', opacity: st ? 0.92 : 0.45, pointerEvents: 'none' }}>
       <Svg html={joyBaseSvg} />
       <div style={{ position: 'absolute', left: `${28 + (st?.kx ?? 0)}px`, top: `${28 + (st?.ky ?? 0)}px`, width: '40px', height: '40px' }}>
         <Svg html={joyKnobSvg} />

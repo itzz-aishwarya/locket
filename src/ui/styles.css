@@ -27,6 +27,9 @@ body {
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  /* iPad Safari otherwise enlarges text on its own in a scaled layout, pushing buttons out of their panels. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 /* The app root: landscape-sized, turned 90° when the phone is upright (see orientation.ts). */
@@ -134,7 +137,10 @@ body {
   height: 390px;
 }
 #ui > .garden-ui > .stage-mid {
-  pointer-events: none;
+  pointer-events: none; /* the empty band lets taps reach the garden… */
+}
+#ui > .garden-ui > .stage-mid > * {
+  pointer-events: auto; /* …but the menus in it take their taps */
 }
 .garden-ui > * {
   pointer-events: auto;
