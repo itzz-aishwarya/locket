@@ -32,9 +32,15 @@ export function useCloud() {
 
 // An invite link looks like …/locket/?join=CODE. Remember the code through the first-run screens.
 const JOIN_KEY = 'locket.join';
+// The link stays in the address (and in this browser's storage) until the phone has joined, so the code
+// survives a reload, "Open in Safari" from a chat app, or adding the page to the Home Screen.
 const fromUrl = new URLSearchParams(location.search).get('join');
-if (fromUrl) { try { sessionStorage.setItem(JOIN_KEY, fromUrl); } catch { /* ignore */ } history.replaceState(null, '', location.pathname); }
-export const pendingInvite = () => { try { return sessionStorage.getItem(JOIN_KEY); } catch { return fromUrl; } };
+if (fromUrl) { try { localStorage.setItem(JOIN_KEY, fromUrl); } catch { /* ignore */ } }
+export const pendingInvite = () => { try { return fromUrl ?? localStorage.getItem(JOIN_KEY); } catch { return fromUrl; } };
+function inviteUsed() {
+  try { localStorage.removeItem(JOIN_KEY); } catch { /* ignore */ }
+  if (location.search.includes('join=')) history.replaceState(null, '', location.pathname);
+}
 export const inviteLink = (code: string) => `${location.origin}${import.meta.env.BASE_URL}?join=${code}`;
 
 /** Signs in (anonymously, once per phone) and loads my circle if I am in one. */
@@ -58,6 +64,7 @@ export async function connect() {
       else set({ status: 'ready' });
       return;
     }
+    inviteUsed();
     await loadCircle(row.circle_id);
     // The server copy of my profile wins on a new phone; otherwise keep the phone's.
     if (!getProfile()) saveProfile({ name: row.name, look: row.look as Look });
@@ -79,7 +86,7 @@ export async function enterCircle(prof: Profile) {
     else set({ status: 'error', error: /invite not found/.test(res.error.message) ? 'That invite link doesn’t work. Ask for a new one.' : /full/.test(res.error.message) ? 'The circle is full (6 people).' : res.error.message });
     return;
   }
-  try { sessionStorage.removeItem(JOIN_KEY); } catch { /* ignore */ }
+  inviteUsed();
   const { data: row } = await supabase.from('members').select('circle_id').eq('user_id', cloud.me).single();
   await loadCircle(row!.circle_id);
   await pushGarden();
@@ -126,7 +133,7 @@ export async function claimTransfer(code: string): Promise<string | null> {
   if (!supabase || !cloud.me) return 'Can’t reach the circle right now. Try again in a moment.';
   const { data, error } = await supabase.rpc('claim_transfer', { p_code: code });
   if (error) return /not found/.test(error.message) ? 'That code didn’t work. Codes last one day; make a new one on your old phone.' : error.message;
-  try { sessionStorage.removeItem(JOIN_KEY); } catch { /* ignore */ }
+  inviteUsed();
   const { data: row } = await supabase.from('members').select('name, look').eq('user_id', cloud.me).single();
   if (row) saveProfile({ name: row.name, look: row.look as Look });
   await loadCircle(data as string);
