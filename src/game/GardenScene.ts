@@ -228,7 +228,16 @@ export class GardenScene extends Phaser.Scene {
       this.walkTo(p.x + 56, p.y + 132, () => emit('unlockAsk', i));
       return;
     }
-    this.walkTo(p.x + 56, p.y + 132);
+    // Tapping the plot does what its bubble would: water, shoo bugs, harvest, or plant.
+    const kind = this.plots[i].bubbleKind;
+    if (kind) { this.care2(i, kind as CareKind); return; }
+    if (g.plots[i]) { this.walkTo(p.x + 56, p.y + 132); return; } // growing, nothing to do yet
+    const own = CROP_KEYS.filter((k) => (g.seeds[k] ?? 0) > 0);
+    this.walkTo(p.x + 56, p.y + 132, () => {
+      if (!own.length) emit('openShop', 'seeds');
+      else if (own.length === 1) { if (plant(i, own[0])) emit('toast', `${CROPS[own[0]].name} planted · they’ll ask when they need you`); }
+      else emit('toast', 'Pick a seed packet to plant');
+    });
   }
 
   /** Seed packets you own float over an empty plot while you stand beside it (decision 39/45). */
