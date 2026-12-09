@@ -156,10 +156,14 @@ onProfile((p) => {
 
 let pushTimer = 0;
 onGame(() => { clearTimeout(pushTimer); pushTimer = window.setTimeout(() => void pushGarden(), 1500); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void pushGarden(); });
+// Leaving the app saves; coming back picks up a newer copy saved elsewhere (another phone, or a fix on the server).
+document.addEventListener('visibilitychange', () => { void (document.visibilityState === 'hidden' ? pushGarden() : pullGarden()); });
 
 export async function pushGarden() {
   if (!supabase || !cloud.circle || !cloud.me) return;
+  // Never save over a newer copy: take that one instead.
+  const { data: remote } = await supabase.from('gardens').select('updated:state->updatedAt').eq('user_id', cloud.me).maybeSingle();
+  if (remote && Number(remote.updated ?? 0) > (getGame().updatedAt ?? 0)) { await pullGarden(); return; }
   await supabase.from('gardens').upsert({ user_id: cloud.me, circle_id: cloud.circle, state: getGame(), updated_at: new Date().toISOString() });
   await updateNextReady();
 }
@@ -200,7 +204,7 @@ async function updateNextReady() {
 
 /** On a new phone (or after playing elsewhere) the newer garden wins. */
 async function pullGarden() {
-  if (!supabase || !cloud.me) return;
+  if (!supabase || !cloud.me || !cloud.circle) return;
   const { data } = await supabase.from('gardens').select('state').eq('user_id', cloud.me).maybeSingle();
   const remote = data?.state as Game | undefined;
   if (remote && (remote.updatedAt ?? 0) > (getGame().updatedAt ?? 0)) setGame({ ...getGame(), ...remote }, true);
