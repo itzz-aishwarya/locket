@@ -1,9 +1,22 @@
 import Phaser from 'phaser';
 import { PLOTS, START_POS, WORLD_H, WORLD_W, WORLD_ZOOM } from '../constants';
+import { getProfile, onProfile } from '../state/profile';
+import { buildAvatarTexture, FRAME } from './avatarTextures';
+import { findPath } from './nav';
 
 const asset = (name: string) => `${import.meta.env.BASE_URL}assets/${name}`;
+const GUST_MS = 8000; // one wind gust every 8 s (animation plan)
+const GUST_START = 5600; // the ground sway leans at this point of each cycle
+const WALK_SPEED = 200; // world px per second
+const TAP_SLOP = 10; // a press that moves further than this is not a tap
 
 export class GardenScene extends Phaser.Scene {
+  private me?: Phaser.GameObjects.Sprite;
+  private shadow?: Phaser.GameObjects.Ellipse;
+  private walking = false;
+  private face = 1; // 1 = facing right, -1 = facing left
+  private walkTween?: Phaser.Tweens.TweenChain;
+
   constructor() {
     super('garden');
   }
@@ -20,16 +33,16 @@ export class GardenScene extends Phaser.Scene {
   create() {
     this.add.image(0, 0, 'ground').setOrigin(0).setScale(WORLD_ZOOM);
 
-    // Wind gust every 8 s: still → lean → full lean → lean → recoil → still (animation plan, wind physics).
+    // Wind gust every 8 s: still → lean → full lean → lean → recoil → still.
     this.anims.create({
       key: 'gust',
       frames: [
-        { key: 'sway', frame: 0, duration: 5600 },
+        { key: 'sway', frame: 0, duration: GUST_START },
         { key: 'sway', frame: 1, duration: 320 },
         { key: 'sway', frame: 2, duration: 640 },
         { key: 'sway', frame: 1, duration: 320 },
         { key: 'sway', frame: 3, duration: 320 },
-        { key: 'sway', frame: 0, duration: 800 },
+        { key: 'sway', frame: 0, duration: GUST_MS - GUST_START - 1600 },
       ],
       repeat: -1,
     });
@@ -49,11 +62,70 @@ export class GardenScene extends Phaser.Scene {
     cam.setBounds(0, 0, WORLD_W, WORLD_H);
     cam.centerOn(START_POS.x, START_POS.y);
 
-    // M0 only: drag to look around the garden (walking arrives in M2).
-    this.input.on('pointermove', (ptr: Phaser.Input.Pointer) => {
-      if (!ptr.isDown) return;
-      cam.scrollX -= (ptr.x - ptr.prevPosition.x) / cam.zoom;
-      cam.scrollY -= (ptr.y - ptr.prevPosition.y) / cam.zoom;
+    // Tap anywhere to walk there (decision 14).
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      if (!this.me || Phaser.Math.Distance.Between(p.downX, p.downY, p.upX, p.upY) > TAP_SLOP) return;
+      this.walkTo(p.worldX, p.worldY);
     });
+
+    const show = () => { const prof = getProfile(); if (prof) this.showMe(prof.look); };
+    show();
+    const off = onProfile(show);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
+  }
+
+  private async showMe(look: Parameters<typeof buildAvatarTexture>[2]) {
+    await buildAvatarTexture(this, 'me', look);
+    if (!this.me) {
+      this.shadow = this.add.ellipse(START_POS.x, START_POS.y, 32, 6, 0x5a3a57, 0.22).setDepth(4);
+      this.me = this.add.sprite(START_POS.x, START_POS.y, 'me', FRAME.still).setOrigin(0.5, 0.96).setScale(WORLD_ZOOM).setDepth(5);
+      this.cameras.main.startFollow(this.me, true);
+    } else {
+      this.me.setTexture('me', FRAME.still);
+    }
+  }
+
+  walkTo(x: number, y: number) {
+    if (!this.me) return;
+    const path = findPath(this.me.x, this.me.y, x, y);
+    this.walkTween?.stop();
+    if (!path.length) return;
+    let from = { x: this.me.x, y: this.me.y };
+    const steps = path.map(([px, py]) => {
+      const dist = Phaser.Math.Distance.Between(from.x, from.y, px, py);
+      const dx = px - from.x;
+      from = { x: px, y: py };
+      return {
+        x: px, y: py, duration: Math.max(50, (dist / WALK_SPEED) * 1000), ease: 'Linear',
+        onStart: () => { if (Math.abs(dx) > 2) this.face = dx > 0 ? 1 : -1; },
+      };
+    });
+    this.walking = true;
+    this.walkTween = this.tweens.chain({
+      targets: this.me,
+      tweens: steps,
+      onComplete: () => { this.walking = false; },
+      onStop: () => { this.walking = false; },
+    });
+  }
+
+  update(time: number) {
+    if (!this.me || !this.shadow) return;
+    this.shadow.setPosition(this.me.x, this.me.y);
+    // Blink every few seconds; loose hair and hems flutter in step with the gust (the ground leans at GUST_START).
+    const b = (((time - 1200) % 4800) + 4800) % 4800 / 4800;
+    const blink = b >= 0.94 && b < 0.97;
+    if (this.walking) {
+      this.me.setFrame(blink ? FRAME.turnedBlink : FRAME.turned);
+      this.me.setFlipX(this.face < 0);
+      // Gentle step bob: 2 art px up every other step.
+      this.me.setDisplayOrigin(17, Math.floor(time / 160) % 2 ? 48 + 2 : 48);
+      return;
+    }
+    const g = time % GUST_MS;
+    const windy = (g >= GUST_START && g < GUST_START + 320) || (g >= GUST_START + 640 && g < GUST_START + 1120) || (g >= GUST_START + 1360 && g < GUST_START + 1760);
+    this.me.setFrame(windy ? (blink ? FRAME.windyBlink : FRAME.windy) : blink ? FRAME.blink : FRAME.still);
+    this.me.setFlipX(false);
+    this.me.setDisplayOrigin(17, 48);
   }
 }

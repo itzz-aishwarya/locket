@@ -12,11 +12,12 @@ import { Name } from './screens/Name';
 // Returning players: Loading → Tap to start → garden.
 type Screen = 'loading' | 'name' | 'creator' | 'entering' | 'garden';
 
-/** Development only: open a screen directly with ?screen=name|creator|entering. */
+/** Development only: open a screen directly with ?screen=name|creator|entering|garden. */
 function devScreen(): Screen | null {
   if (!import.meta.env.DEV) return null;
   const s = new URLSearchParams(location.search).get('screen');
-  return s === 'name' || s === 'creator' || s === 'entering' ? s : null;
+  if (s === 'garden' && !getProfile()) saveProfile({ ...newProfile(), name: 'Mira' });
+  return s === 'name' || s === 'creator' || s === 'entering' || s === 'garden' ? s : null;
 }
 
 export function App() {

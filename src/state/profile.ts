@@ -34,9 +34,16 @@ export function saveProfile(p: Profile) {
   listeners.forEach((l) => l(current));
 }
 
+/** Subscribe outside Preact (the game scene). Returns an unsubscribe function. */
+export function onProfile(cb: (p: Profile | null) => void) {
+  listeners.add(cb);
+  return () => void listeners.delete(cb);
+}
+
 export function useProfile() {
   const [p, setP] = useState(current);
   useEffect(() => {
+    setP(current); // catch up on any save made before this component subscribed
     listeners.add(setP);
     return () => void listeners.delete(setP);
   }, []);
