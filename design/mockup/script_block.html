@@ -1,0 +1,160 @@
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":844,"height":390}}'>
+var _unusedPX = function (start, rows) { var o = []; rows.forEach(function (r, j) { for (var i = 0; i < r.length; i++) { if (r[i] !== '.') o.push([i, start + j]); } }); return o; };
+var D = function (cs) { return cs.map(function (c) { return 'M' + c[0] + ' ' + c[1] + 'h1v1h-1z'; }).join(''); };
+var rep = function (s, n) { var a = []; for (var i = 0; i < n; i++) a.push(s); return a; };
+var mix = function (hex, to, t) { var a = [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }); var b = [1, 3, 5].map(function (i) { return parseInt(to.substr(i, 2), 16); }); return '#' + a.map(function (v, i) { var x = Math.round(v + (b[i] - v) * t).toString(16); return x.length < 2 ? '0' + x : x; }).join(''); };
+var ring = function (c, w) { return '0 -' + w + 'px 0 0 ' + c + ', 0 ' + w + 'px 0 0 ' + c + ', -' + w + 'px 0 0 0 ' + c + ', ' + w + 'px 0 0 0 ' + c; };
+var INK = '#5A3A57';
+
+/*AVATAR_DATA*/
+var RAMP = function (base, oTo, ot) { var r = {}; r[1] = mix(base, '#FFFFFF', 0.45); r[2] = base; r[3] = mix(base, '#8C3D6E', 0.28); r[4] = mix(base, oTo || '#3B1F35', ot || 0.62); return r; };
+var SLOTS = ["h1", "h2", "h3", "h4", "s1", "s2", "s3", "s4", "o1", "o2", "o3", "o4", "c1", "c2", "c3", "c4", "r1", "r2", "r3", "r4", "K", "W", "E", "F", "b", "m", "g", "L", "l", "R", "Y"];
+
+var ICONS = {
+  skin: ['.XXXXX.', 'X.....X', 'X.X.X.X', 'X.....X', 'XP...PX', 'X..X..X', '.XXXXX.'],
+  hair: ['..XXX..', '.XXXXX.', 'XXXXXXX', 'XX...XX', 'X.....X', 'X.....X', 'X.....X'],
+  eyes: ['.......', '.XXXXX.', 'X..X..X', 'X.XXX.X', 'X..X..X', '.XXXXX.', '.......'],
+  outfit: ['.X...X.', '.XX.XX.', '..XPX..', '.XXXXX.', '.XXXXX.', 'XXXXXXX', 'XXXXXXX'],
+  me: ['.XX.XX.', 'XPPXPPX', 'XPPPPPX', '.XPPPX.', '..XPX..', '...X...', '.......']
+};
+var iconPath = function (g, ch) { var o = []; g.forEach(function (r, j) { for (var i = 0; i < r.length; i++) if (r[i] === ch) o.push([i, j]); }); return D(o); };
+
+var TABS = [{ id: 'skin', label: 'Skin' }, { id: 'hair', label: 'Hair' }, { id: 'eyes', label: 'Eyes' }, { id: 'outfit', label: 'Outfit' }];
+var ITEMS = {
+  hair: ['Long', 'Pigtails', 'Curls', 'Space buns', 'Side pony', 'Bob', 'Braids', 'Flower crown'],
+  eyes: ['Round', 'Sparkly', 'Sleepy', 'Happy', 'Dot', 'Lashes'],
+  outfit: ['Frock', 'Berry frock', 'Petal dress', 'Sailor', 'Princess gown', 'Apron dress', 'Tutu', 'Gingham']
+};
+var sw = function (pairs) { return pairs.map(function (p) { return { name: p[0], hex: p[1] }; }); };
+var COLOURS = {
+  skin: sw([['Tone 1', '#FFF0E6'], ['Tone 2', '#FDE3D0'], ['Tone 3', '#F7D3B8'], ['Tone 4', '#EDBE9C'], ['Tone 5', '#E0A781'], ['Tone 6', '#CF9068'], ['Tone 7', '#B97A52'], ['Tone 8', '#9E6442'], ['Tone 9', '#835036'], ['Tone 10', '#6A3F2B'], ['Tone 11', '#523022'], ['Tone 12', '#3D241A']]),
+  hair: sw([['Black', '#2E2226'], ['Espresso', '#5C3B2E'], ['Brown', '#8A5A44'], ['Ginger', '#E0875A'], ['Blonde', '#F2D08A'], ['Peach', '#FFC9A8'], ['Pink', '#F7B9CB'], ['Rose', '#E98AA8'], ['Lavender', '#DCCBF2'], ['Mint', '#C3E8D2'], ['Sky', '#C7E3F7'], ['Cream', '#FFF0D6']]),
+  eyes: sw([['Brown', '#6B4632'], ['Dark brown', '#3E2A22'], ['Hazel', '#9A7B3E'], ['Green', '#5E9C6A'], ['Blue', '#5C86C4'], ['Grey', '#7D8592'], ['Violet', '#8E6CC4'], ['Pink', '#D9799B'], ['Black', '#2E2226'], ['Amber', '#C98A2E'], ['Teal', '#3E9A9A'], ['Rose', '#B85C7A']]),
+  outfit: sw([['Pink', '#F7B9CB'], ['Rose', '#E98AA8'], ['Peach', '#FFC9A8'], ['Butter', '#FFE6A1'], ['Mint', '#C3E8D2'], ['Sage', '#A9CBA0'], ['Sky', '#C7E3F7'], ['Denim', '#7FA3D1'], ['Lavender', '#DCCBF2'], ['Lilac', '#B9A0E0'], ['Cream', '#FFF0D6'], ['Cocoa', '#A07862']])
+};
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'hair', name: '', skin: { color: 3 }, hair: { style: 1, color: 6 }, eyes: { style: 1, color: 0 }, outfit: { style: 0, color: 4 } };
+  }
+  compose(hs, es, os, ci, breath, turn, reach) {
+    var g = {};
+    var CODE = { u: ['c', 1], v: ['c', 2], w: ['c', 3], p: ['r', 1], q: ['r', 2], r: ['r', 3] };
+    var mv = {};   // which cells belong to the head (moves when breathing)
+    var put = function (layer, mat, head, dx) {
+      dx = turn ? (dx || 0) : 0;   // 3/4 turn: face slides toward the walk direction, back hair away from it
+      for (var y = 0; y < layer.length; y++) { var row = layer[y]; for (var x = 0; x < row.length; x++) { var ch = row[x]; if (ch === '.') continue;
+        var key = (x + 1 + dx) + ',' + (y + 1);
+        g[key] = '123'.indexOf(ch) >= 0 ? [mat, +ch] : (CODE[ch] || [ch, 0]);
+        mv[key] = typeof head === 'function' ? head(y + 1, x + 1) : !!head; } }
+    };
+    var hair = AV.hair[hs];
+    // loose parts that catch the wind: hair below the jaw, and the hem of skirts and dresses
+    // loose parts that catch the wind: hair below the jaw, plus the pixels each style marks as loose (hems, ribbon tails, curls)
+    var backLoose = function (y) { return y >= 22; };
+    var marked = function (m) { return function (y, x) { return !!(m && m[y - 1] && m[y - 1][x - 1] === 'x'); }; };
+    var extraLoose = marked(AV.hloose[hs]), outfitLoose = marked(AV.oloose[os]);
+    put(hair.back, 'h', backLoose, -1); put(AV.skin, 's', false); put(AV.legs, 's', false); put(AV.outfit[os], 'o', outfitLoose); put(AV.hands, 's', false);
+    put(AV.face[es], 'f', false, 2); put(AV.front[hair.front], 'h', false, 1); put(hair.extra, 'h', extraLoose);
+    if (reach) {   // working arm: the front arm and hand stretch toward the plot (mirroring makes it the left arm when facing left)
+      var ng0 = {};
+      Object.keys(g).forEach(function (k) { var q = k.split(','), x = +q[0], y = +q[1], v = g[k];
+        var arm = v[0] === 's' && x >= 22 && y >= 29 && y <= 36;
+        if (!arm) { if (!ng0[k]) ng0[k] = v; return; }
+        var dx = y >= 31 ? reach : Math.ceil(reach / 2); ng0[(x + dx) + ',' + y] = v;
+        for (var f = 1; f < dx; f++) if (!g[(x + f) + ',' + y]) ng0[(x + f) + ',' + y] = v; });
+      g = ng0;
+    }
+    if (breath) {   // wind frame: loose hair and hems flutter 1 px with the wind (left -> right); head and body stay still
+      var ng = {};
+      Object.keys(g).forEach(function (k) { if (!mv[k]) ng[k] = g[k]; });
+      Object.keys(g).forEach(function (k) { if (mv[k]) { var q = k.split(','); ng[(+q[0] + 1) + ',' + q[1]] = g[k]; } });
+      g = ng;
+    }
+    var RANK = { s: 0, c: 1, o: 2, h: 3, r: 4 };
+    var at = function (x, y) { return g[x + ',' + y]; };
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    var out = {};
+    Object.keys(g).forEach(function (k) {
+      var p = k.split(','), x = +p[0], y = +p[1], c = g[k], m = c[0];
+      out[k] = c;
+      if (!(m in RANK)) return;
+      var up = at(x, y - 1);
+      if (m === 's' && up && up[0] === 'h') out[k] = ['s', 3];
+      if (m !== 's' && dirs.some(function (d) { var n = at(x + d[0], y + d[1]); return n && (n[0] in RANK) && n[0] !== m && RANK[m] >= RANK[n[0]]; })) out[k] = [m, 4];
+    });
+    for (var y = 0; y < 50; y++) for (var x = 0; x < 34; x++) {
+      if (g[x + ',' + y]) continue;
+      var best = null;
+      for (var i = 0; i < 4; i++) { var n = at(x + dirs[i][0], y + dirs[i][1]); if (n && (n[0] in RANK) && (!best || RANK[n[0]] > RANK[best])) best = n[0]; }
+      if (best) out[x + ',' + y] = [best, 4];
+    }
+    var eye = COLOURS.eyes[ci.eyes].hex;
+    var rib = (ci.hair === 6 || ci.hair === 7) ? '#B9A0E0' : '#F49AB8';
+    var R = { h: RAMP(COLOURS.hair[ci.hair].hex), s: RAMP(COLOURS.skin[ci.skin].hex, '#7A3B3B', 0.55), o: RAMP(COLOURS.outfit[ci.outfit].hex), c: RAMP('#FFF3E8'), r: RAMP(rib) };
+    var c = { K: '#5A3A57', W: '#FFFFFF', E: mix(eye, '#FFFFFF', 0.35), F: eye, b: '#F49AB8', m: '#C8607E', g: '#FF8FB1', L: '#8ED07A', l: '#5E9E5E', R: '#F2667E', Y: '#FFD86A' };
+    Object.keys(R).forEach(function (m) { for (var i = 1; i <= 4; i++) c[m + i] = R[m][i]; });
+    var d = {}; SLOTS.forEach(function (k) { d[k] = ''; });
+    var slot = function (v) { return v && ((v[0] in RANK) ? v[0] + v[1] : v[0]); };
+    for (var yy = 0; yy < 50; yy++) { var xx = 0; while (xx < 34) { var sl = slot(out[xx + ',' + yy]); if (!sl) { xx++; continue; } var e = xx; while (e < 34 && slot(out[e + ',' + yy]) === sl) e++;
+      if (d[sl] !== undefined) d[sl] += 'M' + xx + ' ' + yy + 'h' + (e - xx) + 'v1h-' + (e - xx) + 'z'; xx = e; } }
+    // blink overlay: covers the open eyes with skin and draws a closed lash line
+    var oy = 0, bs = '', bk = '';
+    var isEye = function (v) { return v && 'KWEF'.indexOf(v[0]) >= 0; };
+    for (var by = 15 + oy; by <= 20 + oy; by++) for (var bx = 9; bx <= 24; bx++) {
+      if ((bx >= 9 && bx <= 17) || (bx >= 18 && bx <= 26)) { if (isEye(out[bx + ',' + by])) bs += 'M' + bx + ' ' + by + 'h1v1h-1z'; }
+    }
+    var tx = turn ? 2 : 0;
+    [[11 + tx, 14 + tx], [19 + tx, 22 + tx]].forEach(function (r) { bk += 'M' + r[0] + ' ' + (19 + oy) + 'h' + (r[1] - r[0] + 1) + 'v1h-' + (r[1] - r[0] + 1) + 'z'; });
+    bk += 'M' + (10 + tx) + ' ' + (18 + oy) + 'h1v1h-1zM' + (23 + tx) + ' ' + (18 + oy) + 'h1v1h-1z';
+    return { c: c, d: d, bk: { s: bs, k: bk } };
+  }
+  colourIdx(s) { return { hair: s.hair.color, eyes: s.eyes.color, outfit: s.outfit.color, skin: s.skin.color }; }
+  avatar(s, breath) { return this.compose(ITEMS.hair[s.hair.style], ITEMS.eyes[s.eyes.style], ITEMS.outfit[s.outfit.style], this.colourIdx(s), breath); }
+  renderVals() {
+    var self = this, s = this.state, t = s.tab;
+    var tabs = TABS.map(function (tb) {
+      var on = tb.id === t;
+      return { label: tb.label, icon: iconPath(ICONS[tb.id], 'X'), accent: iconPath(ICONS[tb.id], 'P'), pressed: on ? 'true' : 'false',
+        h: on ? '48px' : '40px', mb: on ? '-4px' : '0px', bg: on ? '#FFFBF6' : '#DCCBF2', fw: on ? '700' : '500',
+        shadow: on ? '0 -4px 0 0 ' + INK + ', -4px 0 0 0 ' + INK + ', 4px 0 0 0 ' + INK : ring(INK, 4) + ', inset 0 4px 0 0 #EEE6FA',
+        pick: function () { self.setState({ tab: tb.id }); } };
+    });
+    var hasStyles = t !== 'skin';
+    var TH = { hair: ['1 0 32 31', 56, 54], eyes: ['8 13 18 10', 54, 30], outfit: ['4 24 26 24', 52, 48] }[t] || ['0 0 1 1', 1, 1];
+    var sel = hasStyles ? s[t].style : 0;
+    var items = hasStyles ? ITEMS[t].map(function (label, i) {
+      var on = i === sel;
+      var hs = ITEMS.hair[s.hair.style], es = ITEMS.eyes[s.eyes.style], os = ITEMS.outfit[s.outfit.style];
+      if (t === 'hair') hs = label; else if (t === 'eyes') es = label; else os = label;
+      return { label: label, selected: on, pressed: on ? 'true' : 'false', av: self.compose(hs, es, os, self.colourIdx(s)),
+        bg: on ? '#DCCBF2' : '#FFF4EA', ph: on ? '#FFFBF6' : '#DCCBF2',
+        shadow: on ? ring(INK, 4) + ', 0 8px 0 0 ' + INK + ', inset 4px 4px 0 0 #EEE6FA' : ring('#E2D2DF', 4),
+        pick: function () { var n = {}; n[t] = Object.assign({}, s[t], { style: i }); self.setState(n); } };
+    }) : [];
+    var list = COLOURS[t], ci = s[t].color;
+    var swatches = list.map(function (c, i) {
+      var on = i === ci;
+      return { hex: c.hex, aria: c.name + (on ? ', selected' : ''), pressed: on ? 'true' : 'false',
+        ring: on ? ring(INK, 4) : 'none', ringBg: on ? '#FFF4EA' : 'transparent',
+        pick: function () { var n = {}; n[t] = Object.assign({}, s[t], { color: i }); self.setState(n); } };
+    });
+    var styleName = hasStyles ? ITEMS[t][sel] : '';
+    var noName = !s.name.trim();
+    return {
+      tabs: tabs, items: items, thumbBox: TH[0], thumbW: TH[1], thumbH: TH[2], swatches: swatches, hasStyles: hasStyles, isSkin: !hasStyles, styleName: styleName,
+      colourTitle: hasStyles ? 'Colour' : 'Skin tone',
+      colourLabel: hasStyles ? styleName + ' · ' + list[ci].name : list[ci].name,
+      av: this.avatar(s),
+      avLabel: 'Avatar preview: ' + ITEMS.hair[s.hair.style] + ' ' + COLOURS.hair[s.hair.color].name.toLowerCase() + ' hair, ' + ITEMS.outfit[s.outfit.style].toLowerCase() + ' in ' + COLOURS.outfit[s.outfit.color].name.toLowerCase(),
+      name: s.name, onName: function (e) { self.setState({ name: (e.target.value || '').slice(0, 14) }); },
+      noName: noName, ctaLabel: 'Confirm',
+      ctaBg: noName ? '#F1E6EE' : '#F7B9CB',
+      ctaShadow: noName ? ring('#C9B3C5', 4) : ring(INK, 4) + ', 0 8px 0 0 ' + INK + ', inset 0 4px 0 0 #FCDCE6, inset 0 -4px 0 0 #E98AA8',
+      ctaColor: noName ? '#765473' : INK, ctaCursor: noName ? 'default' : 'pointer',
+      go: function () {}
+    };
+  }
+}
+</script>

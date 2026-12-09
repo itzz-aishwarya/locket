@@ -1,0 +1,103 @@
+/* Design tokens (decision 31): one pastel palette, 4 px pixel borders, Pixelify Sans. */
+:root {
+  --ink: #5a3a57;
+  --ink-2: #765473;
+  --cream: #fffbf6;
+  --pink: #f7b9cb;
+  --pink-light: #fcdce6;
+  --pink-dark: #e98aa8;
+  --lilac: #dccbf2;
+  --mint: #d6f0c6;
+  --bg: #fcefF3;
+  --ring-4: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink);
+  --ring-2: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink);
+  --block-8: 0 8px 0 0 var(--ink);
+  font-family: 'Pixelify Sans', system-ui, sans-serif;
+  font-variant-ligatures: none;
+  color: var(--ink);
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+}
+#game canvas {
+  image-rendering: pixelated;
+}
+
+/* The HTML layer sits exactly over the 844×390 stage and scales with it (see main.tsx). */
+#ui {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 844px;
+  height: 390px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+#ui > * {
+  pointer-events: auto;
+}
+
+.chip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px;
+  background: var(--cream);
+  box-shadow: var(--ring-2), 0 4px 0 0 var(--ink);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+}
+.build-chip {
+  left: 16px;
+  top: 16px;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  background: #c9b3c5;
+}
+.dot-online {
+  background: #8ed07a;
+}
+.dot-offline {
+  background: var(--pink-dark);
+}
+
+.rotate {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+.rotate .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 20px;
+  background: var(--cream);
+  box-shadow: var(--ring-4), var(--block-8);
+  font-size: 16px;
+  text-align: center;
+}
+.rotate strong {
+  font-size: 20px;
+}

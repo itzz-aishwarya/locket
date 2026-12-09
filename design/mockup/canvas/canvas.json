@@ -1,0 +1,214 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Main.dc.html": {
+   "h": 390,
+   "is_interactive": true,
+   "radius": 24,
+   "title": "▶ Play · Whole flow (first run → garden → locket → visit)",
+   "w": 844,
+   "x": 0,
+   "y": 0
+  },
+  "Screen-0-Loading.dc.html": {
+   "x": 0,
+   "y": 510,
+   "w": 844,
+   "h": 390,
+   "title": "00 · Loading",
+   "radius": 24
+  },
+  "Screen-1-Name.dc.html": {
+   "x": 924,
+   "y": 510,
+   "w": 844,
+   "h": 390,
+   "title": "01 · Name",
+   "radius": 24
+  },
+  "Screen-2-Skin.dc.html": {
+   "x": 1848,
+   "y": 510,
+   "w": 844,
+   "h": 390,
+   "title": "02 · Avatar creator · Skin tab",
+   "radius": 24
+  },
+  "Screen-3-Hair.dc.html": {
+   "x": 2772,
+   "y": 510,
+   "w": 844,
+   "h": 390,
+   "title": "02 · Avatar creator · Hair tab",
+   "radius": 24
+  },
+  "Screen-4-Eyes.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 844,
+   "h": 390,
+   "title": "02 · Avatar creator · Eyes tab",
+   "radius": 24
+  },
+  "Screen-5-Outfit.dc.html": {
+   "x": 924,
+   "y": 1020,
+   "w": 844,
+   "h": 390,
+   "title": "02 · Avatar creator · Outfit tab",
+   "radius": 24
+  },
+  "Screen-7-Entering.dc.html": {
+   "x": 2772,
+   "y": 1020,
+   "w": 844,
+   "h": 390,
+   "title": "04 · Opening your locket",
+   "radius": 24
+  },
+  "Screen-8-Home.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 844,
+   "h": 390,
+   "title": "06 · Locket over your garden · closed",
+   "radius": 24
+  },
+  "Screen-9-HomeOpen.dc.html": {
+   "x": 924,
+   "y": 2040,
+   "w": 844,
+   "h": 390,
+   "title": "06 · Locket over your garden · open",
+   "radius": 24
+  },
+  "Screen-11-Reward.dc.html": {
+   "x": 0,
+   "y": 1530,
+   "w": 844,
+   "h": 390,
+   "title": "05 · Your garden · Daily gift (first arrival)",
+   "radius": 24
+  },
+  "Screen-10-Garden.dc.html": {
+   "x": 924,
+   "y": 1530,
+   "w": 844,
+   "h": 390,
+   "title": "05 · Your garden",
+   "radius": 24
+  },
+  "Screen-12-Visit.dc.html": {
+   "x": 1848,
+   "y": 2040,
+   "w": 844,
+   "h": 390,
+   "title": "07 · Visiting a friend's garden (look only)",
+   "radius": 24
+  },
+  "Screen-13-Plants.dc.html": {
+   "x": 2772,
+   "y": 1530,
+   "w": 1088,
+   "h": 1698,
+   "title": "08 · Plants · life cycle & prices (confirmed)",
+   "radius": 24
+  },
+  "Screen-14-ShopSell.dc.html": {
+   "x": 0,
+   "y": 2550,
+   "w": 844,
+   "h": 390,
+   "title": "09 · Shop · Sell (basket)",
+   "radius": 24
+  },
+  "Screen-15-ShopSeeds.dc.html": {
+   "x": 924,
+   "y": 2550,
+   "w": 844,
+   "h": 390,
+   "title": "09 · Shop · Seeds (buy & unlock)",
+   "radius": 24
+  },
+  "Screen-16-BoardCoins.dc.html": {
+   "x": 0,
+   "y": 3060,
+   "w": 844,
+   "h": 390,
+   "title": "10 · Leaderboard · Coins this week",
+   "radius": 24
+  },
+  "Screen-17-BoardHarvests.dc.html": {
+   "x": 924,
+   "y": 3060,
+   "w": 844,
+   "h": 390,
+   "title": "10 · Leaderboard · Harvests this week",
+   "radius": 24
+  },
+  "Screen-18-Chat.dc.html": {
+   "x": 1848,
+   "y": 3060,
+   "w": 844,
+   "h": 390,
+   "title": "11 · Group chat (tap a bubble to react)",
+   "radius": 24
+  },
+  "Screen-19-Profile.dc.html": {
+   "x": 0,
+   "y": 3570,
+   "w": 844,
+   "h": 390,
+   "title": "12 · Your profile · Me tab (tap your avatar, top left)",
+   "radius": 24
+  },
+  "Screen-20-EditLook.dc.html": {
+   "x": 924,
+   "y": 3570,
+   "w": 844,
+   "h": 390,
+   "title": "12 · Your profile · editing your look (Save · Cancel)",
+   "radius": 24
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-09T12:00:00Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "notes": {},
+ "order": [
+  "Main.dc.html",
+  "Screen-0-Loading.dc.html",
+  "Screen-1-Name.dc.html",
+  "Screen-2-Skin.dc.html",
+  "Screen-3-Hair.dc.html",
+  "Screen-4-Eyes.dc.html",
+  "Screen-5-Outfit.dc.html",
+  "Screen-7-Entering.dc.html",
+  "Screen-11-Reward.dc.html",
+  "Screen-10-Garden.dc.html",
+  "Screen-8-Home.dc.html",
+  "Screen-9-HomeOpen.dc.html",
+  "Screen-12-Visit.dc.html",
+  "Screen-13-Plants.dc.html",
+  "Screen-14-ShopSell.dc.html",
+  "Screen-15-ShopSeeds.dc.html",
+  "Screen-16-BoardCoins.dc.html",
+  "Screen-17-BoardHarvests.dc.html",
+  "Screen-18-Chat.dc.html",
+  "Screen-19-Profile.dc.html",
+  "Screen-20-EditLook.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "page-1",
+   "name": "Page 1"
+  }
+ ],
+ "title": "Locket V1 Screens"
+}
