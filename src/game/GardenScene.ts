@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { PLOTS, START_POS, WORLD_H, WORLD_W, WORLD_ZOOM } from '../constants';
 import { getProfile, onProfile } from '../state/profile';
+import type { Look } from '../avatar/catalog';
+import { setAvatarStatus } from '../debug';
 import { buildAvatarTexture, FRAME } from './avatarTextures';
 import { findPath } from './nav';
 
@@ -68,20 +70,27 @@ export class GardenScene extends Phaser.Scene {
       this.walkTo(p.worldX, p.worldY);
     });
 
-    const show = () => { const prof = getProfile(); if (prof) this.showMe(prof.look); };
+    const show = () => { const prof = getProfile(); if (prof) this.showMe(prof.look); else setAvatarStatus('no profile'); };
     show();
     const off = onProfile(show);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
   }
 
-  private async showMe(look: Parameters<typeof buildAvatarTexture>[2]) {
-    await buildAvatarTexture(this, 'me', look);
-    if (!this.me) {
-      this.shadow = this.add.ellipse(START_POS.x, START_POS.y, 32, 6, 0x5a3a57, 0.22).setDepth(4);
-      this.me = this.add.sprite(START_POS.x, START_POS.y, 'me', FRAME.still).setOrigin(0.5, 0.96).setScale(WORLD_ZOOM).setDepth(5);
-      this.cameras.main.startFollow(this.me, true);
-    } else {
-      this.me.setTexture('me', FRAME.still);
+  private showMe(look: Look) {
+    try {
+      const key = buildAvatarTexture(this, look);
+      if (!this.me) {
+        this.shadow = this.add.ellipse(START_POS.x, START_POS.y, 32, 6, 0x5a3a57, 0.22).setDepth(4);
+        this.me = this.add.sprite(START_POS.x, START_POS.y, key, FRAME.still).setOrigin(0.5, 0.96).setScale(WORLD_ZOOM).setDepth(5);
+        this.cameras.main.startFollow(this.me, true);
+      } else {
+        const old = this.me.texture.key;
+        this.me.setTexture(key, FRAME.still);
+        this.textures.remove(old); // only after the sprite has moved to the new texture
+      }
+      setAvatarStatus(`ready at ${Math.round(this.me.x)},${Math.round(this.me.y)}`);
+    } catch (e) {
+      setAvatarStatus(`failed: ${(e as Error).message}`);
     }
   }
 

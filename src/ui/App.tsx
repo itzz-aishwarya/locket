@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Look } from '../avatar/catalog';
+import { BUILD, status } from '../debug';
 import { checkServer } from '../lib/supabase';
 import { getProfile, newProfile, saveProfile, useProfile } from '../state/profile';
 import { Meadow } from './meadow/Meadow';
@@ -53,10 +54,12 @@ export function App() {
 function GardenOverlay({ name, onStartOver }: { name: string; onStartOver: () => void }) {
   const [server, setServer] = useState<'checking' | 'online' | 'offline'>('checking');
   const [welcome, setWelcome] = useState(true);
+  const [avatar, setAvatar] = useState(status.avatar);
   useEffect(() => {
     checkServer().then((ok) => setServer(ok ? 'online' : 'offline'));
     const t = setTimeout(() => setWelcome(false), 3500);
-    return () => clearTimeout(t);
+    const poll = setInterval(() => setAvatar(status.avatar), 500);
+    return () => { clearTimeout(t); clearInterval(poll); };
   }, []);
   return (
     <div class="screen" style={{ pointerEvents: 'none' }}>
@@ -66,7 +69,7 @@ function GardenOverlay({ name, onStartOver }: { name: string; onStartOver: () =>
         </div>
       )}
       <div class="chip test-chip" style={{ pointerEvents: 'auto' }}>
-        <span>M1 test</span>
+        <span>Test {BUILD} · avatar {avatar}</span>
         <span class={`dot dot-${server}`} aria-hidden="true" />
         <button type="button" class="link-btn" onClick={onStartOver}>Start over</button>
       </div>
