@@ -1,5 +1,8 @@
 {
+  "id": "./",
   "name": "Locket",
+  "lang": "en",
+  "categories": ["games"],
   "short_name": "Locket",
   "description": "A cozy pixel garden for our circle.",
   "start_url": ".",

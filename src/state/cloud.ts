@@ -2,19 +2,22 @@
 // Everything degrades gracefully: without the server the game keeps working on the device.
 import { useEffect, useState } from 'preact/hooks';
 import type { Look } from '../avatar/catalog';
+import { play } from '../lib/sound';
 import { supabase } from '../lib/supabase';
 import { type Game, getGame, onGame, setGame, weekKey } from './game';
+import { getOptions } from './options';
 import { getProfile, onProfile, type Profile, saveProfile } from './profile';
 
 export type Member = { user_id: string; name: string; look: Look; joined_at: string };
 export type Cloud = {
-  status: 'offline' | 'connecting' | 'ready' | 'error';
+  status: 'offline' | 'connecting' | 'ready' | 'error' | 'needs-invite'; // needs-invite: the circle exists and this phone has no link
   error?: string;
   me?: string; // my user id
   circle?: string;
   owner?: boolean;
   invite?: string; // the circle's invite code (shown to the owner)
   members: Member[];
+  lastChatAt?: number; // newest message from someone else, for the unread badge
 };
 
 let cloud: Cloud = { status: 'offline', members: [] };
@@ -71,7 +74,11 @@ export async function enterCircle(prof: Profile) {
   const res = code
     ? await supabase.rpc('join_circle', { p_code: code, p_name: prof.name, p_look: prof.look })
     : await supabase.rpc('create_circle', { p_name: prof.name, p_look: prof.look });
-  if (res.error) { set({ status: 'error', error: res.error.message }); return; }
+  if (res.error) {
+    if (/invite needed/.test(res.error.message)) set({ status: 'needs-invite', error: undefined });
+    else set({ status: 'error', error: /invite not found/.test(res.error.message) ? 'That invite link doesn’t work. Ask for a new one.' : /full/.test(res.error.message) ? 'The circle is full (6 people).' : res.error.message });
+    return;
+  }
   try { sessionStorage.removeItem(JOIN_KEY); } catch { /* ignore */ }
   const { data: row } = await supabase.from('members').select('circle_id').eq('user_id', cloud.me).single();
   await loadCircle(row!.circle_id);
@@ -88,6 +95,44 @@ async function loadCircle(circleId: string) {
   const { data: c } = await supabase!.from('circles').select('owner, invite_code').eq('id', circleId).single();
   set({ circle: circleId, owner: c?.owner === cloud.me, invite: c?.owner === cloud.me ? c?.invite_code : undefined, status: 'ready' });
   await refreshMembers();
+  watchUnread();
+}
+
+// ---------- unread chat badge ----------
+let unreadChannel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
+async function watchUnread() {
+  if (!supabase || !cloud.circle || unreadChannel) return;
+  const { data } = await supabase.from('messages').select('created_at').eq('circle_id', cloud.circle).neq('user_id', cloud.me!).order('created_at', { ascending: false }).limit(1);
+  if (data?.[0]) set({ lastChatAt: Date.parse(data[0].created_at) });
+  unreadChannel = supabase
+    .channel(`unread-${cloud.circle}`)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `circle_id=eq.${cloud.circle}` }, (p) => {
+      const m = p.new as { user_id: string; created_at: string };
+      if (m.user_id !== cloud.me) { set({ lastChatAt: Date.parse(m.created_at) }); play('message'); }
+    })
+    .subscribe();
+}
+
+// ---------- moving to a new phone ----------
+/** On the old phone: a code (valid one day) to enter on the new phone. */
+export async function makeTransferCode(): Promise<string | null> {
+  if (!supabase || !cloud.circle) return null;
+  const { data, error } = await supabase.rpc('make_transfer_code');
+  return error ? null : (data as string);
+}
+
+/** On the new phone: take over your place in the circle, your look and your garden. Returns an error message, or null. */
+export async function claimTransfer(code: string): Promise<string | null> {
+  if (!supabase || !cloud.me) return 'Can’t reach the circle right now. Try again in a moment.';
+  const { data, error } = await supabase.rpc('claim_transfer', { p_code: code });
+  if (error) return /not found/.test(error.message) ? 'That code didn’t work. Codes last one day; make a new one on your old phone.' : error.message;
+  try { sessionStorage.removeItem(JOIN_KEY); } catch { /* ignore */ }
+  const { data: row } = await supabase.from('members').select('name, look').eq('user_id', cloud.me).single();
+  if (row) saveProfile({ name: row.name, look: row.look as Look });
+  await loadCircle(data as string);
+  const { data: g } = await supabase.from('gardens').select('state').eq('user_id', cloud.me).maybeSingle();
+  if (g?.state) setGame({ ...getGame(), ...(g.state as Game) }, true);
+  return null;
 }
 
 export async function refreshMembers() {
@@ -109,6 +154,41 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 export async function pushGarden() {
   if (!supabase || !cloud.circle || !cloud.me) return;
   await supabase.from('gardens').upsert({ user_id: cloud.me, circle_id: cloud.circle, state: getGame(), updated_at: new Date().toISOString() });
+  await updateNextReady();
+}
+
+// ---------- plant-ready alerts (decision 54) ----------
+// The phone keeps a push subscription on the server with the time its next crop is ready;
+// the "notify" Edge Function sends the notification (supabase/functions/notify).
+const VAPID_PUBLIC_KEY = 'BENE9CryK5fVrCOI0zhVNcBH4cKfLTsUsrWu_k2_gmOWW4kL0D29na9KQCXdgLm6RXGvJ4CqWmGBKyUqsqUABt8';
+const b64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+export const alertsSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+/** Turn alerts on or off for this phone. Must be called from a tap (the permission prompt needs one). Returns a message when it can't. */
+export async function setAlerts(on: boolean): Promise<string | null> {
+  if (!on) {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    await (await reg?.pushManager.getSubscription())?.unsubscribe();
+    if (supabase && cloud.me) await supabase.from('push_subs').delete().eq('user_id', cloud.me);
+    return null;
+  }
+  if (!alertsSupported()) return /iPhone|iPad/.test(navigator.userAgent) ? 'To get alerts on iPhone, add Locket to your Home Screen and open it from there.' : 'This browser can’t show notifications.';
+  if ((await Notification.requestPermission()) !== 'granted') return 'Notifications are blocked. Allow them for Locket in your phone’s settings.';
+  if (!supabase || !cloud.me) return 'Can’t reach the circle right now. Alerts will start once it connects.';
+  const reg = await navigator.serviceWorker.ready;
+  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID_PUBLIC_KEY) }));
+  const { error } = await supabase.from('push_subs').upsert({ user_id: cloud.me, subscription: sub.toJSON(), next_ready: nextReady() });
+  return error ? error.message : null;
+}
+
+const nextReady = () => {
+  const now = Date.now();
+  const times = getGame().plots.filter((p) => p && p.readyAt > now).map((p) => p!.readyAt);
+  return times.length ? new Date(Math.min(...times)).toISOString() : null;
+};
+async function updateNextReady() {
+  if (!supabase || !cloud.me || !getOptions().alerts || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  await supabase.from('push_subs').update({ next_ready: nextReady() }).eq('user_id', cloud.me);
 }
 
 /** On a new phone (or after playing elsewhere) the newer garden wins. */

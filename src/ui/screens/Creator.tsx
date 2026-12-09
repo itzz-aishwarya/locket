@@ -1,4 +1,4 @@
-import { useMemo } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import { COLOURS, ITEMS, type Look } from '../../avatar/catalog';
 import type { Options } from '../../state/options';
@@ -35,7 +35,7 @@ type Props = {
   editing?: boolean;
   onCancel?: () => void;
   /** The Me tab (editing only, decision 54): name, options and a stats line. */
-  me?: { draftName: string; onName: (n: string) => void; options: Options; onOptions: (o: Options) => void; harvests: number; plots: number; days: number | null };
+  me?: { draftName: string; onName: (n: string) => void; options: Options; onOptions: (o: Options) => void; harvests: number; plots: number; days: number | null; note?: string; onTransferCode?: () => Promise<string | null> };
 };
 const OPTION_LABELS: [keyof Options, string][] = [['music', 'Music'], ['sounds', 'Sound effects'], ['alerts', 'Tell me when plants are ready']];
 
@@ -180,7 +180,9 @@ const isMeAvailable = (editing: boolean, me: Props['me']) => editing && !!me;
 const ring2 = ring(INK, 2);
 
 /** Me tab: your name (shown to your circle), the three switches and a stats line (mockup "profile" state). */
-function MeTab({ draftName, onName, options, onOptions, harvests, plots, days }: NonNullable<Props['me']>) {
+function MeTab({ draftName, onName, options, onOptions, harvests, plots, days, note, onTransferCode }: NonNullable<Props['me']>) {
+  const [code, setCode] = useState<string | null>(null);
+  const getCode = async () => { setCode('…'); setCode((await onTransferCode?.()) ?? 'offline'); };
   return (
     <>
       <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -214,10 +216,14 @@ function MeTab({ draftName, onName, options, onOptions, harvests, plots, days }:
           );
         })}
       </div>
-      <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink-2)' }}>
+      {note ? <p role="status" style={{ marginTop: 'auto', marginBottom: 0, fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: INK }}>{note}</p> : <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink-2)' }}>
         Harvests <Digits value={harvests} z={2} /> · Plots <Digits value={`${plots}/9`} z={2} />
         {days !== null && <> · Days in the circle <Digits value={days} z={2} /></>}
-      </div>
+        <span style={{ flex: '1 1 auto' }} />
+        {onTransferCode && (code && code !== 'offline'
+          ? <span role="status" style={{ fontSize: '12px', color: INK }}>New phone code: <b style={{ fontSize: '16px', letterSpacing: '1px', userSelect: 'all' }}>{code}</b></span>
+          : <button type="button" onClick={getCode} style={{ height: '24px', padding: '0 8px', border: 0, borderRadius: 0, background: '#FFF4EA', boxShadow: ring2, fontFamily: 'inherit', fontSize: '12px', fontWeight: 700, color: INK, cursor: 'pointer' }}>{code === 'offline' ? 'Can’t reach the circle · try again' : 'New phone?'}</button>)}
+      </div>}
     </>
   );
 }

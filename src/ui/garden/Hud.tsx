@@ -4,7 +4,7 @@ import { emit } from '../../game/bridge';
 import { bagCount, useGame } from '../../state/game';
 import { useProfile } from '../../state/profile';
 import { Coin, Digits } from '../Digits';
-import { useCloud } from '../../state/cloud';
+import { chatSeenAt, useCloud } from '../../state/cloud';
 import { boardSvg, chatSvg, inviteSvg, joyBaseSvg, joyKnobSvg } from '../hud/svgs';
 
 const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
@@ -40,6 +40,7 @@ export function Hud({ busy, onProfile, onShop, onLocket, onChat, onBoard, onInvi
   const g = useGame(), profile = useProfile(), cloud = useCloud();
   const coins = useCountUp(g.coins);
   const waiting = bagCount(g);
+  const unread = (cloud.lastChatAt ?? 0) > chatSeenAt();
   return (
     <>
       <button type="button" aria-label="Your profile: edit your name, look and options" onClick={onProfile} class="lk-in" style={{ position: 'absolute', left: '20px', top: '16px', width: '44px', height: '44px', padding: 0, border: 0, borderRadius: 0, overflow: 'hidden', background: 'var(--pink-light)', boxShadow: 'var(--ring-4), var(--block-8)', cursor: 'pointer' }}>
@@ -57,7 +58,10 @@ export function Hud({ busy, onProfile, onShop, onLocket, onChat, onBoard, onInvi
         <button type="button" class="px-icon-btn" aria-label="Open your locket" onClick={onLocket} style={{ background: 'var(--pink)', boxShadow: 'var(--ring-4), var(--block-8), inset 0 4px 0 0 var(--pink-light), inset 0 -4px 0 0 var(--pink-dark)' }}>
           <img src={asset('icon_locket.png')} alt="" style={{ width: '40px', height: '40px', imageRendering: 'pixelated' }} />
         </button>
-        <button type="button" class="px-icon-btn" aria-label="Group chat" onClick={onChat}><Svg html={chatSvg} /></button>
+        <button type="button" class="px-icon-btn" aria-label={unread ? 'Group chat, new messages' : 'Group chat'} onClick={onChat}>
+          <Svg html={chatSvg} />
+          {unread && <span class="px-badge" aria-hidden="true" style={{ minWidth: '14px', width: '14px', height: '14px', padding: 0 }} />}
+        </button>
         <button type="button" class="px-icon-btn" aria-label="Weekly leaderboard" onClick={onBoard}><Svg html={boardSvg} /></button>
         {cloud.owner && <button type="button" class="px-icon-btn" aria-label="Invite a friend" onClick={onInvite}><Svg html={inviteSvg} /></button>}
       </div>

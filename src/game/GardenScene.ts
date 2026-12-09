@@ -9,6 +9,7 @@ import {
 import { buildAvatarTexture, FRAME } from './avatarTextures';
 import { emit, on } from './bridge';
 import { clock, CROP_KEYS, CROPS, type CropKey, stageAt } from './crops';
+import { DECOR, DECOR_KEYS } from './decor';
 import { findPath, isBlocked } from './nav';
 import { bubbleTexture, countChip, priceChip, starTexture, timerChip } from './paint';
 
@@ -47,6 +48,7 @@ export class GardenScene extends Phaser.Scene {
   private plots: PlotView[] = [];
   private seedBubbles: Phaser.GameObjects.Container[] = [];
   private seedFor = -2; // which empty plot the seed bubbles are showing for
+  private decor = new Map<string, Phaser.GameObjects.Image>();
   private care: Care | null = null;
   // Visiting a friend's garden (decision 16): their plots, look only; they stand by their cottage door.
   private visit: { state: Game; name: string } | null = null;
@@ -73,6 +75,7 @@ export class GardenScene extends Phaser.Scene {
     this.load.spritesheet('bug', asset('bug_sheet.png'), { frameWidth: 12, frameHeight: 12 });
     this.load.image('bug-icon', asset('bug_icon.png'));
     this.load.image('drop', asset('drop.png'));
+    this.load.spritesheet('decor', asset('decor.png'), { frameWidth: 32, frameHeight: 32 });
     this.load.image('basket', asset('tool_basket.png'));
     this.load.spritesheet('broom', asset('broom_sheet.png'), { frameWidth: 32, frameHeight: 28 });
     this.load.spritesheet('can', asset('can_sheet.png'), { frameWidth: 24, frameHeight: 24 });
@@ -146,6 +149,7 @@ export class GardenScene extends Phaser.Scene {
   }
 
   private refreshPlots(g: Game) {
+    this.refreshDecor(g);
     const now = Date.now();
     const next = nextLockedPlot(g);
     this.plots.forEach((v, i) => {
@@ -186,6 +190,21 @@ export class GardenScene extends Phaser.Scene {
       const shown = Number(v.cells[0].frame.name) % 6;
       if (v.cells[0].visible && shown !== stage && !(plot.need === 'water' && stage < 3)) this.refreshPlots(this.view());
     });
+  }
+
+  /** Decorations bought in the shop, each in its own spot (behind the avatar, except the arch you walk under). */
+  private refreshDecor(g: Game) {
+    const have = new Set(g.decor ?? []);
+    for (const k of DECOR_KEYS) {
+      const img = this.decor.get(k);
+      if (have.has(k) && !img) {
+        const d = DECOR[k];
+        this.decor.set(k, this.add.image(d.at[0], d.at[1], 'decor', d.frame).setOrigin(0.5, 1).setScale(WORLD_ZOOM).setDepth(d.front ? 6 : 4.5));
+      } else if (!have.has(k) && img) {
+        img.destroy();
+        this.decor.delete(k);
+      }
+    }
   }
 
   private refreshBubble(i: number, plot: Plot | null, now: number) {

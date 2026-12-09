@@ -1,6 +1,6 @@
 # Locket — Build Plan
 
-Status: **Approved by the owner on 2026-12-09.** M0–M4 built: the single-player game is complete. M5 (server: anonymous sign-in, circle, invite link, garden sync) and M6 (locket, visiting, weekly leaderboard, group chat) are built and wait on the owner running `supabase/migrations/001_circle.sql` and enabling Anonymous sign-ins. Next: M7 (polish).
+Status: **Approved by the owner on 2026-12-09.** M0–M6 built and live. M7 built: one circle only, moving to a new phone with a code, plant-ready alerts (Web Push via the "notify" Edge Function), music and sound effects, the chat unread dot, and Decor (flower pot, lantern, bench, birdbath, rose arch). Waiting on the owner: run `supabase/migrations/002_one_circle_transfer_alerts.sql`, deploy `supabase/functions/notify`, and a real test with the circle. The Android app is made with PWABuilder from the live site.
 Source of truth for *what* to build: `PRODUCT_BRAINSTORM.md` (decisions 1–54) and the interactive design canvas ("Locket V1 Screens"). This plan covers *how* and *in what order*.
 
 ---

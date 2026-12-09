@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { PLOT_PRICES } from '../constants';
 import { CROPS, type CropKey, SHOP_KEYS, stageAt } from '../game/crops';
+import { DECOR, type DecorKey } from '../game/decor';
 
 export type Need = 'water' | 'bugs';
 export type Plot = {
@@ -118,7 +119,7 @@ export function claimGift() {
     if (day === 5) coins = 200;
     if (day === 1) g.seeds.rose = (g.seeds.rose ?? 0) + 3;
     if (day === 3) g.seeds.strawberry = (g.seeds.strawberry ?? 0) + 5;
-    if (day === 4) g.decor.push('pot');
+    if (day === 4) { if (g.decor.includes('pot')) coins = DECOR.pot.price; else g.decor.push('pot'); } // already have one: its price instead
     if (day === 6) {
       const special = SPECIALS[Math.floor(Date.now() / (7 * 86_400_000)) % SPECIALS.length]; // rotates weekly
       g.seeds[special] = (g.seeds[special] ?? 0) + 1;
@@ -208,5 +209,13 @@ export function unlockSeed(k: CropKey) {
   const price = CROPS[k].unlock ?? 0;
   if (game.owned[k] || game.coins < price) return false;
   update((g) => { g.coins -= price; g.owned[k] = true; return g; });
+  return true;
+}
+
+/** Decorations (Shop → Decor): each is bought once and shows in its spot in the garden. */
+export function buyDecor(k: DecorKey) {
+  const price = DECOR[k].price;
+  if (game.decor.includes(k) || game.coins < price) return false;
+  update((g) => { g.coins -= price; g.decor.push(k); return g; });
   return true;
 }

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Look } from '../avatar/catalog';
-import { connect, ensureCircle, useCloud } from '../state/cloud';
+import { connect, ensureCircle, makeTransferCode, setAlerts, useCloud } from '../state/cloud';
 import { getGame, setGame, useGame } from '../state/game';
 import { getOptions, type Options, saveOptions } from '../state/options';
 import { getProfile, newProfile, saveProfile, useProfile } from '../state/profile';
+import { CodeDialog } from './garden/Friends';
 import { Garden } from './garden/Garden';
 import { Meadow } from './meadow/Meadow';
 import { Creator, type CreatorTab } from './screens/Creator';
@@ -37,12 +38,16 @@ function devScreen(): Screen | null {
   return s === 'name' || s === 'creator' || s === 'entering' || s === 'garden' ? s : null;
 }
 
+const DEV_SCREEN = devScreen(); // once: it may set up a demo garden
+
 export function App() {
   const profile = useProfile();
-  const [screen, setScreen] = useState<Screen>(devScreen() ?? 'loading');
-  const [draft, setDraft] = useState(() => ({ ...newProfile(), name: devScreen() ? 'Mira' : '' }));
+  const [screen, setScreen] = useState<Screen>(DEV_SCREEN ?? 'loading');
+  const [draft, setDraft] = useState(() => ({ ...newProfile(), name: DEV_SCREEN ? 'Mira' : '' }));
   const [tab, setTab] = useState<CreatorTab>('hair');
   const [opts, setOpts] = useState<Options>(getOptions);
+  const [note, setNote] = useState('');
+  const [codeOpen, setCodeOpen] = useState(false);
   const game = useGame(), cloud = useCloud();
   const joined = cloud.members.find((m) => m.user_id === cloud.me)?.joined_at;
   const days = joined ? Math.max(1, Math.ceil((Date.now() - Date.parse(joined)) / 86_400_000)) : null;
@@ -58,6 +63,7 @@ export function App() {
     if (!profile) return;
     setDraft({ name: profile.name, look: structuredClone(profile.look) });
     setOpts(getOptions());
+    setNote('');
     setTab('me');
     setScreen('edit');
   };
@@ -67,7 +73,8 @@ export function App() {
     <div class="screen">
       <Meadow />
       {screen === 'loading' && <Loading onStart={() => setScreen(getProfile() ? 'garden' : 'name')} />}
-      {screen === 'name' && <Name name={draft.name} onName={(name) => setDraft({ ...draft, name })} onNext={() => setScreen('creator')} />}
+      {screen === 'name' && <Name name={draft.name} onName={(name) => setDraft({ ...draft, name })} onNext={() => setScreen('creator')} onCode={() => setCodeOpen(true)} />}
+      {screen === 'name' && codeOpen && <CodeDialog onClose={() => setCodeOpen(false)} onDone={() => { setCodeOpen(false); setScreen('garden'); }} />}
       {(screen === 'creator' || screen === 'edit') && (
         <Creator
           name={screen === 'edit' ? profile?.name ?? '' : draft.name.trim()}
@@ -83,7 +90,18 @@ export function App() {
             setScreen('garden');
           } : finish}
           me={screen === 'edit' ? {
-            draftName: draft.name, onName: (name) => setDraft({ ...draft, name }), options: opts, onOptions: setOpts,
+            draftName: draft.name, onName: (name) => setDraft({ ...draft, name }), options: opts, note,
+            // Alerts take effect straight away: turning them on asks the phone for permission (it needs this tap).
+            onOptions: async (o) => {
+              setNote('');
+              if (o.alerts !== opts.alerts) {
+                const msg = await setAlerts(o.alerts);
+                if (msg) { setNote(msg); o = { ...o, alerts: false }; }
+                saveOptions({ ...getOptions(), alerts: o.alerts });
+              }
+              setOpts(o);
+            },
+            onTransferCode: cloud.circle ? makeTransferCode : undefined,
             harvests: game.harvests, plots: game.unlocked.filter(Boolean).length, days,
           } : undefined}
           onCancel={() => setScreen('garden')}

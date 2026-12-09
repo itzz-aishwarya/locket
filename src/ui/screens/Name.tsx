@@ -3,7 +3,7 @@ import { ArrowRight, Pen } from '../icons';
 
 // In landscape the phone keyboard covers more than half the screen, so while typing the
 // field and Next move up side by side, above the keyboard. The tree stays the same so the field keeps focus.
-export function Name({ name, onName, onNext }: { name: string; onName: (v: string) => void; onNext: () => void }) {
+export function Name({ name, onName, onNext, onCode }: { name: string; onName: (v: string) => void; onNext: () => void; onCode?: () => void }) {
   const [typing, setTyping] = useState(false);
   const empty = !name.trim();
   const hideWhileTyping = typing ? { display: 'none' } : {};
@@ -48,6 +48,11 @@ export function Name({ name, onName, onNext }: { name: string; onName: (v: strin
           <ArrowRight />
         </button>
       </div>
+      {onCode && (
+        <button type="button" onClick={onCode} class="on-scene-ink" style={{ marginTop: '20px', padding: '4px 8px', border: 0, background: 'transparent', fontFamily: 'inherit', fontSize: '16px', lineHeight: '20px', fontWeight: 700, textDecoration: 'underline', color: 'inherit', cursor: 'pointer', ...hideWhileTyping }}>
+          Moving from another phone? Enter your code
+        </button>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { CROPS, type CropKey, SHOP_KEYS } from '../../game/crops';
-import { bagCount, bagValue, buySeed, sell, unlockSeed, useGame } from '../../state/game';
+import { DECOR, DECOR_KEYS, type DecorKey } from '../../game/decor';
+import { bagCount, bagValue, buyDecor, buySeed, sell, unlockSeed, useGame } from '../../state/game';
 import { Coin, Digits } from '../Digits';
 import { Packet } from './Dialogs';
 
@@ -19,7 +20,7 @@ type Tab = 'sell' | 'seeds' | 'decor';
 export function Shop({ initial, onClose, onCoins, toast }: { initial: Tab; onClose: () => void; onCoins: (n: number) => void; toast: (m: string) => void }) {
   const g = useGame();
   const [tab, setTab] = useState<Tab>(initial);
-  const [confirm, setConfirm] = useState<CropKey | null>(null);
+  const [confirm, setConfirm] = useState<CropKey | DecorKey | null>(null);
   const waiting = bagCount(g);
   const rows = (Object.keys(g.bag) as CropKey[]).filter((k) => (g.bag[k] ?? 0) > 0);
 
@@ -115,13 +116,34 @@ export function Shop({ initial, onClose, onCoins, toast }: { initial: Tab; onClo
         )}
 
         {tab === 'decor' && (
-          <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', textAlign: 'center' }}>
-            <img src={asset('rw_pot.png')} alt="" style={{ width: '60px', height: '60px', imageRendering: 'pixelated' }} />
-            <span style={{ fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>Decorations are coming soon</span>
-            <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}>Flower pots, lanterns and benches to make your garden yours.</span>
+          <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '10px 12px', padding: '4px 4px 8px', alignContent: 'start' }}>
+            {DECOR_KEYS.map((k) => {
+              const d = DECOR[k], own = g.decor.includes(k), sure = confirm === k;
+              const buyIt = () => {
+                if (own) return;
+                if (g.coins < d.price) return toast('Not enough coins yet · sell some crops first');
+                if (!sure) return setConfirm(k);
+                if (buyDecor(k)) { setConfirm(null); onCoins(-d.price); toast(`${d.name} added to your garden!`); }
+              };
+              return (
+                <div key={k} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', padding: '6px 6px 8px', background: 'var(--cream)', boxShadow: R2 }}>
+                  <DecorIcon k={k} />
+                  <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 700 }}>{d.name}</span>
+                  <button type="button" onClick={buyIt} disabled={own} aria-label={own ? `${d.name}: in your garden` : `${sure ? 'Tap again to buy' : 'Buy'} ${d.name.toLowerCase()} for ${d.price} coins`} style={{ width: '100%', height: '26px', marginTop: '2px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: 0, border: 0, borderRadius: 0, background: own ? 'var(--mint)' : sure ? 'var(--pink)' : '#FFE7A8', boxShadow: own ? R2 : `${R2}, 0 4px 0 0 var(--ink)`, fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink)', cursor: own ? 'default' : 'pointer' }}>
+                    {own ? 'In your garden' : <>{sure ? 'Sure? Buy' : 'Buy'} <Coin size={12} /><Digits value={d.price} z={2} /></>}
+                  </button>
+                </div>
+              );
+            })}
+            <p style={{ gridColumn: '1 / -1', margin: '4px 0 0', fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)', textAlign: 'center' }}>Each decoration has its own spot in your garden. Friends see them when they visit.</p>
           </div>
         )}
       </div>
     </>
   );
 }
+
+/** One decoration from decor.png at 2× (64 × 64). */
+const DecorIcon = ({ k }: { k: DecorKey }) => (
+  <span aria-hidden="true" style={{ width: '64px', height: '64px', imageRendering: 'pixelated', background: `url(${asset('decor.png')}) ${-DECOR[k].frame * 64}px 0 / ${DECOR_KEYS.length * 64}px 64px no-repeat` }} />
+);

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import {
-  type ChatMessage, type Cloud, inviteLink, loadChat, markChatSeen, type Member, type Reaction, sendMessage, type Standing, standings,
+  type ChatMessage, claimTransfer, type Cloud, inviteLink, loadChat, markChatSeen, type Member, type Reaction, sendMessage, type Standing, standings,
   toggleReaction, useCloud, watchChat,
 } from '../../state/cloud';
 import { useProfile } from '../../state/profile';
@@ -273,6 +273,68 @@ export function InviteDialog({ onClose, toast }: { onClose: () => void; toast: (
           <button type="button" class="px-btn" style={{ width: '120px', height: '44px', fontSize: '16px' }} onClick={copy} disabled={!link}>Copy</button>
           <button type="button" class="px-btn pink" style={{ width: '160px', height: '44px', fontSize: '16px' }} onClick={share} disabled={!link}>Share link</button>
         </div>
+      </div>
+    </>
+  );
+}
+
+/** Shown when this phone has no invite link and the circle already exists (one circle only, decision 1). */
+export function NeedsInvite({ onClose, onCode }: { onClose: () => void; onCode: () => void }) {
+  return (
+    <>
+      <div class="lk-dim" onClick={onClose} />
+      <div class="lk-pop-in px-panel" role="dialog" aria-modal="true" aria-labelledby="needs-title" style={{ position: 'absolute', left: '212px', top: '60px', width: '420px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '16px 20px 20px' }}>
+        <img src={asset('icon_locket.png')} alt="" style={{ width: '40px', height: '40px', imageRendering: 'pixelated' }} />
+        <h2 id="needs-title" style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Locket is a private circle</h2>
+        <p style={{ margin: 0, fontSize: '16px', lineHeight: '20px', fontWeight: 500, color: 'var(--ink-2)', textAlign: 'center' }}>Ask a friend in the circle for their invite link and open it on this phone. Your garden keeps growing here meanwhile.</p>
+        <div style={{ display: 'flex', gap: '12px', marginTop: '8px', paddingBottom: '8px' }}>
+          <button type="button" class="px-btn" style={{ width: '170px', height: '44px', fontSize: '16px' }} onClick={onCode}>I have a code</button>
+          <button type="button" class="px-btn pink" style={{ width: '120px', height: '44px', fontSize: '16px' }} onClick={onClose}>OK</button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** Moving from another phone: enter the code your old phone made (Me tab → New phone). */
+export function CodeDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const cloud = useCloud();
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const go = async () => {
+    if (code.length < 8 || busy) return;
+    setBusy(true); setErr('');
+    const e = await claimTransfer(code);
+    setBusy(false);
+    if (e) setErr(e); else onDone();
+  };
+  return (
+    <>
+      <div class="lk-dim" onClick={onClose} />
+      {/* Sits high so the phone keyboard doesn't cover it. */}
+      <div class="lk-pop-in px-panel" role="dialog" aria-modal="true" aria-labelledby="code-title" style={{ position: 'absolute', left: '212px', top: '16px', width: '420px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '14px 20px 18px' }}>
+        <h2 id="code-title" style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Moving from another phone?</h2>
+        <p style={{ margin: 0, fontSize: '12px', lineHeight: '16px', fontWeight: 600, color: 'var(--ink-2)', textAlign: 'center' }}>On your old phone open your profile → Me → New phone, then type the code here. Your look, garden and place in the circle move over.</p>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <input
+            type="text"
+            aria-label="Code from your old phone"
+            value={code}
+            maxLength={8}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellcheck={false}
+            enterKeyHint="go"
+            placeholder="ABCD2345"
+            onInput={(e) => setCode((e.target as HTMLInputElement).value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8))}
+            onKeyDown={(e) => { if (e.key === 'Enter') { (e.target as HTMLInputElement).blur(); void go(); } }}
+            style={{ width: '200px', height: '44px', boxSizing: 'border-box', padding: '0 12px', border: 0, background: '#FFF4EA', boxShadow: 'var(--ring-2)', fontFamily: 'inherit', fontSize: '20px', letterSpacing: '2px', fontWeight: 700, color: INK }}
+          />
+          <button type="button" class="px-btn pink" disabled={code.length < 8 || busy || cloud.status === 'connecting'} onPointerDown={(e) => e.preventDefault()} onClick={go} style={{ width: '110px', height: '44px', fontSize: '16px' }}>{busy ? '…' : 'Move'}</button>
+        </div>
+        {err && <p role="alert" style={{ margin: 0, fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: INK, textAlign: 'center' }}>{err}</p>}
+        <button type="button" class="px-btn" onClick={onClose} style={{ height: '36px', padding: '0 16px', fontSize: '12px' }}>Cancel</button>
       </div>
     </>
   );

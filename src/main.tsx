@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { render } from 'preact';
 import { STAGE_W } from './constants';
 import { createGame } from './game/createGame';
+import { initSound } from './lib/sound';
 import { watchForUpdates } from './lib/update';
 import { layoutRoot, patchGame } from './orientation';
 import { App } from './ui/App';
@@ -41,6 +42,9 @@ game.events.once(Phaser.Core.Events.READY, syncUi);
 
 render(<App />, ui);
 watchForUpdates();
+initSound();
+// The service worker shows plant-ready notifications (and lets the app be installed); it caches nothing.
+if ('serviceWorker' in navigator && import.meta.env.PROD) void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
 
 // Development only: ?debug writes the measured sizes into the page title (for headless checks).
 if (import.meta.env.DEV && location.search.includes('debug')) {

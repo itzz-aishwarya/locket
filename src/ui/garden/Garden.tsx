@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { emit, on } from '../../game/bridge';
-import { friendGarden, type Member } from '../../state/cloud';
+import { friendGarden, type Member, useCloud } from '../../state/cloud';
+import { getProfile } from '../../state/profile';
 import { type Game, getGame, giftWaiting } from '../../state/game';
 import { GiftDialog, UnlockDialog } from './Dialogs';
 import { CoinBurst, CropFlies, type Fly } from './Effects';
-import { Chat, InviteDialog, Leaderboard, LocketOverlay, VisitHud } from './Friends';
+import { Chat, CodeDialog, InviteDialog, Leaderboard, LocketOverlay, NeedsInvite, VisitHud } from './Friends';
 import { Hud } from './Hud';
 import { Shop } from './Shop';
 
 type ShopTab = 'sell' | 'seeds' | 'decor';
-type Panel = 'locket' | 'board' | 'chat' | 'invite' | null;
+type Panel = 'locket' | 'board' | 'chat' | 'invite' | 'code' | null;
 
 /** Everything drawn over the garden: top bar, joystick, gift, unlock, shop, friends, toasts and animations. */
 export function Garden({ onEditLook }: { onEditLook: () => void }) {
@@ -18,6 +19,8 @@ export function Garden({ onEditLook }: { onEditLook: () => void }) {
   const [shop, setShop] = useState<ShopTab | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [visiting, setVisiting] = useState<Member | null>(null);
+  const cloud = useCloud();
+  const [inviteNoteSeen, setInviteNoteSeen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState('');
   const [bursts, setBursts] = useState<{ id: number; amount: number }[]>([]);
@@ -80,6 +83,8 @@ export function Garden({ onEditLook }: { onEditLook: () => void }) {
       {panel === 'board' && <Leaderboard onClose={() => setPanel(null)} />}
       {panel === 'chat' && <Chat onClose={() => setPanel(null)} />}
       {panel === 'invite' && <InviteDialog onClose={() => setPanel(null)} toast={say} />}
+      {panel === 'code' && <CodeDialog onClose={() => setPanel(null)} onDone={() => { setPanel(null); say(`Welcome back, ${getProfile()?.name ?? 'friend'}!`); }} />}
+      {cloud.status === 'needs-invite' && !inviteNoteSeen && !panel && !gift && <NeedsInvite onClose={() => setInviteNoteSeen(true)} onCode={() => { setInviteNoteSeen(true); setPanel('code'); }} />}
       {gift && !visiting && <GiftDialog onClaimed={(n, label) => { setGift(false); if (n > 0) coins(n); else say(`You got ${label}!`); }} />}
       <CropFlies flies={flies} />
       {bursts.map((b) => <CoinBurst key={b.id} amount={b.amount} />)}
