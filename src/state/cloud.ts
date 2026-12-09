@@ -145,8 +145,12 @@ export async function claimTransfer(code: string): Promise<string | null> {
 export async function refreshMembers() {
   if (!supabase || !cloud.circle) return;
   const { data } = await supabase.from('members').select('user_id, name, look, joined_at').eq('circle_id', cloud.circle).order('joined_at');
-  set({ members: (data ?? []) as Member[] });
+  if (data && JSON.stringify(data) !== JSON.stringify(cloud.members)) set({ members: data as Member[] });
 }
+// Friends' new looks and names: check every 15 s while the app is open, and when you come back to it
+// (the locket, chat and leaderboard also check when they open).
+setInterval(() => { if (document.visibilityState === 'visible') void refreshMembers(); }, 15_000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void refreshMembers(); });
 
 // ---------- my profile and garden ----------
 onProfile((p) => {

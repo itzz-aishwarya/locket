@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import {
-  type ChatMessage, claimTransfer, type Cloud, inviteLink, loadChat, markChatSeen, type Member, type Reaction, sendMessage, type Standing, standings,
+  type ChatMessage, claimTransfer, type Cloud, inviteLink, refreshMembers, loadChat, markChatSeen, type Member, type Reaction, sendMessage, type Standing, standings,
   toggleReaction, useCloud, watchChat,
 } from '../../state/cloud';
 import { useProfile } from '../../state/profile';
@@ -23,6 +23,7 @@ const Close = ({ onClick, label }: { onClick: () => void; label: string }) => (
 
 // ---------- the locket (decisions 7, 37, 51) ----------
 export function LocketOverlay({ here, onClose, onPick }: { here: string | null; onClose: () => void; onPick: (m: Member | null) => void }) {
+  useEffect(() => { void refreshMembers(); }, []); // pick up friends' latest looks
   const cloud = useCloud(), profile = useProfile();
   const [open, setOpen] = useState(false);
   const [shake, setShake] = useState(false);
@@ -106,6 +107,7 @@ export function VisitHud({ name, onHome, onLocket }: { name: string; onHome: () 
 
 // ---------- weekly leaderboard (decisions 20, 50) ----------
 export function Leaderboard({ onClose }: { onClose: () => void }) {
+  useEffect(() => { void refreshMembers(); }, []); // pick up friends' latest looks
   const cloud = useCloud();
   const [tab, setTab] = useState<'coins' | 'harvests'>('coins');
   const [rows, setRows] = useState<Standing[] | null>(null);
@@ -186,6 +188,7 @@ const ReactIcon = ({ k, size }: { k: Reaction; size: number }) => {
 const hhmm = (iso: string) => { const d = new Date(iso); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
 export function Chat({ onClose }: { onClose: () => void }) {
+  useEffect(() => { void refreshMembers(); }, []); // pick up friends' latest looks
   const cloud = useCloud(), profile = useProfile();
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
