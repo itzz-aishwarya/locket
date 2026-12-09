@@ -1,17 +1,21 @@
 import { useMemo } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import { COLOURS, ITEMS, type Look } from '../../avatar/catalog';
-import { TabIcon, Tick } from '../icons';
+import type { Options } from '../../state/options';
+import { Digits } from '../Digits';
+import { Pen, TabIcon, Tick } from '../icons';
 
-export type CreatorTab = 'skin' | 'hair' | 'eyes' | 'outfit';
+export type CreatorTab = 'me' | 'skin' | 'hair' | 'eyes' | 'outfit';
+type LookTab = Exclude<CreatorTab, 'me'>;
 const TABS: { id: CreatorTab; label: string }[] = [
+  { id: 'me', label: 'Me' },
   { id: 'skin', label: 'Skin' },
   { id: 'hair', label: 'Hair' },
   { id: 'eyes', label: 'Eyes' },
   { id: 'outfit', label: 'Outfit' },
 ];
 // Thumbnail crop per tab (viewBox in art px) and size in screen px.
-const THUMB: Record<Exclude<CreatorTab, 'skin'>, [string, number, number]> = {
+const THUMB: Record<Exclude<LookTab, 'skin'>, [string, number, number]> = {
   hair: ['1 0 32 31', 56, 54],
   eyes: ['8 13 18 10', 54, 30],
   outfit: ['4 24 26 24', 52, 48],
@@ -30,23 +34,28 @@ type Props = {
   /** Editing your look from the garden: header and buttons change, and Cancel puts the old look back. */
   editing?: boolean;
   onCancel?: () => void;
+  /** The Me tab (editing only, decision 54): name, options and a stats line. */
+  me?: { draftName: string; onName: (n: string) => void; options: Options; onOptions: (o: Options) => void; harvests: number; plots: number; days: number | null };
 };
+const OPTION_LABELS: [keyof Options, string][] = [['music', 'Music'], ['sounds', 'Sound effects'], ['alerts', 'Tell me when plants are ready']];
 
 /** One screen with top tabs to switch freely (decision 32); the avatar alone is shown close-up at 6 px per art px (decision 31). */
-export function Creator({ name, look, tab, onTab, onLook, onConfirm, editing = false, onCancel }: Props) {
+export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, editing = false, onCancel, me }: Props) {
+  const isMe = shownTab === 'me' && editing && !!me;
+  const tab: LookTab = shownTab === 'me' ? 'hair' : shownTab; // the look controls are hidden on the Me tab
   const hasStyles = tab !== 'skin';
   const part = look[tab];
-  const set = (patch: Partial<Look[CreatorTab]>) => onLook({ ...look, [tab]: { ...part, ...patch } } as Look);
+  const set = (patch: Partial<Look[LookTab]>) => onLook({ ...look, [tab]: { ...part, ...patch } } as Look);
 
   const items = useMemo(() => {
     if (!hasStyles) return [];
-    const t = tab as Exclude<CreatorTab, 'skin'>;
+    const t = tab as Exclude<LookTab, 'skin'>;
     return ITEMS[t].map((label, i) => ({ label, i, look: { ...look, [t]: { ...look[t], style: i } } as Look }));
   }, [tab, look]);
 
   const swatches = COLOURS[tab];
   const colourName = swatches[part.color].name;
-  const styleName = hasStyles ? ITEMS[tab as Exclude<CreatorTab, 'skin'>][(part as { style: number }).style] : '';
+  const styleName = hasStyles ? ITEMS[tab as Exclude<LookTab, 'skin'>][(part as { style: number }).style] : '';
 
   return (
     <>
@@ -57,36 +66,38 @@ export function Creator({ name, look, tab, onTab, onLook, onConfirm, editing = f
 
       <div class="lk-in px-panel" style={{ position: 'absolute', left: '48px', top: '20px', width: '272px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 12px 12px' }}>
         <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}>{editing ? `Looking good, ${name}!` : `Hi, ${name}!`}</span>
-        <h1 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700, whiteSpace: 'nowrap' }}>{editing ? 'Edit your look' : 'Make your avatar'}</h1>
+        <h1 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700, whiteSpace: 'nowrap' }}>{editing ? 'Your profile' : 'Make your avatar'}</h1>
       </div>
 
       <div class="lk-in" style={{ position: 'absolute', left: '330px', top: '20px', width: '466px', height: '296px', display: 'flex', flexDirection: 'column' }}>
         <div role="tablist" aria-label="Avatar parts" style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'flex-end', gap: '12px', padding: '0 16px' }}>
-          {TABS.map((t) => {
-            const on = t.id === tab;
+          {TABS.filter((t) => t.id !== 'me' || isMeAvailable(editing, me)).map((t) => {
+            const on = t.id === shownTab;
             return (
               <button
                 key={t.id}
                 type="button"
                 role="tab"
                 aria-selected={on}
+                aria-label={t.label}
                 onClick={() => onTab(t.id)}
                 style={{
-                  flex: '1 1 0', height: on ? '48px' : '40px', marginBottom: on ? '-4px' : '0', boxSizing: 'border-box',
+                  flex: t.id === 'me' ? '0 0 64px' : '1 1 0', height: on ? '48px' : '40px', marginBottom: on ? '-4px' : '0', boxSizing: 'border-box',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '0 6px', border: 0, borderRadius: 0,
                   background: on ? '#FFFBF6' : '#DCCBF2', color: INK, fontSize: '16px', lineHeight: '16px', fontWeight: on ? 700 : 500, cursor: 'pointer',
                   boxShadow: on ? `0 -4px 0 0 ${INK}, -4px 0 0 0 ${INK}, 4px 0 0 0 ${INK}` : `${ring(INK, 4)}, inset 0 4px 0 0 #EEE6FA`,
                 }}
               >
                 <TabIcon id={t.id} />
-                <span>{t.label}</span>
+                {t.id !== 'me' && <span>{t.label}</span>}
               </button>
             );
           })}
         </div>
 
         <div style={{ flex: '1 1 auto', minHeight: 0, marginTop: '4px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px 16px', background: '#FFFBF6', boxShadow: `${ring(INK, 4)}, 0 8px 0 0 ${INK}` }}>
-          {hasStyles && (
+          {isMe && <MeTab {...me!} />}
+          {!isMe && hasStyles && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: '16px', lineHeight: '16px', fontWeight: 700 }}>Style</span>
@@ -95,7 +106,7 @@ export function Creator({ name, look, tab, onTab, onLook, onConfirm, editing = f
               <div role="group" aria-label="Styles, scroll for more" style={{ display: 'flex', gap: '8px', padding: '4px 4px 12px', marginBottom: '-8px', overflowX: 'auto', scrollbarWidth: 'none', scrollSnapType: 'x proximity' }}>
                 {items.map((it) => {
                   const on = it.i === (part as { style: number }).style;
-                  const [vb, w, h] = THUMB[tab as Exclude<CreatorTab, 'skin'>];
+                  const [vb, w, h] = THUMB[tab as Exclude<LookTab, 'skin'>];
                   return (
                     <button
                       key={it.label}
@@ -123,7 +134,7 @@ export function Creator({ name, look, tab, onTab, onLook, onConfirm, editing = f
             </div>
           )}
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {!isMe && <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: '16px', lineHeight: '16px', fontWeight: 700 }}>{hasStyles ? 'Colour' : 'Skin tone'}</span>
               <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}>{hasStyles ? `${styleName} · ${colourName}` : colourName}</span>
@@ -148,7 +159,7 @@ export function Creator({ name, look, tab, onTab, onLook, onConfirm, editing = f
                 );
               })}
             </div>
-          </div>
+          </div>}
         </div>
       </div>
 
@@ -161,6 +172,52 @@ export function Creator({ name, look, tab, onTab, onLook, onConfirm, editing = f
           Cancel
         </button>
       )}
+    </>
+  );
+}
+
+const isMeAvailable = (editing: boolean, me: Props['me']) => editing && !!me;
+const ring2 = ring(INK, 2);
+
+/** Me tab: your name (shown to your circle), the three switches and a stats line (mockup "profile" state). */
+function MeTab({ draftName, onName, options, onOptions, harvests, plots, days }: NonNullable<Props['me']>) {
+  return (
+    <>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        <span style={{ fontSize: '16px', lineHeight: '16px', fontWeight: 700 }}>Your name <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--ink-2)' }}>· shown to your circle</span></span>
+        <span style={{ height: '44px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: '8px', padding: '0 12px', background: '#FFFBF6', boxShadow: `${ring2}, inset 0 4px 0 0 #F1E6EE` }}>
+          <input
+            type="text"
+            maxLength={14}
+            value={draftName}
+            onInput={(e) => onName((e.target as HTMLInputElement).value.slice(0, 14))}
+            onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+            autoComplete="off"
+            spellcheck={false}
+            enterKeyHint="done"
+            style={{ flex: '1 1 auto', minWidth: 0, height: '36px', border: 0, outline: 'none', background: 'transparent', padding: 0, fontFamily: 'inherit', fontSize: '16px', fontWeight: 600, color: INK }}
+          />
+          <Pen />
+        </span>
+      </label>
+      <div role="group" aria-label="Options" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <span style={{ fontSize: '16px', lineHeight: '16px', fontWeight: 700 }}>Options</span>
+        {OPTION_LABELS.map(([k, label]) => {
+          const on = options[k];
+          return (
+            <div key={k} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', height: '24px' }}>
+              <span style={{ fontSize: '16px', lineHeight: '20px', fontWeight: 500 }}>{label}</span>
+              <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onOptions({ ...options, [k]: !on })} style={{ position: 'relative', width: '44px', height: '22px', padding: 0, border: 0, borderRadius: 0, background: on ? '#E98AA8' : '#E4DCE6', boxShadow: ring2, cursor: 'pointer' }}>
+                <span style={{ position: 'absolute', left: on ? '24px' : '4px', top: '3px', width: '16px', height: '16px', background: '#FFFBF6', boxShadow: ring2 }} />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink-2)' }}>
+        Harvests <Digits value={harvests} z={2} /> · Plots <Digits value={`${plots}/9`} z={2} />
+        {days !== null && <> · Days in the circle <Digits value={days} z={2} /></>}
+      </div>
     </>
   );
 }

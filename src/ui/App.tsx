@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Look } from '../avatar/catalog';
-import { connect, ensureCircle } from '../state/cloud';
-import { getGame, setGame } from '../state/game';
+import { connect, ensureCircle, useCloud } from '../state/cloud';
+import { getGame, setGame, useGame } from '../state/game';
+import { getOptions, type Options, saveOptions } from '../state/options';
 import { getProfile, newProfile, saveProfile, useProfile } from '../state/profile';
 import { Garden } from './garden/Garden';
 import { Meadow } from './meadow/Meadow';
@@ -11,7 +12,7 @@ import { Loading } from './screens/Loading';
 import { Name } from './screens/Name';
 
 // First run: Loading → Name → Avatar creator → "Opening your locket…" → garden (decision 32).
-// Returning players: Loading → Tap to start → garden. The avatar button in the garden opens the creator to edit your look.
+// Returning players: Loading → Tap to start → garden. The avatar button in the garden opens your profile: the creator in edit mode with a Me tab first.
 type Screen = 'loading' | 'name' | 'creator' | 'entering' | 'garden' | 'edit';
 
 /** Development only: open a screen directly with ?screen=name|creator|entering|garden. */
@@ -41,6 +42,10 @@ export function App() {
   const [screen, setScreen] = useState<Screen>(devScreen() ?? 'loading');
   const [draft, setDraft] = useState(() => ({ ...newProfile(), name: devScreen() ? 'Mira' : '' }));
   const [tab, setTab] = useState<CreatorTab>('hair');
+  const [opts, setOpts] = useState<Options>(getOptions);
+  const game = useGame(), cloud = useCloud();
+  const joined = cloud.members.find((m) => m.user_id === cloud.me)?.joined_at;
+  const days = joined ? Math.max(1, Math.ceil((Date.now() - Date.parse(joined)) / 86_400_000)) : null;
 
   useEffect(() => { void connect(); }, []);
 
@@ -52,7 +57,8 @@ export function App() {
   const startEdit = () => {
     if (!profile) return;
     setDraft({ name: profile.name, look: structuredClone(profile.look) });
-    setTab('hair');
+    setOpts(getOptions());
+    setTab('me');
     setScreen('edit');
   };
 
@@ -64,13 +70,22 @@ export function App() {
       {screen === 'name' && <Name name={draft.name} onName={(name) => setDraft({ ...draft, name })} onNext={() => setScreen('creator')} />}
       {(screen === 'creator' || screen === 'edit') && (
         <Creator
-          name={draft.name.trim()}
+          name={screen === 'edit' ? profile?.name ?? '' : draft.name.trim()}
           look={draft.look}
           tab={tab}
           onTab={setTab}
           onLook={(look: Look) => setDraft({ ...draft, look })}
           editing={screen === 'edit'}
-          onConfirm={screen === 'edit' ? () => { saveProfile({ name: profile!.name, look: draft.look }); setScreen('garden'); } : finish}
+          onConfirm={screen === 'edit' ? () => {
+            // A blank name falls back to the previous one (decision 54).
+            saveProfile({ name: draft.name.trim() || profile!.name, look: draft.look });
+            saveOptions(opts);
+            setScreen('garden');
+          } : finish}
+          me={screen === 'edit' ? {
+            draftName: draft.name, onName: (name) => setDraft({ ...draft, name }), options: opts, onOptions: setOpts,
+            harvests: game.harvests, plots: game.unlocked.filter(Boolean).length, days,
+          } : undefined}
           onCancel={() => setScreen('garden')}
         />
       )}

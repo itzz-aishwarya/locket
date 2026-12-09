@@ -211,7 +211,9 @@ export class GardenScene extends Phaser.Scene {
     const parts: Phaser.GameObjects.GameObject[] = [frame, icon];
     if (count) parts.push(this.add.image(w / 2 + 2, h - 2, countChip(this, `count-${count}`, count)).setOrigin(0.5, 0));
     const c = this.add.container(cx, top, parts).setDepth(9).setSize(w + 4, h + 14);
-    c.setInteractive(new Phaser.Geom.Rectangle(-(w + 4) / 2, 0, w + 4, h + 14), Phaser.Geom.Rectangle.Contains);
+    // A container's hit area is measured from its top-left (Phaser adds half the size), so the bubble that hangs
+    // below the container's point spans x 0..w+4 and y (h+14)/2..(h+14)*1.5 in hit-area space.
+    c.setInteractive(new Phaser.Geom.Rectangle(0, (h + 14) / 2, w + 4, h + 14), Phaser.Geom.Rectangle.Contains);
     c.on('pointerup', (ptr: Phaser.Input.Pointer) => { if (isTap(ptr)) onTap(); });
     this.tweens.add({ targets: c, y: top - 4, duration: 800, yoyo: true, repeat: -1, ease: 'Stepped' });
     return c;

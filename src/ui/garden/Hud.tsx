@@ -42,7 +42,7 @@ export function Hud({ busy, onProfile, onShop, onLocket, onChat, onBoard, onInvi
   const waiting = bagCount(g);
   return (
     <>
-      <button type="button" aria-label="Your profile: edit your look" onClick={onProfile} class="lk-in" style={{ position: 'absolute', left: '20px', top: '16px', width: '44px', height: '44px', padding: 0, border: 0, borderRadius: 0, overflow: 'hidden', background: 'var(--pink-light)', boxShadow: 'var(--ring-4), var(--block-8)', cursor: 'pointer' }}>
+      <button type="button" aria-label="Your profile: edit your name, look and options" onClick={onProfile} class="lk-in" style={{ position: 'absolute', left: '20px', top: '16px', width: '44px', height: '44px', padding: 0, border: 0, borderRadius: 0, overflow: 'hidden', background: 'var(--pink-light)', boxShadow: 'var(--ring-4), var(--block-8)', cursor: 'pointer' }}>
         {profile && <Avatar look={profile.look} width={44} height={44} viewBox="6 3 22 22" />}
       </button>
       <div class="lk-in px-panel" style={{ position: 'absolute', left: '80px', top: '16px', height: '44px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: '8px', padding: '0 16px 0 10px' }}>
