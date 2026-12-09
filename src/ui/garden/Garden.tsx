@@ -77,15 +77,17 @@ export function Garden({ onEditLook }: { onEditLook: () => void }) {
       ) : (
         <Hud busy={busy} shopBump={shopBump} onProfile={onEditLook} onShop={() => setShop(bagCount(getGame()) > 0 ? 'sell' : 'seeds')} onLocket={() => setPanel('locket')} onChat={() => setPanel('chat')} onBoard={() => setPanel('board')} onInvite={() => setPanel('invite')} />
       )}
-      {unlock !== null && <UnlockDialog plot={unlock} onClose={() => setUnlock(null)} onUnlocked={() => { setUnlock(null); say('Plot unlocked! 9 new spots to grow'); }} />}
-      {shop && <Shop initial={shop} onClose={() => setShop(null)} onCoins={coins} toast={say} />}
-      {panel === 'locket' && <LocketOverlay here={visiting?.user_id ?? null} onClose={() => setPanel(null)} onPick={go} />}
-      {panel === 'board' && <Leaderboard onClose={() => setPanel(null)} />}
-      {panel === 'chat' && <Chat onClose={() => setPanel(null)} />}
-      {panel === 'invite' && <InviteDialog onClose={() => setPanel(null)} toast={say} />}
-      {panel === 'code' && <CodeDialog onClose={() => setPanel(null)} onDone={() => { setPanel(null); say(`Welcome back, ${getProfile()?.name ?? 'friend'}!`); }} />}
-      {cloud.status === 'needs-invite' && !inviteNoteSeen && !panel && !gift && <NeedsInvite onClose={() => setInviteNoteSeen(true)} onCode={() => { setInviteNoteSeen(true); setPanel('code'); }} />}
-      {gift && !visiting && <GiftDialog onClaimed={(n, label) => { setGift(false); if (n > 0) coins(n); else say(`You got ${label}!`); }} />}
+      <div class="stage-mid">
+        {unlock !== null && <UnlockDialog plot={unlock} onClose={() => setUnlock(null)} onUnlocked={() => { setUnlock(null); say('Plot unlocked! 9 new spots to grow'); }} />}
+        {shop && <Shop initial={shop} onClose={() => setShop(null)} onCoins={coins} toast={say} />}
+        {panel === 'locket' && <LocketOverlay here={visiting?.user_id ?? null} onClose={() => setPanel(null)} onPick={go} />}
+        {panel === 'board' && <Leaderboard onClose={() => setPanel(null)} />}
+        {panel === 'chat' && <Chat onClose={() => setPanel(null)} />}
+        {panel === 'invite' && <InviteDialog onClose={() => setPanel(null)} toast={say} />}
+        {panel === 'code' && <CodeDialog onClose={() => setPanel(null)} onDone={() => { setPanel(null); say(`Welcome back, ${getProfile()?.name ?? 'friend'}!`); }} />}
+        {cloud.status === 'needs-invite' && !inviteNoteSeen && !panel && !gift && <NeedsInvite onClose={() => setInviteNoteSeen(true)} onCode={() => { setInviteNoteSeen(true); setPanel('code'); }} />}
+        {gift && !visiting && <GiftDialog onClaimed={(n, label) => { setGift(false); if (n > 0) coins(n); else say(`You got ${label}!`); }} />}
+      </div>
       <CropFlies flies={flies} />
       {bursts.map((b) => <CoinBurst key={b.id} amount={b.amount} />)}
       {toast && <div class="px-toast lk-pop-in" role="status" style={{ pointerEvents: 'none' }}>{toast}</div>}

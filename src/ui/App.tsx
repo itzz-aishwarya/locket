@@ -70,44 +70,47 @@ export function App() {
 
   if (screen === 'garden' && profile) return <Garden onEditLook={startEdit} />;
   return (
-    <div class="screen">
-      <Meadow />
-      {screen === 'loading' && <Loading onStart={() => setScreen(getProfile() ? 'garden' : 'name')} />}
-      {screen === 'name' && <Name name={draft.name} onName={(name) => setDraft({ ...draft, name })} onNext={() => setScreen('creator')} onCode={() => setCodeOpen(true)} />}
-      {screen === 'name' && codeOpen && <CodeDialog onClose={() => setCodeOpen(false)} onDone={() => { setCodeOpen(false); setScreen('garden'); }} />}
-      {(screen === 'creator' || screen === 'edit') && (
-        <Creator
-          name={screen === 'edit' ? profile?.name ?? '' : draft.name.trim()}
-          look={draft.look}
-          tab={tab}
-          onTab={setTab}
-          onLook={(look: Look) => setDraft({ ...draft, look })}
-          editing={screen === 'edit'}
-          onConfirm={screen === 'edit' ? () => {
-            // A blank name falls back to the previous one (decision 54).
-            saveProfile({ name: draft.name.trim() || profile!.name, look: draft.look });
-            saveOptions(opts);
-            setScreen('garden');
-          } : finish}
-          me={screen === 'edit' ? {
-            draftName: draft.name, onName: (name) => setDraft({ ...draft, name }), options: opts, note,
-            // Alerts take effect straight away: turning them on asks the phone for permission (it needs this tap).
-            onOptions: async (o) => {
-              setNote('');
-              if (o.alerts !== opts.alerts) {
-                const msg = await setAlerts(o.alerts);
-                if (msg) { setNote(msg); o = { ...o, alerts: false }; }
-                saveOptions({ ...getOptions(), alerts: o.alerts });
-              }
-              setOpts(o);
-            },
-            onTransferCode: cloud.circle ? makeTransferCode : undefined,
-            harvests: game.harvests, plots: game.unlocked.filter(Boolean).length, days,
-          } : undefined}
-          onCancel={() => setScreen('garden')}
-        />
-      )}
-      {screen === 'entering' && <Entering name={draft.name.trim()} onDone={() => setScreen('garden')} />}
+    // On taller screens the sky and grass colours fill above and below the 844 × 390 meadow.
+    <div class="screen" style={{ background: 'linear-gradient(#c7e3f7 50%, #abdb93 50%)' }}>
+      <div class="stage-mid">
+        <Meadow />
+        {screen === 'loading' && <Loading onStart={() => setScreen(getProfile() ? 'garden' : 'name')} />}
+        {screen === 'name' && <Name name={draft.name} onName={(name) => setDraft({ ...draft, name })} onNext={() => setScreen('creator')} onCode={() => setCodeOpen(true)} />}
+        {screen === 'name' && codeOpen && <CodeDialog onClose={() => setCodeOpen(false)} onDone={() => { setCodeOpen(false); setScreen('garden'); }} />}
+        {(screen === 'creator' || screen === 'edit') && (
+          <Creator
+            name={screen === 'edit' ? profile?.name ?? '' : draft.name.trim()}
+            look={draft.look}
+            tab={tab}
+            onTab={setTab}
+            onLook={(look: Look) => setDraft({ ...draft, look })}
+            editing={screen === 'edit'}
+            onConfirm={screen === 'edit' ? () => {
+              // A blank name falls back to the previous one (decision 54).
+              saveProfile({ name: draft.name.trim() || profile!.name, look: draft.look });
+              saveOptions(opts);
+              setScreen('garden');
+            } : finish}
+            me={screen === 'edit' ? {
+              draftName: draft.name, onName: (name) => setDraft({ ...draft, name }), options: opts, note,
+              // Alerts take effect straight away: turning them on asks the phone for permission (it needs this tap).
+              onOptions: async (o) => {
+                setNote('');
+                if (o.alerts !== opts.alerts) {
+                  const msg = await setAlerts(o.alerts);
+                  if (msg) { setNote(msg); o = { ...o, alerts: false }; }
+                  saveOptions({ ...getOptions(), alerts: o.alerts });
+                }
+                setOpts(o);
+              },
+              onTransferCode: cloud.circle ? makeTransferCode : undefined,
+              harvests: game.harvests, plots: game.unlocked.filter(Boolean).length, days,
+            } : undefined}
+            onCancel={() => setScreen('garden')}
+          />
+        )}
+        {screen === 'entering' && <Entering name={draft.name.trim()} onDone={() => setScreen('garden')} />}
+      </div>
     </div>
   );
 }

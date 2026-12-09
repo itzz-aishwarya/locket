@@ -10,7 +10,7 @@ import { buildAvatarTexture, FRAME } from './avatarTextures';
 import { emit, on } from './bridge';
 import { clock, CROP_KEYS, CROPS, type CropKey, stageAt } from './crops';
 import { DECOR, DECOR_KEYS } from './decor';
-import { findPath, isBlocked } from './nav';
+import { findPath, isBlocked, type Rect, setSolids, TREES } from './nav';
 import { bubbleTexture, countChip, priceChip, starTexture, timerChip } from './paint';
 
 const asset = (name: string) => `${import.meta.env.BASE_URL}assets/${name}`;
@@ -101,6 +101,11 @@ export class GardenScene extends Phaser.Scene {
       repeat: -1,
     });
     this.add.sprite(0, 0, 'sway').setOrigin(0).setScale(WORLD_ZOOM).play('gust');
+    // Each tree and bush again, cropped from the same swaying layer and sorted by its trunk, so you walk behind them.
+    for (const [x, y, r] of TREES) {
+      this.add.sprite(0, 0, 'sway').setOrigin(0).setScale(WORLD_ZOOM).play('gust')
+        .setCrop(x - r - 4, y - r - 6, r * 2 + 8, r * 2 + 6).setDepth(ySort((y + r) * 2));
+    }
     starTexture(this);
 
     this.plots = PLOTS.map((p, i) => this.makePlot(p, i));
@@ -231,16 +236,18 @@ export class GardenScene extends Phaser.Scene {
   /** Decorations bought in the shop, each in its own spot (behind the avatar, except the arch you walk under). */
   private refreshDecor(g: Game) {
     const have = new Set(g.decor ?? []);
+    const before = this.decor.size;
     for (const k of DECOR_KEYS) {
       const img = this.decor.get(k);
       if (have.has(k) && !img) {
         const d = DECOR[k];
-        this.decor.set(k, this.add.image(d.at[0], d.at[1], 'decor', d.frame).setOrigin(0.5, 1).setScale(WORLD_ZOOM).setDepth(d.front ? 6 : ySort(d.at[1])));
+        this.decor.set(k, this.add.image(d.at[0], d.at[1], 'decor', d.frame).setOrigin(0.5, 1).setScale(WORLD_ZOOM).setDepth(ySort(d.at[1])));
       } else if (!have.has(k) && img) {
         img.destroy();
         this.decor.delete(k);
       }
     }
+    if (this.decor.size !== before) this.updateSolids();
   }
 
   private refreshBubble(i: number, plot: Plot | null, now: number) {
@@ -344,6 +351,7 @@ export class GardenScene extends Phaser.Scene {
         tag: this.add.text(at.x, at.y - 118, v.name, { fontFamily: 'Pixelify Sans', fontSize: '12px', color: '#5A3A57', backgroundColor: '#FFFBF6', padding: { x: 6, y: 1 } }).setOrigin(0.5, 0).setDepth(9).setResolution(2),
       };
     }
+    this.updateSolids();
     this.me?.setPosition(START_POS.x, START_POS.y + (v ? 60 : 0));
     this.seedFor = -2;
     this.refreshPlots(this.view());
@@ -499,15 +507,18 @@ export class GardenScene extends Phaser.Scene {
     this.animatePlots(time);
   }
 
-  /** Your friend (when visiting) and the decorations are solid: a small footprint around where they stand. */
-  private solidAt(x: number, y: number) {
+  /** Your friend (when visiting) and the decorations are solid: a footprint where they stand, for walking and routes.
+   *  The rose arch is a gate: only its two posts are solid, so you walk through the middle. */
+  private updateSolids() {
+    const r: Rect[] = [];
     const f = this.friend?.sprite;
-    if (f && Math.abs(x - f.x) < 20 && Math.abs(y - f.y) < 10) return true;
-    for (const img of this.decor.values()) {
-      if (img.depth >= 6) continue; // the rose arch: you walk under it
-      if (Math.abs(x - img.x) < 26 && y > img.y - 14 && y < img.y + 6) return true;
+    if (f) r.push([f.x - 20, f.y - 10, f.x + 20, f.y + 8]);
+    for (const [k, img] of this.decor) {
+      const { x, y } = img;
+      if (k === 'arch') r.push([x - 30, y - 8, x - 18, y + 4], [x + 18, y - 8, x + 30, y + 4]);
+      else r.push([x - 26, y - 14, x + 26, y + 6]);
     }
-    return false;
+    setSolids(r);
   }
 
   private joystickStep(delta: number) {
@@ -521,8 +532,8 @@ export class GardenScene extends Phaser.Scene {
     const step = (WALK_SPEED * delta) / 1000;
     const nx = this.me.x + x * step, ny = this.me.y + y * step;
     // Slide along obstacles instead of passing through them.
-    const stuck = this.solidAt(this.me.x, this.me.y); // already overlapping (e.g. a decoration appeared here): let you walk out
-    const blocked = (x: number, y: number) => isBlocked(x, y) || (!stuck && this.solidAt(x, y));
+    const stuck = isBlocked(this.me.x, this.me.y); // already overlapping (e.g. a decoration appeared here): let you walk out
+    const blocked = (x: number, y: number) => !stuck && isBlocked(x, y);
     if (!blocked(nx, ny)) this.me.setPosition(nx, ny);
     else if (!blocked(nx, this.me.y)) this.me.x = nx;
     else if (!blocked(this.me.x, ny)) this.me.y = ny;

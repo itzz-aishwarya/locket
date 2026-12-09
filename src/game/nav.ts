@@ -6,13 +6,15 @@ const C = 16;
 const GW = WORLD_W / C;
 const GH = WORLD_H / C;
 
-type Rect = [number, number, number, number];
+export type Rect = [number, number, number, number];
+/** Trees and bushes in world_sway.png (art px: canopy centre x, y, radius). The trunk sits at y + r. */
+export const TREES = [[24, 160, 14], [612, 190, 13], [590, 316, 15], [26, 312, 12], [130, 318, 11], [470, 330, 12], [618, 120, 10]];
 const rects: Rect[] = [
   [0, 0, WORLD_W, 30], [0, 0, 22, WORLD_H], [WORLD_W - 22, 0, WORLD_W, WORLD_H], [0, WORLD_H - 26, WORLD_W, WORLD_H], // fence
   [116, 36, 224, 140], // cottage
   ...PLOTS.map((p): Rect => [p.x - 10, p.y - 10, p.x + 122, p.y + 118]),
   // tree trunks (art px: x, y, canopy radius)
-  ...[[24, 160, 14], [612, 190, 13], [590, 316, 15], [26, 312, 12], [130, 318, 11], [470, 330, 12], [618, 120, 10]].map(
+  ...TREES.map(
     ([x, y, r]): Rect => [x * 2 - 16, (y + r) * 2 - 22, x * 2 + 16, (y + r) * 2 + 10],
   ),
 ];
@@ -20,11 +22,22 @@ const rects: Rect[] = [
 export function isBlocked(x: number, y: number) {
   const px = (x - 1120) / 112, py = (y - 140) / 72;
   if (px * px + py * py <= 1) return true; // pond and its shore
-  return rects.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
+  const inside = ([x0, y0, x1, y1]: Rect) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+  return rects.some(inside) || solids.some(inside);
 }
 
+// Things that come and go: decorations you buy and the friend you are visiting.
+let solids: Rect[] = [];
 const blocked: boolean[] = [];
-for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) blocked.push(isBlocked(i * C + C / 2, j * C + C / 2));
+function buildGrid() {
+  blocked.length = 0;
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) blocked.push(isBlocked(i * C + C / 2, j * C + C / 2));
+}
+export function setSolids(r: Rect[]) {
+  solids = r;
+  buildGrid();
+}
+buildGrid();
 
 type Cell = [number, number];
 const key = ([x, y]: Cell) => y * GW + x;

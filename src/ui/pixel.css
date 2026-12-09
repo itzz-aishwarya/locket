@@ -143,7 +143,7 @@ button:not([disabled]):active {
 }
 
 /* ---------- garden menus: dims, bumps, coin bursts, flying crops ---------- */
-.lk-dim { position: absolute; left: 0; top: 0; width: 844px; height: 390px; background: rgba(59, 31, 53, 0.42); animation: lk-fade 0.2s steps(3) both; }
+.lk-dim { position: absolute; left: 0; top: calc(-1 * var(--stage-pad, 0px)); width: 844px; height: var(--stage-h, 390px); background: rgba(59, 31, 53, 0.42); animation: lk-fade 0.2s steps(3) both; }
 .lk-bump { animation: lk-bump 0.18s steps(2, end) 5; }
 @keyframes lk-bump { 50% { transform: translateY(-4px); } }
 .lk-flyx { position: absolute; animation: lk-flyx 0.72s cubic-bezier(0.45, 0, 0.75, 1) var(--d) both; }

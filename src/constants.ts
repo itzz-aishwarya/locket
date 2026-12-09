@@ -1,6 +1,10 @@
 // Design stage: every screen is laid out on an 844×390 landscape stage, scaled to fit the phone.
+// Taller screens (iPad, computers) get a taller stage, same width and up to 640 high, so nothing is letterboxed:
+// the garden shows more ground, the top bar stays on top, and menus sit in a 390-high band in the middle (STAGE_PAD).
 export const STAGE_W = 844;
-export const STAGE_H = 390;
+const long = Math.max(innerWidth, innerHeight), short = Math.min(innerWidth, innerHeight);
+export const STAGE_H = Math.max(390, Math.min(640, Math.round((STAGE_W * short) / long)));
+export const STAGE_PAD = (STAGE_H - 390) / 2;
 
 // The garden world is drawn at 2 screen px per art px (decision 35).
 export const WORLD_ZOOM = 2;
