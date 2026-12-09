@@ -48,6 +48,10 @@ export class GardenScene extends Phaser.Scene {
   private seedBubbles: Phaser.GameObjects.Container[] = [];
   private seedFor = -2; // which empty plot the seed bubbles are showing for
   private care: Care | null = null;
+  // Visiting a friend's garden (decision 16): their plots, look only; they stand by their cottage door.
+  private visit: { state: Game; name: string } | null = null;
+  private friend?: { sprite: Phaser.GameObjects.Sprite; shadow: Phaser.GameObjects.Ellipse; tag: Phaser.GameObjects.Text };
+  private view = (): Game => this.visit?.state ?? getGame();
   private tools!: {
     broom: Phaser.GameObjects.Sprite; can: Phaser.GameObjects.Sprite; basket: Phaser.GameObjects.Image;
     fistEdge: Phaser.GameObjects.Rectangle; fist: Phaser.GameObjects.Rectangle; drips: Phaser.GameObjects.Rectangle[];
@@ -111,12 +115,13 @@ export class GardenScene extends Phaser.Scene {
     show();
     const offs = [
       onProfile(show),
-      onGame((g) => this.refreshPlots(g)),
+      onGame(() => { if (!this.visit) this.refreshPlots(getGame()); }),
+      on('visit', (v) => this.setVisit(v)),
       on('joystick', (v) => { this.joy = v; }),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => offs.forEach((off) => off()));
     this.refreshPlots(getGame());
-    this.time.addEvent({ delay: 1000, loop: true, callback: () => { tickNeeds(); this.refreshTimers(getGame()); } });
+    this.time.addEvent({ delay: 1000, loop: true, callback: () => { tickNeeds(); this.refreshTimers(this.view()); } });
   }
 
   // ---------- plots ----------
@@ -160,7 +165,7 @@ export class GardenScene extends Phaser.Scene {
       });
       if (!plot) v.wet.forEach((w) => w.setVisible(false));
       v.bugs.forEach((b) => b.setVisible(!!plot && plot.need === 'bugs'));
-      this.refreshBubble(i, plot, now);
+      this.refreshBubble(i, this.visit ? null : plot, now);
     });
     this.refreshTimers(g);
   }
@@ -179,7 +184,7 @@ export class GardenScene extends Phaser.Scene {
       // Crossing into a new stage redraws the crop.
       const stage = stageAt(plot.crop, plot.readyAt, now);
       const shown = Number(v.cells[0].frame.name) % 6;
-      if (v.cells[0].visible && shown !== stage && !(plot.need === 'water' && stage < 3)) this.refreshPlots(g);
+      if (v.cells[0].visible && shown !== stage && !(plot.need === 'water' && stage < 3)) this.refreshPlots(this.view());
     });
   }
 
@@ -215,6 +220,7 @@ export class GardenScene extends Phaser.Scene {
   private tapPlot(i: number) {
     if (this.care || !this.me) return;
     const p = PLOTS[i], g = getGame();
+    if (this.visit) { this.walkTo(p.x + 56, p.y + 132); return; } // look only
     if (!g.unlocked[i]) {
       if (i !== nextLockedPlot(g)) { emit('toast', 'Unlock the plots in order: start with the one with the bright sign'); return; }
       this.walkTo(p.x + 56, p.y + 132, () => emit('unlockAsk', i));
@@ -228,7 +234,7 @@ export class GardenScene extends Phaser.Scene {
     if (!this.me) return;
     const g = getGame();
     let near = -1;
-    if (!this.walking && !this.care) {
+    if (!this.walking && !this.care && !this.visit) {
       PLOTS.forEach((p, i) => {
         if (g.unlocked[i] && !g.plots[i] && this.me!.x >= p.x - 28 && this.me!.x <= p.x + 140 && this.me!.y >= p.y - 30 && this.me!.y <= p.y + 160) near = i;
       });
@@ -252,6 +258,29 @@ export class GardenScene extends Phaser.Scene {
         if (plant(near, k)) emit('toast', `${CROPS[k].name} planted · they’ll ask when they need you`);
       }, `plant ${k}`, `×${g.seeds[k]}`));
     });
+  }
+
+  // ---------- visiting ----------
+  private setVisit(v: { state: Game; look: Look; name: string } | null) {
+    this.walkTween?.stop();
+    this.walking = false;
+    this.visit = v ? { state: v.state, name: v.name } : null;
+    this.friend?.sprite.destroy();
+    this.friend?.shadow.destroy();
+    this.friend?.tag.destroy();
+    this.friend = undefined;
+    if (v) {
+      const { key } = buildAvatarTexture(this, v.look);
+      const at = { x: 262, y: 150 }; // by the cottage door
+      this.friend = {
+        shadow: this.add.ellipse(at.x, at.y, 32, 6, 0x5a3a57, 0.22).setDepth(4),
+        sprite: this.add.sprite(at.x, at.y, key, FRAME.still).setOrigin(0.5, 0.96).setScale(WORLD_ZOOM).setDepth(5),
+        tag: this.add.text(at.x, at.y - 118, v.name, { fontFamily: 'Pixelify Sans', fontSize: '12px', color: '#5A3A57', backgroundColor: '#FFFBF6', padding: { x: 6, y: 1 } }).setOrigin(0.5, 0).setDepth(9).setResolution(2),
+      };
+    }
+    this.me?.setPosition(START_POS.x, START_POS.y + (v ? 60 : 0));
+    this.seedFor = -2;
+    this.refreshPlots(this.view());
   }
 
   // ---------- avatar ----------
@@ -312,7 +341,7 @@ export class GardenScene extends Phaser.Scene {
 
   /** Walk straight to the nearer side of the plot, face it, and work each row bottom to top. */
   care2(i: number, kind: CareKind) {
-    if (!this.me || this.care) return;
+    if (!this.me || this.care || this.visit) return;
     const g = getGame(), plot = g.plots[i];
     if (!plot) return;
     const p = PLOTS[i];
@@ -450,7 +479,7 @@ export class GardenScene extends Phaser.Scene {
   }
 
   private animatePlots(time: number) {
-    const g = getGame(), now = Date.now();
+    const g = this.view(), now = Date.now();
     this.plots.forEach((v, i) => {
       const plot = g.plots[i];
       const ripe = !!plot && !plot.need && stageAt(plot.crop, plot.readyAt, now) >= 3 && this.care?.plot !== i;

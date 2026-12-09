@@ -4,7 +4,8 @@ import { emit } from '../../game/bridge';
 import { bagCount, useGame } from '../../state/game';
 import { useProfile } from '../../state/profile';
 import { Coin, Digits } from '../Digits';
-import { boardSvg, chatSvg, joyBaseSvg, joyKnobSvg } from '../hud/svgs';
+import { useCloud } from '../../state/cloud';
+import { boardSvg, chatSvg, inviteSvg, joyBaseSvg, joyKnobSvg } from '../hud/svgs';
 
 const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
 const Svg = ({ html }: { html: string }) => <span aria-hidden="true" style={{ display: 'flex', lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: html }} />;
@@ -32,11 +33,11 @@ function useCountUp(value: number) {
   return { shown, bump };
 }
 
-type Props = { busy: boolean; onProfile: () => void; onShop: () => void; soon: (what: string) => void; shopBump: boolean };
+type Props = { busy: boolean; onProfile: () => void; onShop: () => void; onLocket: () => void; onChat: () => void; onBoard: () => void; onInvite: () => void; shopBump: boolean };
 
 /** Garden top bar (decision 34/45): you and your coins on the left; Shop, Locket, Chat, Leaderboard on the right. */
-export function Hud({ busy, onProfile, onShop, soon, shopBump }: Props) {
-  const g = useGame(), profile = useProfile();
+export function Hud({ busy, onProfile, onShop, onLocket, onChat, onBoard, onInvite, shopBump }: Props) {
+  const g = useGame(), profile = useProfile(), cloud = useCloud();
   const coins = useCountUp(g.coins);
   const waiting = bagCount(g);
   return (
@@ -53,11 +54,12 @@ export function Hud({ busy, onProfile, onShop, soon, shopBump }: Props) {
           <img src={asset('tool_basket.png')} alt="" style={{ width: '30px', height: '30px', imageRendering: 'pixelated' }} />
           {waiting > 0 && <span class="px-badge"><Digits value={waiting} z={2} /></span>}
         </button>
-        <button type="button" class="px-icon-btn" aria-label="Open your locket" onClick={() => soon('Your locket and friends')} style={{ background: 'var(--pink)', boxShadow: 'var(--ring-4), var(--block-8), inset 0 4px 0 0 var(--pink-light), inset 0 -4px 0 0 var(--pink-dark)' }}>
+        <button type="button" class="px-icon-btn" aria-label="Open your locket" onClick={onLocket} style={{ background: 'var(--pink)', boxShadow: 'var(--ring-4), var(--block-8), inset 0 4px 0 0 var(--pink-light), inset 0 -4px 0 0 var(--pink-dark)' }}>
           <img src={asset('icon_locket.png')} alt="" style={{ width: '40px', height: '40px', imageRendering: 'pixelated' }} />
         </button>
-        <button type="button" class="px-icon-btn" aria-label="Group chat" onClick={() => soon('Group chat')}><Svg html={chatSvg} /></button>
-        <button type="button" class="px-icon-btn" aria-label="Weekly leaderboard" onClick={() => soon('The weekly leaderboard')}><Svg html={boardSvg} /></button>
+        <button type="button" class="px-icon-btn" aria-label="Group chat" onClick={onChat}><Svg html={chatSvg} /></button>
+        <button type="button" class="px-icon-btn" aria-label="Weekly leaderboard" onClick={onBoard}><Svg html={boardSvg} /></button>
+        {cloud.owner && <button type="button" class="px-icon-btn" aria-label="Invite a friend" onClick={onInvite}><Svg html={inviteSvg} /></button>}
       </div>
       {!busy && <Joystick />}
     </>

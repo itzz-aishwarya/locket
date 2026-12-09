@@ -1,5 +1,6 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { Look } from '../avatar/catalog';
+import { connect, ensureCircle } from '../state/cloud';
 import { getGame, setGame } from '../state/game';
 import { getProfile, newProfile, saveProfile, useProfile } from '../state/profile';
 import { Garden } from './garden/Garden';
@@ -41,8 +42,11 @@ export function App() {
   const [draft, setDraft] = useState(() => ({ ...newProfile(), name: devScreen() ? 'Mira' : '' }));
   const [tab, setTab] = useState<CreatorTab>('hair');
 
+  useEffect(() => { void connect(); }, []);
+
   const finish = () => {
     saveProfile({ name: draft.name.trim(), look: draft.look });
+    void ensureCircle();
     setScreen('entering');
   };
   const startEdit = () => {

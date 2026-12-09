@@ -27,7 +27,18 @@ export type Game = {
   plantCount: number;
   gift: { next: number; last: string | null; welcomed: boolean };
   decor: string[];
+  week: { key: string; earned: number; harvests: number }; // weekly leaderboard (decision 20): sales only, plots harvested
+  updatedAt: number; // last local change, so the newer copy wins when syncing with the server
 };
+
+/** Monday of this week (local time), e.g. "2026-12-07". Weekly totals reset when it changes. */
+export function weekKey(d = new Date()) {
+  const m = new Date(d);
+  m.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return m.toLocaleDateString('en-CA');
+}
+const thisWeek = (g: Game) => (g.week?.key === weekKey() ? g.week : { key: weekKey(), earned: 0, harvests: 0 });
+export const weekTotals = (g: Game) => thisWeek(g);
 
 const KEY = 'locket.game.v1';
 const fresh = (): Game => ({
@@ -43,6 +54,8 @@ const fresh = (): Game => ({
   plantCount: 0,
   gift: { next: 0, last: null, welcomed: false },
   decor: [],
+  week: { key: weekKey(), earned: 0, harvests: 0 },
+  updatedAt: 0,
 });
 
 function read(): Game {
@@ -57,8 +70,9 @@ let game: Game = read();
 const listeners = new Set<(g: Game) => void>();
 
 export const getGame = () => game;
-export function setGame(next: Game) {
-  game = next;
+/** Replaces the whole garden. `fromServer` keeps the server's timestamp instead of marking a local change. */
+export function setGame(next: Game, fromServer = false) {
+  game = fromServer ? next : { ...next, updatedAt: Date.now() };
   try { localStorage.setItem(KEY, JSON.stringify(game)); } catch { /* keep in memory */ }
   listeners.forEach((l) => l(game));
 }
@@ -171,7 +185,7 @@ export function addToBag(crop: CropKey, n: number) {
   update((g) => { g.bag[crop] = (g.bag[crop] ?? 0) + n; return g; });
 }
 export function finishHarvest(i: number) {
-  update((g) => { g.plots[i] = null; g.harvests += 1; return g; });
+  update((g) => { g.plots[i] = null; g.harvests += 1; g.week = thisWeek(g); g.week.harvests += 1; return g; });
 }
 
 // ---------- shop (decision 45) ----------
@@ -181,7 +195,7 @@ export const bagValue = (g: Game, keys = Object.keys(g.bag) as CropKey[]) => key
 export function sell(keys: CropKey[]) {
   const total = bagValue(game, keys);
   if (!total) return 0;
-  update((g) => { keys.forEach((k) => delete g.bag[k]); g.coins += total; g.earned += total; return g; });
+  update((g) => { keys.forEach((k) => delete g.bag[k]); g.coins += total; g.earned += total; g.week = thisWeek(g); g.week.earned += total; return g; });
   return total;
 }
 export function buySeed(k: CropKey) {

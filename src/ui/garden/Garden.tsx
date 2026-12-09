@@ -1,35 +1,52 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { on } from '../../game/bridge';
-import { getGame, giftWaiting } from '../../state/game';
+import { emit, on } from '../../game/bridge';
+import { friendGarden, type Member } from '../../state/cloud';
+import { type Game, getGame, giftWaiting } from '../../state/game';
 import { GiftDialog, UnlockDialog } from './Dialogs';
 import { CoinBurst, CropFlies, type Fly } from './Effects';
+import { Chat, InviteDialog, Leaderboard, LocketOverlay, VisitHud } from './Friends';
 import { Hud } from './Hud';
 import { Shop } from './Shop';
 
 type ShopTab = 'sell' | 'seeds' | 'decor';
+type Panel = 'locket' | 'board' | 'chat' | 'invite' | null;
 
-/** Everything drawn over your garden: top bar, joystick, daily gift, unlock, shop, toasts and animations. */
+/** Everything drawn over the garden: top bar, joystick, gift, unlock, shop, friends, toasts and animations. */
 export function Garden({ onEditLook }: { onEditLook: () => void }) {
   const [gift, setGift] = useState(() => giftWaiting(getGame()));
   const [unlock, setUnlock] = useState<number | null>(null);
   const [shop, setShop] = useState<ShopTab | null>(null);
+  const [panel, setPanel] = useState<Panel>(null);
+  const [visiting, setVisiting] = useState<Member | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState('');
   const [bursts, setBursts] = useState<{ id: number; amount: number }[]>([]);
   const [flies, setFlies] = useState<Fly[]>([]);
   const [shopBump, setShopBump] = useState(false);
   const ids = useRef(0);
+  const toastTimer = useRef(0);
 
   const say = (m: string) => {
     setToast(m);
-    clearTimeout((say as unknown as { t?: number }).t);
-    (say as unknown as { t?: number }).t = window.setTimeout(() => setToast(''), 2600);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(''), 2600);
   };
   const coins = (n: number) => {
     if (n <= 0) return; // spending just counts the counter down
     const id = ++ids.current;
     setBursts((b) => [...b, { id, amount: n }]);
     setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 2200);
+  };
+
+  // Visit a friend (look only) or come home (decision 7/16).
+  const go = async (m: Member | null) => {
+    setPanel(null);
+    if (!m) { setVisiting(null); emit('visit', null); return; }
+    const state = await friendGarden(m.user_id);
+    const empty: Game = { ...getGame(), unlocked: getGame().unlocked.map((_, i) => i < 2), plots: getGame().plots.map(() => null) };
+    setVisiting(m);
+    emit('visit', { state: state ?? empty, look: m.look, name: m.name });
+    if (!state) say(`${m.name} hasn’t planted anything yet`);
   };
 
   useEffect(() => {
@@ -47,15 +64,23 @@ export function Garden({ onEditLook }: { onEditLook: () => void }) {
     // The gift pops up the first time you arrive in your garden each day (decision 33).
     const onVisible = () => { if (document.visibilityState === 'visible' && giftWaiting(getGame())) setGift(true); };
     document.addEventListener('visibilitychange', onVisible);
-    return () => { offs.forEach((off) => off()); document.removeEventListener('visibilitychange', onVisible); };
+    return () => { offs.forEach((off) => off()); document.removeEventListener('visibilitychange', onVisible); emit('visit', null); };
   }, []);
 
   return (
     <div class="screen garden-ui">
-      <Hud busy={busy} shopBump={shopBump} onProfile={onEditLook} onShop={() => setShop('sell')} soon={(what) => say(`${what} arrive${what.endsWith('s') ? '' : 's'} with your friends in the next update`)} />
+      {visiting ? (
+        <VisitHud name={visiting.name} onHome={() => go(null)} onLocket={() => setPanel('locket')} />
+      ) : (
+        <Hud busy={busy} shopBump={shopBump} onProfile={onEditLook} onShop={() => setShop('sell')} onLocket={() => setPanel('locket')} onChat={() => setPanel('chat')} onBoard={() => setPanel('board')} onInvite={() => setPanel('invite')} />
+      )}
       {unlock !== null && <UnlockDialog plot={unlock} onClose={() => setUnlock(null)} onUnlocked={() => { setUnlock(null); say('Plot unlocked! 9 new spots to grow'); }} />}
       {shop && <Shop initial={shop} onClose={() => setShop(null)} onCoins={coins} toast={say} />}
-      {gift && <GiftDialog onClaimed={(n, label) => { setGift(false); if (n > 0) coins(n); else say(`You got ${label}!`); }} />}
+      {panel === 'locket' && <LocketOverlay here={visiting?.user_id ?? null} onClose={() => setPanel(null)} onPick={go} />}
+      {panel === 'board' && <Leaderboard onClose={() => setPanel(null)} />}
+      {panel === 'chat' && <Chat onClose={() => setPanel(null)} />}
+      {panel === 'invite' && <InviteDialog onClose={() => setPanel(null)} toast={say} />}
+      {gift && !visiting && <GiftDialog onClaimed={(n, label) => { setGift(false); if (n > 0) coins(n); else say(`You got ${label}!`); }} />}
       <CropFlies flies={flies} />
       {bursts.map((b) => <CoinBurst key={b.id} amount={b.amount} />)}
       {toast && <div class="px-toast lk-pop-in" role="status" style={{ pointerEvents: 'none' }}>{toast}</div>}

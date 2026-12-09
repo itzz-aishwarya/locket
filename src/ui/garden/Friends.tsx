@@ -1,0 +1,279 @@
+// Friends (M6): the locket with your circle, visiting look-only, the weekly leaderboard, group chat and the owner's invite.
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { Avatar } from '../../avatar/Avatar';
+import {
+  type ChatMessage, type Cloud, inviteLink, loadChat, markChatSeen, type Member, type Reaction, sendMessage, type Standing, standings,
+  toggleReaction, useCloud, watchChat,
+} from '../../state/cloud';
+import { useProfile } from '../../state/profile';
+import { Coin, Digits } from '../Digits';
+import { arrowLSvg, boardSvg, chatSvg } from '../hud/svgs';
+
+const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
+const INK = '#5A3A57';
+const Svg = ({ html }: { html: string }) => <span aria-hidden="true" style={{ display: 'flex', lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: html }} />;
+/** What to say while there's no circle yet: still connecting, or the server can't be reached. */
+const waiting = (c: Cloud) => (c.status === 'connecting' ? 'Connecting to your circle…' : 'Can’t reach your circle right now. Your garden still saves on this phone.');
+
+const Close = ({ onClick, label }: { onClick: () => void; label: string }) => (
+  <button type="button" aria-label={label} class="px-icon-btn" onClick={onClick}>
+    <svg width="16" height="16" viewBox="0 0 4 4" aria-hidden="true" shape-rendering="crispEdges"><path fill={INK} d="M0 0h1v1H0zM3 0h1v1H3zM1 1h2v2H1zM0 3h1v1H0zM3 3h1v1H3z" /></svg>
+  </button>
+);
+
+// ---------- the locket (decisions 7, 37, 51) ----------
+export function LocketOverlay({ here, onClose, onPick }: { here: string | null; onClose: () => void; onPick: (m: Member | null) => void }) {
+  const cloud = useCloud(), profile = useProfile();
+  const [open, setOpen] = useState(false);
+  const [shake, setShake] = useState(false);
+  const crack = () => { setShake(true); setTimeout(() => { setShake(false); setOpen(true); }, 420); };
+  const people = useMemo(() => {
+    const others = cloud.members.filter((m) => m.user_id !== cloud.me);
+    return [{ user_id: cloud.me ?? 'me', name: profile?.name ?? 'You', look: profile!.look, joined_at: '', you: true }, ...others.map((m) => ({ ...m, you: false }))].slice(0, 6);
+  }, [cloud.members, profile]);
+  const offsets = [24, 8, 0, 0, 8, 24];
+  const left0 = 422 - (people.length * 112 - 12) / 2;
+
+  return (
+    <>
+      <div class="lk-dim" onClick={onClose} />
+      <button type="button" class="lk-in px-btn" aria-label="Close the locket" onClick={onClose} style={{ position: 'absolute', left: '20px', top: '16px', height: '44px', padding: '0 16px 0 12px', fontSize: '16px' }}>
+        <Svg html={arrowLSvg} /><span>Back</span>
+      </button>
+      {!open && (
+        <>
+          <div aria-hidden="true" style={{ position: 'absolute', left: '414px', top: 0, width: '12px', height: '124px', background: `url(${asset('chain.png')}) 0 0 / 12px 16px repeat-y`, imageRendering: 'pixelated' }} />
+          <button type="button" aria-label="Open your locket" onClick={crack} class={shake ? 'lk-shake' : ''} style={{ position: 'absolute', left: '340px', top: '100px', width: '160px', height: '176px', padding: 0, border: 0, background: 'transparent', cursor: 'pointer' }}>
+            <img src={asset('locket_closed.png')} alt="" style={{ width: '160px', height: '176px', imageRendering: 'pixelated', display: 'block' }} />
+          </button>
+          <p class="lk-tap on-scene-ink" style={{ position: 'absolute', left: 0, top: '300px', width: '844px', margin: 0, textAlign: 'center', fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Tap to open your locket</p>
+        </>
+      )}
+      {open && (
+        <>
+          <img class="lk-hl" src={asset('locket_half_l.png')} alt="" aria-hidden="true" style={{ position: 'absolute', left: '-12px', top: '100px', width: '84px', height: '152px', imageRendering: 'pixelated' }} />
+          <img class="lk-hr" src={asset('locket_half_r.png')} alt="" aria-hidden="true" style={{ position: 'absolute', left: '764px', top: '100px', width: '88px', height: '152px', imageRendering: 'pixelated' }} />
+          {people.map((m, i) => {
+            const isHere = m.you ? here === null : here === m.user_id;
+            const frame = isHere ? '#E98AA8' : '#C4873E';
+            return (
+              <button key={m.user_id} type="button" class="lk-port" aria-label={`${m.you ? 'You. Go home to your garden' : `Visit ${m.name}'s garden`}${isHere ? ', you are here' : ''}`} onClick={() => onPick(m.you ? null : m)}
+                style={{ position: 'absolute', left: `${left0 + i * 112}px`, top: `${100 + offsets[i]}px`, width: '100px', padding: 0, border: 0, background: 'transparent', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', cursor: 'pointer', animationDelay: `${0.5 + i * 0.1}s` }}>
+                <span style={{ position: 'relative', width: '100px', height: '100px', boxSizing: 'border-box', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', background: m.you ? '#FCDCE6' : '#FFF3E8', boxShadow: `0 -4px 0 0 ${frame}, 0 4px 0 0 ${frame}, -4px 0 0 0 ${frame}, 4px 0 0 0 ${frame}, 0 8px 0 0 ${INK}, inset 0 0 0 4px #FFDA87`, overflow: 'visible' }}>
+                  <span style={{ width: '92px', height: '92px', overflow: 'hidden', display: 'flex' }}><Avatar look={m.look} width={92} height={92} viewBox="6 1 23 23" /></span>
+                  {isHere && (
+                    <span class="lk-bump" style={{ position: 'absolute', left: '50%', top: '-30px', marginLeft: '-46px', width: '92px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', background: 'var(--pink)', boxShadow: 'var(--ring-2)', fontSize: '12px', lineHeight: '16px', fontWeight: 700, whiteSpace: 'nowrap', animationIterationCount: 'infinite', animationDuration: '1.6s' }}>You’re here</span>
+                  )}
+                  {m.you && <span style={{ position: 'absolute', left: '4px', top: '4px', padding: '2px 6px', background: 'var(--pink)', fontSize: '12px', lineHeight: '16px', fontWeight: 700 }}>Home</span>}
+                </span>
+                <span class="on-scene-ink" style={{ fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>{m.name}</span>
+              </button>
+            );
+          })}
+          {people.length === 1 && (
+            <p class="on-scene-ink" style={{ position: 'absolute', left: 0, top: '262px', width: '844px', margin: 0, textAlign: 'center', fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>
+              {cloud.owner ? 'Your circle is empty for now · send your invite link to friends' : 'Your friends will appear here'}
+            </p>
+          )}
+          <p class="lk-tap on-scene-ink" style={{ position: 'absolute', left: 0, top: '340px', width: '844px', margin: 0, textAlign: 'center', fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>Tap a friend to visit their garden · Tap yourself to go home</p>
+        </>
+      )}
+    </>
+  );
+}
+
+// ---------- visiting: look only (decision 16) ----------
+export function VisitHud({ name, onHome, onLocket }: { name: string; onHome: () => void; onLocket: () => void }) {
+  return (
+    <>
+      <button type="button" class="lk-in px-btn" onClick={onHome} style={{ position: 'absolute', left: '20px', top: '16px', height: '44px', padding: '0 16px 0 12px', fontSize: '16px' }}>
+        <Svg html={arrowLSvg} /><span>Home</span>
+      </button>
+      <div class="lk-in" style={{ position: 'absolute', left: 0, top: '20px', width: '844px', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+        <div class="px-panel" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '8px 20px 10px' }}>
+          <span style={{ fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>{name}’s garden</span>
+          <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 600, color: 'var(--ink-2)' }}>Look only · walk around and see what’s growing</span>
+        </div>
+      </div>
+      <div class="lk-in" style={{ position: 'absolute', right: '24px', top: '16px' }}>
+        <button type="button" class="px-icon-btn" aria-label="Open your locket" onClick={onLocket} style={{ background: 'var(--pink)', boxShadow: 'var(--ring-4), var(--block-8), inset 0 4px 0 0 var(--pink-light), inset 0 -4px 0 0 var(--pink-dark)' }}>
+          <img src={asset('icon_locket.png')} alt="" style={{ width: '40px', height: '40px', imageRendering: 'pixelated' }} />
+        </button>
+      </div>
+    </>
+  );
+}
+
+// ---------- weekly leaderboard (decisions 20, 50) ----------
+export function Leaderboard({ onClose }: { onClose: () => void }) {
+  const cloud = useCloud();
+  const [tab, setTab] = useState<'coins' | 'harvests'>('coins');
+  const [rows, setRows] = useState<Standing[] | null>(null);
+  useEffect(() => { standings().then(setRows); }, [cloud.circle]);
+  const ranked = (rows ?? []).slice().sort((a, b) => (tab === 'coins' ? b.earned - a.earned : b.harvests - a.harvests) || a.member.name.localeCompare(b.member.name));
+  const val = (s: Standing) => (tab === 'coins' ? s.earned : s.harvests);
+  const top = Math.max(1, ...ranked.map(val));
+  const medal = ['#C4873E', '#8E8AA6', '#B9785A'];
+  const daysLeft = 7 - ((new Date().getDay() + 6) % 7);
+  const podium = [1, 0, 2].map((r, i) => ({ s: ranked[r], r, x: [8, 96, 184][i], h: [54, 78, 38][i], bg: ['#E4E0F0', '#FFE7A8', '#F4D2BF'][i] })).filter((p) => p.s);
+
+  return (
+    <>
+      <div class="lk-dim" onClick={onClose} />
+      <div class="lk-pop-in px-panel" role="dialog" aria-label="Weekly leaderboard" style={{ position: 'absolute', left: '84px', top: '22px', width: '676px', height: '348px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <Svg html={boardSvg} />
+          <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>This week</h2>
+          <div role="tablist" style={{ display: 'flex', gap: '12px', marginLeft: '8px' }}>
+            {(['coins', 'harvests'] as const).map((t) => (
+              <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} style={{ height: '36px', padding: '0 14px', border: 0, borderRadius: 0, background: tab === t ? 'var(--pink)' : 'var(--cream)', boxShadow: `var(--ring-4), 0 ${tab === t ? 4 : 8}px 0 0 ${INK}`, fontSize: '16px', fontWeight: tab === t ? 700 : 500, color: INK, cursor: 'pointer' }}>{t === 'coins' ? 'Coins' : 'Harvests'}</button>
+            ))}
+          </div>
+          <span style={{ flex: '1 1 auto' }} />
+          <span style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '28px', padding: '0 8px', background: '#EDE2F7', boxShadow: 'var(--ring-2)', fontSize: '12px', fontWeight: 700 }}>Resets in <Digits value={`${daysLeft}`} z={2} />d</span>
+          <Close onClick={onClose} label="Close leaderboard" />
+        </div>
+        {!cloud.circle ? (
+          <p style={{ margin: 'auto', fontSize: '16px', fontWeight: 700, color: 'var(--ink-2)' }}>{waiting(cloud)}</p>
+        ) : (
+          <div style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', gap: '16px' }}>
+            <div aria-hidden="true" style={{ position: 'relative', flex: 'none', width: '272px', overflow: 'hidden', background: '#DDF1CF', boxShadow: 'var(--ring-2)' }}>
+              <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '18px', background: '#B9E0A0' }} />
+              {podium.map((p) => (
+                <div key={p.r}>
+                  <div style={{ position: 'absolute', left: `${p.x}px`, bottom: '10px', width: '80px', height: `${p.h}px`, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '6px', boxSizing: 'border-box', background: p.bg, boxShadow: 'var(--ring-2)' }}>
+                    <Digits value={p.r + 1} z={4} />
+                    <span style={{ marginTop: '4px', fontSize: '12px', fontWeight: 700 }}>{p.s.member.user_id === cloud.me ? 'You' : p.s.member.name}</span>
+                  </div>
+                  <div style={{ position: 'absolute', left: `${p.x + 6}px`, bottom: `${10 + p.h - 6}px` }}><Avatar look={p.s.member.look} width={68} height={100} /></div>
+                </div>
+              ))}
+            </div>
+            <div role="list" style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: '6px', overflowY: 'auto', padding: '2px' }}>
+              {ranked.map((s, i) => {
+                const you = s.member.user_id === cloud.me;
+                return (
+                  <div key={s.member.user_id} role="listitem" style={{ flex: 'none', height: '34px', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 10px 0 6px', background: you ? '#FCDCE6' : 'var(--cream)', boxShadow: 'var(--ring-2)' }}>
+                    <span style={{ width: '20px', display: 'flex', justifyContent: 'center', color: i < 3 ? medal[i] : 'var(--ink-2)' }}><Digits value={i + 1} z={3} /></span>
+                    <span style={{ width: '28px', height: '28px', overflow: 'hidden', background: '#FCEFF3', boxShadow: 'var(--ring-2)' }}><Avatar look={s.member.look} width={28} height={28} viewBox="6 2 22 22" /></span>
+                    <span style={{ width: '72px', fontSize: '16px', fontWeight: you ? 700 : 500 }}>{you ? 'You' : s.member.name}</span>
+                    <span style={{ flex: '1 1 auto', height: '8px', background: '#F1E6EE', boxShadow: 'var(--ring-2)' }}><span style={{ display: 'block', width: `${Math.max(4, Math.round((val(s) / top) * 100))}%`, height: '8px', background: you ? 'var(--pink-dark)' : i === 0 ? '#F2C46B' : '#CBB4EE' }} /></span>
+                    <span style={{ width: '76px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px' }}>{tab === 'coins' ? <Coin size={16} /> : <img src={asset('tool_basket.png')} alt="" style={{ width: '18px', height: '18px', imageRendering: 'pixelated' }} />}<Digits value={val(s)} z={3} /></span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--ink-2)', textAlign: 'center' }}>{tab === 'coins' ? 'Coins earned from selling this week · gift coins don’t count · resets every Monday' : 'Plots harvested this week · resets every Monday'}</span>
+      </div>
+    </>
+  );
+}
+
+// ---------- group chat (decisions 19, 53) ----------
+const REACT: Record<Reaction, { name: string; g: string[]; c: string[] }> = {
+  heart: { name: 'heart', g: ['.11.11.', '1111111', '1211111', '.11111.', '..111..', '...1...', '.......'], c: ['#E98AA8', '#FFFFFF', '#E98AA8'] },
+  star: { name: 'star', g: ['...1...', '..111..', '1111111', '.11211.', '.11111.', '.11.11.', '.1...1.'], c: ['#F2C46B', '#FFFFFF', '#F2C46B'] },
+  laugh: { name: 'laughing face', g: ['.11111.', '1111111', '1212121', '1111111', '1233321', '1123211', '.11111.'], c: ['#FFD86A', INK, '#E98AA8'] },
+  flower: { name: 'flower', g: ['..1.1..', '.11111.', '1112111', '.11111.', '..131..', '...3...', '..33...'], c: ['#F49AB8', '#FFD86A', '#8ED07A'] },
+};
+const ReactIcon = ({ k, size }: { k: Reaction; size: number }) => {
+  const r = REACT[k], d = ['', '', ''];
+  r.g.forEach((row, y) => [...row].forEach((v, x) => { if (v !== '.') d[+v - 1] += `M${x} ${y}h1v1h-1z`; }));
+  return <svg width={size} height={size} viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style={{ flex: 'none' }}>{d.map((p, i) => <path key={i} fill={r.c[i]} d={p} />)}</svg>;
+};
+const hhmm = (iso: string) => { const d = new Date(iso); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+
+export function Chat({ onClose }: { onClose: () => void }) {
+  const cloud = useCloud(), profile = useProfile();
+  const [msgs, setMsgs] = useState<ChatMessage[]>([]);
+  const [draft, setDraft] = useState('');
+  const [picking, setPicking] = useState<number | null>(null);
+  useEffect(() => {
+    const load = () => loadChat().then((m) => { setMsgs(m); markChatSeen(); });
+    load();
+    return watchChat(load);
+  }, [cloud.circle]);
+  const byId = new Map(cloud.members.map((m) => [m.user_id, m]));
+  const send = async () => { const t = draft.trim(); if (!t) return; setDraft(''); await sendMessage(t); };
+
+  return (
+    <>
+      <div class="lk-dim" onClick={onClose} />
+      <div class="lk-pop-in px-panel" role="dialog" aria-label="Group chat" style={{ position: 'absolute', left: '84px', top: '18px', width: '676px', height: '356px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px 16px 14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <Svg html={chatSvg} />
+          <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Our circle</h2>
+          <div role="img" aria-label={cloud.members.map((m) => m.name).join(', ')} style={{ display: 'flex', gap: '6px', marginLeft: '4px' }}>
+            {cloud.members.map((m) => <span key={m.user_id} style={{ width: '24px', height: '24px', overflow: 'hidden', background: m.user_id === cloud.me ? '#FCDCE6' : '#FFF3E8', boxShadow: 'var(--ring-2)' }}><Avatar look={m.look} width={24} height={24} viewBox="6 2 22 22" /></span>)}
+          </div>
+          <span style={{ flex: '1 1 auto' }} />
+          <Close onClick={onClose} label="Close chat" />
+        </div>
+        <div role="log" aria-label="Messages" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column-reverse', gap: '10px', padding: '10px 12px', background: '#FCEFF3', boxShadow: 'var(--ring-2)' }}>
+          {!cloud.circle && <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)' }}>{waiting(cloud)}</p>}
+          {cloud.circle && msgs.length === 0 && <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)' }}>Say hi to your circle!</p>}
+          {msgs.slice().reverse().map((m) => {
+            const mine = m.user_id === cloud.me, who = byId.get(m.user_id);
+            const look = mine ? profile?.look : who?.look;
+            const counts = (Object.keys(REACT) as Reaction[]).map((k) => ({ k, n: m.reactions.filter((r) => r.kind === k).length, me: m.reactions.some((r) => r.kind === k && r.user_id === cloud.me) })).filter((r) => r.n);
+            return (
+              <div key={m.id} style={{ flex: 'none', display: 'flex', flexDirection: mine ? 'row-reverse' : 'row', alignItems: 'flex-start', gap: '8px' }}>
+                <span aria-hidden="true" style={{ flex: 'none', width: '32px', height: '32px', overflow: 'hidden', background: mine ? '#FCDCE6' : '#FFF3E8', boxShadow: 'var(--ring-2)' }}>{look && <Avatar look={look} width={32} height={32} viewBox="6 2 22 22" />}</span>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: mine ? 'flex-end' : 'flex-start', gap: '4px', maxWidth: '420px' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: 'var(--ink-2)' }}>{mine ? 'You' : who?.name ?? 'Friend'}<Digits value={hhmm(m.created_at)} z={2} /></span>
+                  <button type="button" onClick={() => setPicking(picking === m.id ? null : m.id)} aria-label={`${mine ? 'You' : who?.name}: ${m.text}. Tap to react`} style={{ textAlign: 'left', padding: '6px 10px', border: 0, borderRadius: 0, background: mine ? 'var(--pink)' : 'var(--cream)', boxShadow: `var(--ring-2), 0 4px 0 0 ${INK}`, fontSize: '16px', lineHeight: '20px', fontWeight: 500, color: INK, cursor: 'pointer', wordBreak: 'break-word' }}>{m.text}</button>
+                  {counts.length > 0 && (
+                    <div style={{ display: 'flex', gap: '8px', paddingTop: '2px' }}>
+                      {counts.map((r) => <button key={r.k} type="button" aria-pressed={r.me} onClick={() => toggleReaction(m, r.k)} style={{ height: '22px', display: 'flex', alignItems: 'center', gap: '4px', padding: '0 6px', border: 0, borderRadius: 0, background: r.me ? '#FCDCE6' : 'var(--cream)', boxShadow: 'var(--ring-2)', color: INK, cursor: 'pointer' }}><ReactIcon k={r.k} size={14} /><Digits value={r.n} z={2} /></button>)}
+                    </div>
+                  )}
+                  {picking === m.id && (
+                    <div class="lk-pop-in" role="group" aria-label="React" style={{ display: 'flex', gap: '8px', padding: '6px 8px', background: 'var(--cream)', boxShadow: `var(--ring-2), 0 4px 0 0 ${INK}` }}>
+                      {(Object.keys(REACT) as Reaction[]).map((k) => <button key={k} type="button" aria-label={`React with a ${REACT[k].name}`} onClick={() => { setPicking(null); toggleReaction(m, k); }} style={{ width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, border: 0, background: 'transparent', cursor: 'pointer' }}><ReactIcon k={k} size={21} /></button>)}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <label class="px-field" style={{ flex: '1 1 auto', height: '44px' }}>
+            <input type="text" maxLength={80} placeholder="Say something to your circle…" value={draft} enterKeyHint="send" onInput={(e) => setDraft((e.target as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === 'Enter') void send(); }} />
+          </label>
+          <button type="button" class="px-btn pink" disabled={!draft.trim() || !cloud.circle} onPointerDown={(e) => e.preventDefault()} onClick={send} style={{ height: '44px', padding: '0 16px', fontSize: '16px' }}>Send</button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ---------- invite (owner only, decisions 2 and 21) ----------
+export function InviteDialog({ onClose, toast }: { onClose: () => void; toast: (m: string) => void }) {
+  const cloud = useCloud();
+  const link = cloud.invite ? inviteLink(cloud.invite) : '';
+  const share = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Join my Locket', text: 'Come grow a garden with me 🌸', url: link });
+      else { await navigator.clipboard.writeText(link); toast('Invite link copied'); }
+    } catch { /* cancelled */ }
+  };
+  const copy = async () => { try { await navigator.clipboard.writeText(link); toast('Invite link copied'); } catch { toast('Couldn’t copy · hold the link to copy it'); } };
+  return (
+    <>
+      <div class="lk-dim" onClick={onClose} />
+      <div class="lk-pop-in px-panel" role="dialog" aria-modal="true" aria-labelledby="invite-title" style={{ position: 'absolute', left: '212px', top: '84px', width: '420px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '16px 20px 20px' }}>
+        <img src={asset('icon_locket.png')} alt="" style={{ width: '40px', height: '40px', imageRendering: 'pixelated' }} />
+        <h2 id="invite-title" style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Invite a friend</h2>
+        <p style={{ margin: 0, fontSize: '12px', lineHeight: '16px', fontWeight: 600, color: 'var(--ink-2)', textAlign: 'center' }}>Send this link to a friend. Opening it lets them make an avatar and join your circle ({cloud.members.length}/6).</p>
+        <input readOnly value={link || 'Connecting…'} onFocus={(e) => (e.target as HTMLInputElement).select()} style={{ width: '100%', height: '36px', boxSizing: 'border-box', padding: '0 10px', border: 0, background: '#FFF4EA', boxShadow: 'var(--ring-2)', fontSize: '12px', fontWeight: 600, color: INK }} />
+        <div style={{ display: 'flex', gap: '12px', marginTop: '8px', paddingBottom: '8px' }}>
+          <button type="button" class="px-btn" style={{ width: '120px', height: '44px', fontSize: '16px' }} onClick={copy} disabled={!link}>Copy</button>
+          <button type="button" class="px-btn pink" style={{ width: '160px', height: '44px', fontSize: '16px' }} onClick={share} disabled={!link}>Share link</button>
+        </div>
+      </div>
+    </>
+  );
+}
