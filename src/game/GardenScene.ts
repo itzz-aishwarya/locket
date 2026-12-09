@@ -18,7 +18,7 @@ const GUST_MS = 8000; // one wind gust every 8 s (animation plan)
 const GUST_START = 5600; // the ground sway leans at this point of each cycle
 const WALK_SPEED = 200; // world px per second
 const TAP_SLOP = 10; // a press that moves further than this is not a tap
-const STICK_R = 28; // how far the thumbstick knob travels (stage px)
+const STICK_R = 36; // how far the thumbstick knob travels (stage px); drag further and the base follows
 // People and decorations are drawn in order of where their feet are: lower on screen = nearer = in front.
 // (Between the ground layers at 4 and the tools in your hands at 5.5+.)
 const ySort = (y: number) => 5 + y / 2000;
@@ -119,26 +119,33 @@ export class GardenScene extends Phaser.Scene {
       this.walkTo(p.worldX, p.worldY);
     });
 
-    // Dynamic thumbstick (decision 59): press anywhere on the left half (not on a plot or bubble) and drag;
-    // the stick appears under your thumb. A press that doesn't drag stays a tap, so tap-to-walk still works.
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-      if (!this.me || this.care || over.length || this.stick || !onCanvas(p, p.downElement) || p.x > STAGE_W / 2 || p.y < 64) return;
+    // Dynamic thumbstick (decision 59), like Roblox: touch anywhere on the left half and the stick appears under
+    // your thumb; drag to walk, and past the edge the base follows your thumb. It starts even on a plot or bubble:
+    // a press that doesn't drag is still a tap (on the plot, or tap-to-walk), since only drags move the stick.
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (!this.me || this.care || this.stick || !onCanvas(p, p.downElement) || p.x > STAGE_W / 2 || p.y < 64) return;
       this.stick = { id: p.id, x: p.x, y: p.y, active: false };
+      emit('stick', { x: p.x, y: p.y, kx: 0, ky: 0 });
     });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       const st = this.stick;
       if (!st || p.id !== st.id || !p.isDown) return;
-      const dx = p.x - st.x, dy = p.y - st.y, d = Math.hypot(dx, dy);
+      let dx = p.x - st.x, dy = p.y - st.y;
+      const d = Math.hypot(dx, dy);
       if (!st.active && (d <= TAP_SLOP || this.care)) return;
       st.active = true;
-      const k = Math.min(1, STICK_R / (d || 1));
-      this.joy = { x: (dx * k) / STICK_R, y: (dy * k) / STICK_R };
-      emit('stick', { x: st.x, y: st.y, kx: dx * k, ky: dy * k });
+      if (d > STICK_R) { // the base trails your thumb
+        st.x = p.x - (dx / d) * STICK_R; st.y = p.y - (dy / d) * STICK_R;
+        dx = p.x - st.x; dy = p.y - st.y;
+      }
+      this.joy = { x: dx / STICK_R, y: dy / STICK_R };
+      emit('stick', { x: st.x, y: st.y, kx: dx, ky: dy });
     });
     const release = (p: Phaser.Input.Pointer) => {
       if (!this.stick || p.id !== this.stick.id) return;
-      if (this.stick.active) { this.joy = { x: 0, y: 0 }; emit('stick', null); }
+      this.joy = { x: 0, y: 0 };
       this.stick = null;
+      emit('stick', null);
     };
     this.input.on('pointerup', release);
     this.input.on('pointerupoutside', release);
@@ -506,7 +513,7 @@ export class GardenScene extends Phaser.Scene {
   private joystickStep(delta: number) {
     if (!this.me || this.care) return;
     const { x, y } = this.joy;
-    if (Math.hypot(x, y) < 0.2) {
+    if (Math.hypot(x, y) < 0.15) {
       if (this.walking && !this.walkTween?.isPlaying()) this.walking = false;
       return;
     }
