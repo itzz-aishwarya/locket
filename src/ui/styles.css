@@ -118,3 +118,11 @@ body {
 .rotate strong {
   font-size: 20px;
 }
+
+/* Over the garden only the menus take taps; everything else reaches the game. */
+.garden-ui {
+  pointer-events: none;
+}
+.garden-ui > * {
+  pointer-events: auto;
+}

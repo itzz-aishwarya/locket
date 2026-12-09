@@ -49,3 +49,19 @@ if (import.meta.env.DEV && location.search.includes('debug')) {
     document.title = JSON.stringify({ iw: innerWidth, ih: innerHeight, root: [root.clientWidth, root.clientHeight], game: [document.getElementById('game')!.clientWidth, document.getElementById('game')!.clientHeight], canvas: [c.clientWidth, c.clientHeight, c.offsetLeft, c.offsetTop], parentSize: [game.scale.parentSize.width, game.scale.parentSize.height], dpr: devicePixelRatio });
   }, 300);
 }
+
+// Development only: ?auto=water|bugs|harvest starts that care action on the demo garden (for headless checks).
+if (import.meta.env.DEV) {
+  const auto = new URLSearchParams(location.search).get('auto');
+  const plot = { harvest: 0, water: 1, bugs: 2 }[auto ?? ''] ;
+  if (plot !== undefined) {
+    const scene = () => game.scene.getScene('garden') as unknown as { care2: (i: number, k: string) => void; me?: { x: number; y: number }; care: unknown; walking: boolean };
+    const out = document.createElement('pre');
+    out.style.cssText = 'position:fixed;left:0;bottom:0;margin:0;font:10px monospace;background:#fff;z-index:99';
+    document.body.appendChild(out);
+    setTimeout(() => { try { scene().care2(plot, auto!); out.dataset.called = 'yes'; } catch (e) { out.dataset.called = String(e); } }, 1500);
+    setInterval(() => { const s = scene(); const w = (s as unknown as { walkTween?: { isPlaying: () => boolean; state: number; totalData?: number } }).walkTween;
+      out.textContent = JSON.stringify({ called: out.dataset.called, me: s?.me && [Math.round(s.me.x), Math.round(s.me.y)], walking: s?.walking, care: s?.care, tween: w && { playing: w.isPlaying(), state: w.state }, path: (window as unknown as { lastPath?: unknown }).lastPath }); }, 250);
+  }
+}
+if (import.meta.env.DEV) (window as unknown as { __game: Phaser.Game }).__game = game;

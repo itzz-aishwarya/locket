@@ -1,0 +1,19 @@
+// Messages between the garden (Phaser) and the menus (Preact).
+type Events = {
+  toast: string;
+  unlockAsk: number; // plot index the player wants to unlock
+  openShop: 'sell' | 'seeds';
+  cropFly: { x: number; y: number; crop: string; delay: number }; // stage coords where a picked crop starts
+  joystick: { x: number; y: number }; // -1..1 each, 0,0 = released
+  busy: boolean; // the avatar is tending a plot (joystick and taps wait)
+};
+type Handler<K extends keyof Events> = (v: Events[K]) => void;
+const handlers: { [K in keyof Events]?: Set<Handler<K>> } = {};
+
+export function emit<K extends keyof Events>(k: K, v: Events[K]) {
+  (handlers[k] as Set<Handler<K>> | undefined)?.forEach((h) => h(v));
+}
+export function on<K extends keyof Events>(k: K, h: Handler<K>) {
+  ((handlers[k] ??= new Set() as never) as Set<Handler<K>>).add(h);
+  return () => void (handlers[k] as Set<Handler<K>>).delete(h);
+}

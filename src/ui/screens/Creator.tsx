@@ -27,10 +27,13 @@ type Props = {
   onTab: (t: CreatorTab) => void;
   onLook: (l: Look) => void;
   onConfirm: () => void;
+  /** Editing your look from the garden: header and buttons change, and Cancel puts the old look back. */
+  editing?: boolean;
+  onCancel?: () => void;
 };
 
 /** One screen with top tabs to switch freely (decision 32); the avatar alone is shown close-up at 6 px per art px (decision 31). */
-export function Creator({ name, look, tab, onTab, onLook, onConfirm }: Props) {
+export function Creator({ name, look, tab, onTab, onLook, onConfirm, editing = false, onCancel }: Props) {
   const hasStyles = tab !== 'skin';
   const part = look[tab];
   const set = (patch: Partial<Look[CreatorTab]>) => onLook({ ...look, [tab]: { ...part, ...patch } } as Look);
@@ -53,8 +56,8 @@ export function Creator({ name, look, tab, onTab, onLook, onConfirm }: Props) {
       <Avatar look={look} width={204} height={300} alive class="lk-av" label={`Your avatar: ${styleName || colourName}`} style={{ position: 'absolute', left: '82px', top: '96px' }} />
 
       <div class="lk-in px-panel" style={{ position: 'absolute', left: '48px', top: '20px', width: '272px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 12px 12px' }}>
-        <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}>Hi, {name}!</span>
-        <h1 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700, whiteSpace: 'nowrap' }}>Make your avatar</h1>
+        <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}>{editing ? `Looking good, ${name}!` : `Hi, ${name}!`}</span>
+        <h1 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700, whiteSpace: 'nowrap' }}>{editing ? 'Edit your look' : 'Make your avatar'}</h1>
       </div>
 
       <div class="lk-in" style={{ position: 'absolute', left: '330px', top: '20px', width: '466px', height: '296px', display: 'flex', flexDirection: 'column' }}>
@@ -151,8 +154,13 @@ export function Creator({ name, look, tab, onTab, onLook, onConfirm }: Props) {
 
       <button class="lk-in px-btn pink" type="button" onClick={onConfirm} style={{ position: 'absolute', left: '640px', top: '332px', width: '156px', height: '44px', fontSize: '20px' }}>
         <Tick />
-        <span>Confirm</span>
+        <span>{editing ? 'Save' : 'Confirm'}</span>
       </button>
+      {editing && (
+        <button class="lk-in px-btn" type="button" onClick={onCancel} style={{ position: 'absolute', left: '472px', top: '332px', width: '148px', height: '44px', fontSize: '20px' }}>
+          Cancel
+        </button>
+      )}
     </>
   );
 }
