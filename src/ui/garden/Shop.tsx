@@ -113,6 +113,11 @@ export function Shop({ initial, onClose, onCoins, toast }: { initial: Tab; onClo
                 </div>
               );
             })}
+            <div aria-label="More seeds coming soon" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '4px 6px', background: '#F1E6EE', boxShadow: R2 }}>
+              <span aria-hidden="true" style={{ width: '36px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#FFFBF6', boxShadow: R2, fontSize: '24px', fontWeight: 700, color: 'var(--ink-2)' }}>?</span>
+              <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 700 }}>More seeds</span>
+              <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}>Coming soon</span>
+            </div>
           </div>
         )}
 
