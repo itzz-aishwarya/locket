@@ -113,6 +113,7 @@ Feel references shared by the owner on 2026-12-09: pastel top-down pixel farming
 54. **Your profile is the avatar edit view.** An avatar button (your face in a pink frame) sits at the far left of the garden top bar, before the coins. Tapping it opens the avatar creator in edit mode, headed "Your profile · Looking good, <name>!", with a fifth tab, **Me**, first: Me · Skin · Hair · Eyes · Outfit. The Me tab holds your name (editable, shown to your circle; a blank name falls back to the previous one), switches for Music, Sound effects and "Tell me when plants are ready", and a stats line (harvests, plots unlocked, days in the circle). The look tabs work as in first-run. Save keeps everything; Cancel puts look, name and options back; both return to the garden. There is no separate profile dialog (owner's call, 2026-12-09). This answers where the name is changed later. (2026-12-09)
 55. **Version 1 uses the generated pixel art from the mockups.** Avatar layers, plants, packets, tools, world and UI icons are re-exported from the generator scripts as sprite sheets. A commissioned polish pass can come later. Answers open question 3. (2026-12-09)
 56. **Figma holds only the design tokens and UI kit.** The interactive design canvas and this document are the screen spec. There is no full screen rebuild in Figma. (2026-12-09)
+57. **Landscape everywhere, without a "turn your phone" screen.** Installed on Android, the app is locked to landscape by its manifest. iPhone web apps cannot lock orientation, so whenever the screen is upright (phone held upright, or Rotation Lock on), the whole app is drawn turned 90°: hold the phone sideways with its top to the left and it reads as landscape. Taps on the game and the menus are mapped through the turn, and the layout is frozen while the keyboard is open. Answers open question 1. (2026-12-09)
 
 ### Superseded
 
@@ -124,7 +125,6 @@ Feel references shared by the owner on 2026-12-09: pastel top-down pixel farming
 
 | # | Question | Raised | Notes |
 |---|---|---|---|
-| 1 | Can landscape be locked for iPhone friends using the home-screen web app? | 2026-12-09 | Raised by decision 23. Browser support for locking orientation on iPhone is unreliable and needs checking at build time. Fallback if it can't be locked: show a cute "turn your phone sideways" screen in portrait. |
 
 ## 5. Version 1 Features (confirmed scope)
 

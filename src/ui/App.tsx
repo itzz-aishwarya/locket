@@ -24,13 +24,6 @@ export function App() {
   const [screen, setScreen] = useState<Screen>(devScreen() ?? 'loading');
   const [draft, setDraft] = useState(() => ({ ...newProfile(), name: devScreen() ? 'Mira' : '' }));
   const [tab, setTab] = useState<CreatorTab>('hair');
-  const [portrait, setPortrait] = useState(window.innerHeight > window.innerWidth);
-
-  useEffect(() => {
-    const onResize = () => setPortrait(window.innerHeight > window.innerWidth);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
 
   const finish = () => {
     saveProfile({ name: draft.name.trim(), look: draft.look });
@@ -51,14 +44,6 @@ export function App() {
         </div>
       )}
       {screen === 'garden' && profile && <GardenOverlay name={profile.name} onStartOver={() => { setDraft(newProfile()); setTab('hair'); setScreen('name'); }} />}
-      {portrait && (
-        <div class="rotate" role="alert">
-          <div class="panel">
-            <strong>Turn your phone sideways</strong>
-            <span>Locket plays in landscape.</span>
-          </div>
-        </div>
-      )}
     </>
   );
 }
