@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { emit, on } from '../../game/bridge';
 import { friendGarden, type Member, useCloud } from '../../state/cloud';
 import { getProfile } from '../../state/profile';
-import { type Game, getGame, giftWaiting } from '../../state/game';
+import { bagCount, type Game, getGame, giftWaiting } from '../../state/game';
 import { GiftDialog, UnlockDialog } from './Dialogs';
 import { CoinBurst, CropFlies, type Fly } from './Effects';
 import { Chat, CodeDialog, InviteDialog, Leaderboard, LocketOverlay, NeedsInvite, VisitHud } from './Friends';
@@ -75,7 +75,7 @@ export function Garden({ onEditLook }: { onEditLook: () => void }) {
       {visiting ? (
         <VisitHud name={visiting.name} onHome={() => go(null)} onLocket={() => setPanel('locket')} />
       ) : (
-        <Hud busy={busy} shopBump={shopBump} onProfile={onEditLook} onShop={() => setShop('sell')} onLocket={() => setPanel('locket')} onChat={() => setPanel('chat')} onBoard={() => setPanel('board')} onInvite={() => setPanel('invite')} />
+        <Hud busy={busy} shopBump={shopBump} onProfile={onEditLook} onShop={() => setShop(bagCount(getGame()) > 0 ? 'sell' : 'seeds')} onLocket={() => setPanel('locket')} onChat={() => setPanel('chat')} onBoard={() => setPanel('board')} onInvite={() => setPanel('invite')} />
       )}
       {unlock !== null && <UnlockDialog plot={unlock} onClose={() => setUnlock(null)} onUnlocked={() => { setUnlock(null); say('Plot unlocked! 9 new spots to grow'); }} />}
       {shop && <Shop initial={shop} onClose={() => setShop(null)} onCoins={coins} toast={say} />}
