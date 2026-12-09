@@ -7,6 +7,10 @@ import { getOptions, onOptions } from '../state/options';
 let ctx: AudioContext | null = null;
 let fx: GainNode, music: GainNode;
 
+// iPhone: let the game's sound play even when the ring/silent switch is on silent (iOS 17+), like music apps.
+const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+if (session) try { session.type = 'playback'; } catch { /* older iOS */ }
+
 function audio() {
   if (!ctx) {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -15,8 +19,23 @@ function audio() {
     fx = ctx.createGain(); fx.gain.value = 0.16; fx.connect(ctx.destination);
     music = ctx.createGain(); music.gain.value = 0; music.connect(ctx.destination);
   }
-  if (ctx.state === 'suspended') void ctx.resume();
+  if (ctx.state !== 'running') ctx.resume().then(startMusic, () => {});
   return ctx;
+}
+
+/** Older iPhones only unlock audio when a sound starts inside a tap (touchend/click): play one silent sample. */
+let unlocked = false;
+function unlockAudio() {
+  const a = audio();
+  if (!a) return;
+  if (!unlocked) {
+    const src = a.createBufferSource();
+    src.buffer = a.createBuffer(1, 1, 22050);
+    src.connect(a.destination);
+    src.start(0);
+    unlocked = true;
+  }
+  startMusic();
 }
 
 /** One note: frequency (Hz), start offset and length (s), wave, volume, and an optional slide to another pitch. */
@@ -48,6 +67,9 @@ const SFX: Record<Sfx, () => void> = {
   message: () => { note(fx, N(9), 0, 0.08, 'triangle', 0.8); note(fx, N(16), 0.09, 0.14, 'triangle', 0.8); },
 };
 
+/** For checks: is audio running, and is the music loop on? */
+export const audioState = () => ({ audio: ctx?.state ?? "none", music: !!timer });
+
 export function play(s: Sfx) {
   if (!getOptions().sounds || !audio()) return;
   SFX[s]();
@@ -67,7 +89,7 @@ function scheduleBar() {
 }
 
 function startMusic() {
-  if (timer || !getOptions().music || document.hidden || !audio()) return;
+  if (timer || !getOptions().music || document.hidden || !ctx || ctx.state !== 'running') return;
   music.gain.setTargetAtTime(0.07, ctx!.currentTime, 0.5);
   nextBar = Math.max(nextBar, ctx!.currentTime + 0.1);
   scheduleBar();
@@ -91,12 +113,11 @@ function onChange(g: Game) {
 }
 
 export function initSound() {
+  if (import.meta.env.DEV) (window as unknown as { __sound: typeof audioState }).__sound = audioState;
   onGame(onChange);
-  const unlock = (e: Event) => {
-    startMusic();
-    if ((e.target as Element | null)?.closest?.('button')) play('tap');
-  };
-  document.addEventListener('pointerdown', unlock, true);
+  // Phones allow sound to start only inside a tap; which tap event counts differs by browser, so listen to all three.
+  for (const t of ['pointerdown', 'touchend', 'click']) document.addEventListener(t, unlockAudio, true);
+  document.addEventListener('pointerdown', (e) => { if ((e.target as Element | null)?.closest?.('button')) play('tap'); }, true);
   document.addEventListener('visibilitychange', () => (document.hidden ? stopMusic() : startMusic()));
   onOptions((o) => (o.music ? startMusic() : stopMusic()));
 }

@@ -119,7 +119,7 @@ export class GardenScene extends Phaser.Scene {
     // Dynamic thumbstick (decision 59): press anywhere on the left half (not on a plot or bubble) and drag;
     // the stick appears under your thumb. A press that doesn't drag stays a tap, so tap-to-walk still works.
     this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-      if (!this.me || this.care || over.length || this.stick || p.x > STAGE_W / 2 || p.y < 64) return;
+      if (!this.me || this.care || over.length || this.stick || !onCanvas(p, p.downElement) || p.x > STAGE_W / 2 || p.y < 64) return;
       this.stick = { id: p.id, x: p.x, y: p.y, active: false };
     });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
@@ -563,6 +563,9 @@ export class GardenScene extends Phaser.Scene {
   }
 }
 
+/** Phaser also hears touches that land on the menus above the canvas (the locket, shop, chat…); only touches
+ *  that start and end on the canvas itself count as taps in the garden. */
+const onCanvas = (p: Phaser.Input.Pointer, el: EventTarget | null) => el === p.manager.game.canvas;
 function isTap(p: Phaser.Input.Pointer) {
-  return Phaser.Math.Distance.Between(p.downX, p.downY, p.upX, p.upY) <= TAP_SLOP;
+  return onCanvas(p, p.downElement) && onCanvas(p, p.upElement) && Phaser.Math.Distance.Between(p.downX, p.downY, p.upX, p.upY) <= TAP_SLOP;
 }
