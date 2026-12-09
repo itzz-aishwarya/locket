@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Look } from '../avatar/catalog';
 import { play } from '../lib/sound';
 import { supabase } from '../lib/supabase';
-import { type Game, getGame, onGame, setGame, weekKey } from './game';
+import { type Game, getGame, onGame, setGame, weekKey, withCurrentTimes } from './game';
 import { getOptions } from './options';
 import { getProfile, onProfile, type Profile, saveProfile } from './profile';
 
@@ -210,7 +210,7 @@ async function pullGarden() {
 export async function friendGarden(userId: string): Promise<Game | null> {
   if (!supabase) return null;
   const { data } = await supabase.from('gardens').select('state').eq('user_id', userId).maybeSingle();
-  return (data?.state as Game) ?? null;
+  return data?.state ? withCurrentTimes({ ...getGame(), ...(data.state as Game) }) : null;
 }
 
 // ---------- weekly leaderboard (decision 20) ----------

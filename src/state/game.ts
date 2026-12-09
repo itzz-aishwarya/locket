@@ -62,9 +62,16 @@ const fresh = (): Game => ({
 function read(): Game {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...fresh(), ...(JSON.parse(raw) as Game) };
+    if (raw) return withCurrentTimes({ ...fresh(), ...(JSON.parse(raw) as Game) });
   } catch { /* fall through */ }
   return fresh();
+}
+
+/** Crops planted before the faster grow times (decision 58) finish no later than they would if planted now. */
+export function withCurrentTimes(g: Game): Game {
+  const now = Date.now();
+  if (!g.plots.some((p) => p && p.readyAt > now + CROPS[p.crop].ms)) return g;
+  return { ...g, plots: g.plots.map((p) => (p && p.readyAt > now + CROPS[p.crop].ms ? { ...p, readyAt: now + CROPS[p.crop].ms } : p)) };
 }
 
 let game: Game = read();
@@ -73,7 +80,7 @@ const listeners = new Set<(g: Game) => void>();
 export const getGame = () => game;
 /** Replaces the whole garden. `fromServer` keeps the server's timestamp instead of marking a local change. */
 export function setGame(next: Game, fromServer = false) {
-  game = fromServer ? next : { ...next, updatedAt: Date.now() };
+  game = fromServer ? withCurrentTimes(next) : { ...next, updatedAt: Date.now() };
   try { localStorage.setItem(KEY, JSON.stringify(game)); } catch { /* keep in memory */ }
   listeners.forEach((l) => l(game));
 }

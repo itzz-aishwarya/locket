@@ -90,16 +90,16 @@ Feel references shared by the owner on 2026-12-09: pastel top-down pixel farming
 | Plant | Unlock (one-time coins) | Seed packet | Sells each | Full plot ×9 | Profit | Grow time |
 |---|---|---|---|---|---|---|
 | Strawberry | Open from start | 30 | 17 | 153 | +123 | 1 min |
-| Rose | Open from start | 60 | 33 | 297 | +237 | 3 min |
-| Tomato | 200 | 90 | 50 | 450 | +360 | 10 min |
-| Onion | 400 | 120 | 67 | 603 | +483 | 20 min |
-| Blueberry | 800 | 180 | 100 | 900 | +720 | 45 min |
-| Grapes | 1,500 | 270 | 150 | 1,350 | +1,080 | 1 h 30 |
-| Apple | 2,500 | 400 | 222 | 1,998 | +1,598 | 2 h 30 |
-| Sunflower | 4,000 | 600 | 333 | 2,997 | +2,397 | 4 h |
-| Golden rose | Day 7 gift only | free | 150 | 1,350 | +1,350 | 30 min |
-| Rainbow tulip | Day 7 gift only | free | 200 | 1,800 | +1,800 | 1 h |
-| Moon daisy | Day 7 gift only | free | 350 | 3,150 | +3,150 | 4 h |
+| Rose | Open from start | 60 | 33 | 297 | +237 | 2 min |
+| Tomato | 200 | 90 | 50 | 450 | +360 | 3 min |
+| Onion | 400 | 120 | 67 | 603 | +483 | 5 min |
+| Blueberry | 800 | 180 | 100 | 900 | +720 | 7 min |
+| Grapes | 1,500 | 270 | 150 | 1,350 | +1,080 | 10 min |
+| Apple | 2,500 | 400 | 222 | 1,998 | +1,598 | 12 min |
+| Sunflower | 4,000 | 600 | 333 | 2,997 | +2,397 | 15 min |
+| Golden rose | Day 7 gift only | free | 150 | 1,350 | +1,350 | 5 min |
+| Rainbow tulip | Day 7 gift only | free | 200 | 1,800 | +1,800 | 8 min |
+| Moon daisy | Day 7 gift only | free | 350 | 3,150 | +3,150 | 15 min |
 
 45. **Shop button on the right of the top bar.** The order is Shop · Locket · Chat · Leaderboard · Invite. A badge shows how many harvested crops are waiting to sell, and harvested crops fly into the Shop button. The shop is a pixel panel with three tabs: Sell (with Sell all and the coin burst), Seeds (buy packets; locked plants show their unlock price) and Decor (later). The seed icons above an empty plot show the packets you own with counts; with none, a cart bubble opens the shop. This replaces the top-left basket counter from decision 41. (2026-12-09)
 46. **Plant look and life cycle.** Every plant has four stages: Seeds (a soil mound with seeds in the plant's colour) → Sprout (two leaves; onion gets thin shoots) → Growing (the plant's own shape: strawberry blossoms, a rose bud, tomatoes on a stake, an onion bulb peeking out, a blueberry bush, a vine on a trellis, an apple tree in blossom, a closed sunflower head) → Ready (big and juicy, spilling past its spot so a full plot looks lush). A thirsty plant goes pale with drooping leaves; a plant with bugs has ladybirds walking on it. Plant sprites are 24×32 art pixels on a 16×16 spot, with round shading, a shine highlight and coloured outlines like the rest of the game. Specials: golden roses sparkle, rainbow tulips come in three colours, and moon daisies have a soft glow. Confirmed from the plant sheet in the design canvas. (2026-12-09)
@@ -114,6 +114,7 @@ Feel references shared by the owner on 2026-12-09: pastel top-down pixel farming
 55. **Version 1 uses the generated pixel art from the mockups.** Avatar layers, plants, packets, tools, world and UI icons are re-exported from the generator scripts as sprite sheets. A commissioned polish pass can come later. Answers open question 3. (2026-12-09)
 56. **Figma holds only the design tokens and UI kit.** The interactive design canvas and this document are the screen spec. There is no full screen rebuild in Figma. (2026-12-09)
 57. **Landscape everywhere, without a "turn your phone" screen.** Installed on Android, the app is locked to landscape by its manifest. iPhone web apps cannot lock orientation, so whenever the screen is upright (phone held upright, or Rotation Lock on), the whole app is drawn turned 90°: hold the phone sideways with its top to the left and it reads as landscape. Taps on the game and the menus are mapped through the turn, and the layout is frozen while the keyboard is open. Answers open question 1. (2026-12-09)
+58. **No plant takes longer than 15 minutes to grow.** Grow times were cut so a whole session can see harvests: 1, 2, 3, 5, 7, 10, 12 and 15 minutes from strawberry to sunflower; gift plants 5, 8 and 15 minutes. Prices and sell values stay the same. Crops already growing finish no later than they would if planted now (owner's call, 2026-12-09). (2026-12-09)
 
 ### Superseded
 
