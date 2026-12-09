@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { Look } from '../avatar/catalog';
-import { PLOT_PRICES, PLOTS, START_POS, WORLD_H, WORLD_W, WORLD_ZOOM } from '../constants';
+import { PLOT_PRICES, PLOTS, STAGE_W, START_POS, WORLD_H, WORLD_W, WORLD_ZOOM } from '../constants';
 import { setAvatarStatus } from '../debug';
 import { getProfile, onProfile } from '../state/profile';
 import {
@@ -18,6 +18,7 @@ const GUST_MS = 8000; // one wind gust every 8 s (animation plan)
 const GUST_START = 5600; // the ground sway leans at this point of each cycle
 const WALK_SPEED = 200; // world px per second
 const TAP_SLOP = 10; // a press that moves further than this is not a tap
+const STICK_R = 28; // how far the thumbstick knob travels (stage px)
 const BUG_SPOTS: [number, number][] = [[22, 22], [66, 40], [34, 70]]; // bug k sits on crop row k
 
 type CareKind = Need | 'harvest';
@@ -45,6 +46,7 @@ export class GardenScene extends Phaser.Scene {
   private face = 1; // 1 = facing right, -1 = facing left
   private walkTween?: Phaser.Tweens.TweenChain | Phaser.Tweens.Tween;
   private joy = { x: 0, y: 0 };
+  private stick: { id: number; x: number; y: number; active: boolean } | null = null;
   private plots: PlotView[] = [];
   private seedBubbles: Phaser.GameObjects.Container[] = [];
   private seedFor = -2; // which empty plot the seed bubbles are showing for
@@ -114,13 +116,37 @@ export class GardenScene extends Phaser.Scene {
       this.walkTo(p.worldX, p.worldY);
     });
 
+    // Dynamic thumbstick (decision 59): press anywhere on the left half (not on a plot or bubble) and drag;
+    // the stick appears under your thumb. A press that doesn't drag stays a tap, so tap-to-walk still works.
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      if (!this.me || this.care || over.length || this.stick || p.x > STAGE_W / 2 || p.y < 64) return;
+      this.stick = { id: p.id, x: p.x, y: p.y, active: false };
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      const st = this.stick;
+      if (!st || p.id !== st.id || !p.isDown) return;
+      const dx = p.x - st.x, dy = p.y - st.y, d = Math.hypot(dx, dy);
+      if (!st.active && (d <= TAP_SLOP || this.care)) return;
+      st.active = true;
+      const k = Math.min(1, STICK_R / (d || 1));
+      this.joy = { x: (dx * k) / STICK_R, y: (dy * k) / STICK_R };
+      emit('stick', { x: st.x, y: st.y, kx: dx * k, ky: dy * k });
+    });
+    const release = (p: Phaser.Input.Pointer) => {
+      if (!this.stick || p.id !== this.stick.id) return;
+      if (this.stick.active) { this.joy = { x: 0, y: 0 }; emit('stick', null); }
+      this.stick = null;
+    };
+    this.input.on('pointerup', release);
+    this.input.on('pointerupoutside', release);
+    this.input.on('gameout', () => { this.joy = { x: 0, y: 0 }; this.stick = null; emit('stick', null); });
+
     const show = () => { const prof = getProfile(); if (prof) this.showMe(prof.look); else setAvatarStatus('no profile'); };
     show();
     const offs = [
       onProfile(show),
       onGame(() => { if (!this.visit) this.refreshPlots(getGame()); }),
       on('visit', (v) => this.setVisit(v)),
-      on('joystick', (v) => { this.joy = v; }),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => offs.forEach((off) => off()));
     this.refreshPlots(getGame());

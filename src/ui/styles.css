@@ -119,8 +119,9 @@ body {
   font-size: 20px;
 }
 
-/* Over the garden only the menus take taps; everything else reaches the game. */
-.garden-ui {
+/* Over the garden only the menus take taps; everything else reaches the game.
+   (#ui > .garden-ui, so it outranks the #ui > * rule above.) */
+#ui > .garden-ui {
   pointer-events: none;
 }
 .garden-ui > * {

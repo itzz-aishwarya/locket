@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
-import { emit } from '../../game/bridge';
+import { on } from '../../game/bridge';
 import { bagCount, useGame } from '../../state/game';
 import { useProfile } from '../../state/profile';
 import { Coin, Digits } from '../Digits';
@@ -70,42 +70,16 @@ export function Hud({ busy, onProfile, onShop, onLocket, onChat, onBoard, onInvi
   );
 }
 
-/** Virtual joystick (decision 14), bottom-left. Drag the knob; walking stops when you let go. */
+/** Dynamic thumbstick (decision 59). The game handles the touch (GardenScene); this only draws it.
+ *  At rest a faint stick sits bottom-left as a hint; while you drag, it sits under your thumb. */
 function Joystick() {
-  const [knob, setKnob] = useState({ x: 0, y: 0 });
-  const box = useRef<HTMLDivElement>(null);
-  const R = 28; // knob travel in stage px
-
-  const move = (e: PointerEvent) => {
-    const el = box.current!;
-    // Work in the element's own (stage) space, so this also holds when the screen is turned (orientation.ts).
-    const rect = el.getBoundingClientRect();
-    const turned = document.getElementById('root')!.classList.contains('turned');
-    const scale = turned ? rect.height / el.offsetWidth : rect.width / el.offsetWidth;
-    let dx: number, dy: number;
-    if (turned) { dx = (e.clientY - (rect.top + rect.height / 2)) / scale; dy = -(e.clientX - (rect.left + rect.width / 2)) / scale; }
-    else { dx = (e.clientX - (rect.left + rect.width / 2)) / scale; dy = (e.clientY - (rect.top + rect.height / 2)) / scale; }
-    const len = Math.hypot(dx, dy) || 1, k = Math.min(1, R / len);
-    setKnob({ x: dx * k, y: dy * k });
-    emit('joystick', { x: (dx * k) / R, y: (dy * k) / R });
-  };
-  const end = () => { setKnob({ x: 0, y: 0 }); emit('joystick', { x: 0, y: 0 }); };
-  useEffect(() => end, []);
-
+  const [st, setSt] = useState<{ x: number; y: number; kx: number; ky: number } | null>(null);
+  useEffect(() => on('stick', setSt), []);
+  const x = st ? st.x - 48 : 24, y = st ? st.y - 48 : 272;
   return (
-    <div
-      ref={box}
-      class="lk-in"
-      role="application"
-      aria-label="Joystick. Drag to walk."
-      onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); move(e); }}
-      onPointerMove={(e) => { if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) move(e); }}
-      onPointerUp={end}
-      onPointerCancel={end}
-      style={{ position: 'absolute', left: '24px', top: '272px', width: '96px', height: '96px', opacity: 0.92, touchAction: 'none', cursor: 'grab' }}
-    >
+    <div aria-hidden="true" style={{ position: 'absolute', left: `${x}px`, top: `${y}px`, width: '96px', height: '96px', opacity: st ? 0.92 : 0.45, pointerEvents: 'none' }}>
       <Svg html={joyBaseSvg} />
-      <div style={{ position: 'absolute', left: `${28 + knob.x}px`, top: `${28 + knob.y}px`, width: '40px', height: '40px', pointerEvents: 'none' }}>
+      <div style={{ position: 'absolute', left: `${28 + (st?.kx ?? 0)}px`, top: `${28 + (st?.ky ?? 0)}px`, width: '40px', height: '40px' }}>
         <Svg html={joyKnobSvg} />
       </div>
     </div>

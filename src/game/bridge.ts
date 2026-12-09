@@ -4,7 +4,7 @@ type Events = {
   unlockAsk: number; // plot index the player wants to unlock
   openShop: 'sell' | 'seeds';
   cropFly: { x: number; y: number; crop: string; delay: number }; // stage coords where a picked crop starts
-  joystick: { x: number; y: number }; // -1..1 each, 0,0 = released
+  stick: { x: number; y: number; kx: number; ky: number } | null; // thumbstick base (stage px) and knob offset; null = let go
   busy: boolean; // the avatar is tending a plot (joystick and taps wait)
   visit: { state: import('../state/game').Game; look: import('../avatar/catalog').Look; name: string } | null; // null = back home
 };
