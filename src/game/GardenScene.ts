@@ -434,7 +434,7 @@ export class GardenScene extends Phaser.Scene {
     emit('busy', false);
     const name = CROPS[c.crop].name.toLowerCase();
     if (kind === 'harvest') {
-      this.time.delayedCall(1400, () => finishHarvest(i)); // after the last crops land in the basket
+      finishHarvest(i); // the plot is empty as soon as the last row is picked; the crops are still flying to the basket
       emit('toast', `+${c.bonus ? 10 : 9} ${name}${c.bonus ? ' (+1 for caring)' : ''} ready to sell · tap the Shop`);
     } else {
       helped(i, kind);
