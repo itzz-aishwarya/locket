@@ -98,13 +98,14 @@ export function Shop({ initial, onClose, onCoins, toast }: { initial: Tab; onClo
 
         {tab === 'seeds' && (
           <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '10px 12px', padding: '4px 4px 8px' }}>
+            <p style={{ gridColumn: '1 / -1', order: -1, margin: 0, fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)', textAlign: 'center' }}>One packet plants a whole plot of 9 · “Earns” is what the full plot sells for</p>
             {SHOP_KEYS.map((k) => {
               const c = CROPS[k], own = !!g.owned[k], have = g.seeds[k] ?? 0, sure = confirm === k;
               return (
                 <div key={k} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', padding: '4px 6px', background: own ? 'var(--cream)' : '#F1E6EE', boxShadow: R2 }}>
                   <span style={{ opacity: own ? 1 : 0.45, display: 'flex' }}><Packet crop={k} /></span>
                   <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 700 }}>{c.name}</span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}>Sells <Coin size={12} /><Digits value={c.sell} z={2} /> · <Digits value={c.time} z={2} /></span>
+                  <span aria-label={`A plot of 9 sells for ${c.sell * 9} coins, grows in ${c.time}`} style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}>Earns <Coin size={12} /><Digits value={c.sell * 9} z={2} /> · <Digits value={c.time} z={2} /></span>
                   {own && have > 0 && <span aria-label={`You have ${have} packets`} style={{ position: 'absolute', top: '4px', right: '4px', minWidth: '16px', height: '16px', padding: '0 3px', boxSizing: 'border-box', background: 'var(--mint)', boxShadow: R2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Digits value={`×${have}`} z={2} /></span>}
                   <button type="button" onClick={() => buy(k)} aria-label={own ? `Buy a packet of ${c.name.toLowerCase()} seeds for ${c.pack} coins` : `${sure ? 'Tap again to unlock' : 'Unlock'} ${c.name.toLowerCase()} for ${c.unlock} coins`} style={{ width: '100%', height: '26px', marginTop: '2px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: 0, border: 0, borderRadius: 0, background: !own ? (sure ? 'var(--pink)' : 'var(--lilac)') : '#FFE7A8', boxShadow: `${R2}, 0 4px 0 0 var(--ink)`, fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink)', cursor: 'pointer' }}>
                     {own ? 'Buy' : sure ? 'Sure? Unlock' : 'Unlock'} <Coin size={12} /><Digits value={own ? c.pack ?? 0 : c.unlock ?? 0} z={2} />
