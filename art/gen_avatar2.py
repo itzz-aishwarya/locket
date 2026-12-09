@@ -353,4 +353,6 @@ data = {
     "face": {k: face(k) for k in EYE},
 }
 open(os.path.join(HERE, "avatar_data.js"), "w", encoding="utf-8").write("var AV = " + json.dumps(data, separators=(",", ":")) + ";\n")
+# the app reads the same data as JSON
+open(os.path.join(HERE, "..", "src", "avatar", "avatarData.json"), "w", encoding="utf-8").write(json.dumps(data, separators=(",", ":")))
 print("ok", list(HAIR), list(OUT))

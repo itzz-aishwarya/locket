@@ -4,6 +4,7 @@ import { STAGE_H, STAGE_W } from './constants';
 import { createGame } from './game/createGame';
 import { App } from './ui/App';
 import './ui/styles.css';
+import './ui/pixel.css';
 
 const game = createGame('game');
 

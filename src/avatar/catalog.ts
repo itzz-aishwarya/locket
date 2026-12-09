@@ -1,0 +1,35 @@
+// What the avatar creator offers (decisions 22 and 24).
+export const ITEMS = {
+  hair: ['Long', 'Pigtails', 'Curls', 'Space buns', 'Side pony', 'Bob', 'Braids', 'Flower crown'],
+  eyes: ['Round', 'Sparkly', 'Sleepy', 'Happy', 'Dot', 'Lashes'],
+  outfit: ['Frock', 'Berry frock', 'Petal dress', 'Sailor', 'Princess gown', 'Apron dress', 'Tutu', 'Gingham'],
+} as const;
+
+export type Swatch = { name: string; hex: string };
+const sw = (pairs: [string, string][]): Swatch[] => pairs.map(([name, hex]) => ({ name, hex }));
+
+export const COLOURS = {
+  skin: sw([['Tone 1', '#FFF0E6'], ['Tone 2', '#FDE3D0'], ['Tone 3', '#F7D3B8'], ['Tone 4', '#EDBE9C'], ['Tone 5', '#E0A781'], ['Tone 6', '#CF9068'], ['Tone 7', '#B97A52'], ['Tone 8', '#9E6442'], ['Tone 9', '#835036'], ['Tone 10', '#6A3F2B'], ['Tone 11', '#523022'], ['Tone 12', '#3D241A']]),
+  hair: sw([['Black', '#2E2226'], ['Espresso', '#5C3B2E'], ['Brown', '#8A5A44'], ['Ginger', '#E0875A'], ['Blonde', '#F2D08A'], ['Peach', '#FFC9A8'], ['Pink', '#F7B9CB'], ['Rose', '#E98AA8'], ['Lavender', '#DCCBF2'], ['Mint', '#C3E8D2'], ['Sky', '#C7E3F7'], ['Cream', '#FFF0D6']]),
+  eyes: sw([['Brown', '#6B4632'], ['Dark brown', '#3E2A22'], ['Hazel', '#9A7B3E'], ['Green', '#5E9C6A'], ['Blue', '#5C86C4'], ['Grey', '#7D8592'], ['Violet', '#8E6CC4'], ['Pink', '#D9799B'], ['Black', '#2E2226'], ['Amber', '#C98A2E'], ['Teal', '#3E9A9A'], ['Rose', '#B85C7A']]),
+  outfit: sw([['Pink', '#F7B9CB'], ['Rose', '#E98AA8'], ['Peach', '#FFC9A8'], ['Butter', '#FFE6A1'], ['Mint', '#C3E8D2'], ['Sage', '#A9CBA0'], ['Sky', '#C7E3F7'], ['Denim', '#7FA3D1'], ['Lavender', '#DCCBF2'], ['Lilac', '#B9A0E0'], ['Cream', '#FFF0D6'], ['Cocoa', '#A07862']]),
+};
+
+/** A player's look: style and colour indices into ITEMS and COLOURS. Skin is colour only. */
+export type Look = {
+  skin: { color: number };
+  hair: { style: number; color: number };
+  eyes: { style: number; color: number };
+  outfit: { style: number; color: number };
+};
+
+export const DEFAULT_LOOK: Look = {
+  skin: { color: 3 },
+  hair: { style: 1, color: 6 },
+  eyes: { style: 1, color: 0 },
+  outfit: { style: 0, color: 4 },
+};
+
+// Every colour slot an avatar can paint, in drawing order.
+export const SLOTS = ['h1', 'h2', 'h3', 'h4', 's1', 's2', 's3', 's4', 'o1', 'o2', 'o3', 'o4', 'c1', 'c2', 'c3', 'c4', 'r1', 'r2', 'r3', 'r4', 'K', 'W', 'E', 'F', 'b', 'm', 'g', 'L', 'l', 'R', 'Y'] as const;
+export type Slot = (typeof SLOTS)[number];

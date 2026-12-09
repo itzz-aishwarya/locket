@@ -1,6 +1,6 @@
 # Locket — Build Plan
 
-Status: **Approved by the owner on 2026-12-09.** M0 (set-up) is done.
+Status: **Approved by the owner on 2026-12-09.** M0 (set-up) done; M1 (avatar and first run) built, waiting for the owner's phone test.
 Source of truth for *what* to build: `PRODUCT_BRAINSTORM.md` (decisions 1–54) and the interactive design canvas ("Locket V1 Screens"). This plan covers *how* and *in what order*.
 
 ---

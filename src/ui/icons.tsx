@@ -1,0 +1,41 @@
+// Small pixel icons shared by the screens (drawn on the same 1-art-px grid as everything else).
+import emblem from './emblem.svg?raw';
+
+export const Emblem = () => <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: emblem }} style={{ display: 'block', lineHeight: 0 }} />;
+
+export const ArrowRight = () => (
+  <svg width="12" height="20" viewBox="0 0 3 5" aria-hidden="true" shape-rendering="crispEdges">
+    <path fill="currentColor" d="M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM1 3h1v1H1zM0 4h1v1H0z" />
+  </svg>
+);
+
+export const Pen = () => (
+  <svg width="16" height="16" viewBox="0 0 4 4" aria-hidden="true" shape-rendering="crispEdges">
+    <path fill="#E98AA8" d="M3 0h1v1H3zM2 1h1v1H2zM1 2h1v1H1z" />
+    <path fill="#5A3A57" d="M0 3h1v1H0z" />
+  </svg>
+);
+
+export const Tick = ({ colour = '#5A3A57' }: { colour?: string }) => (
+  <svg width="16" height="12" viewBox="0 0 4 3" aria-hidden="true" shape-rendering="crispEdges">
+    <path fill={colour} d="M0 1h1v1H0zM1 2h1v1H1zM2 1h1v1H2zM3 0h1v1H3z" />
+  </svg>
+);
+
+/** 7×7 tab icons: X = ink, P = pink accent. */
+const TAB_ICONS: Record<string, string[]> = {
+  skin: ['.XXXXX.', 'X.....X', 'X.X.X.X', 'X.....X', 'XP...PX', 'X..X..X', '.XXXXX.'],
+  hair: ['..XXX..', '.XXXXX.', 'XXXXXXX', 'XX...XX', 'X.....X', 'X.....X', 'X.....X'],
+  eyes: ['.......', '.XXXXX.', 'X..X..X', 'X.XXX.X', 'X..X..X', '.XXXXX.', '.......'],
+  outfit: ['.X...X.', '.XX.XX.', '..XPX..', '.XXXXX.', '.XXXXX.', 'XXXXXXX', 'XXXXXXX'],
+  me: ['.XX.XX.', 'XPPXPPX', 'XPPPPPX', '.XPPPX.', '..XPX..', '...X...', '.......'],
+};
+const pathOf = (grid: string[], ch: string) =>
+  grid.flatMap((row, y) => [...row].map((c, x) => (c === ch ? `M${x} ${y}h1v1h-1z` : ''))).join('');
+
+export const TabIcon = ({ id, size = 28 }: { id: string; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#5A3A57" d={pathOf(TAB_ICONS[id], 'X')} />
+    <path fill="#E98AA8" d={pathOf(TAB_ICONS[id], 'P')} />
+  </svg>
+);

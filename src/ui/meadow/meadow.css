@@ -1,0 +1,83 @@
+/* All layers are 211×98 art px shown at 4× (844×392). Wind physics: one gust every 8 s, left → right. */
+.meadow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff4ea;
+}
+.meadow > div,
+.meadow > svg {
+  position: absolute;
+}
+.meadow .layer,
+.meadow .tree,
+.meadow .sway {
+  left: 0;
+  top: 0;
+  width: 844px;
+  height: 392px;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+}
+.meadow .sky { background-image: url('/assets/layer_sky.png'); background-size: 844px 392px; }
+.meadow .back { background-image: url('/assets/layer_back.png'); background-size: 844px 392px; }
+.meadow .front { background-image: url('/assets/layer_front.png'); background-size: 844px 392px; }
+
+/* Sun: a calm 2-frame glow in the top-left sky. */
+.meadow .sun {
+  left: 160px;
+  top: 20px;
+  width: 108px;
+  height: 108px;
+  background: url('/assets/sun_sheet.png') 0 0 / 216px 108px no-repeat;
+  image-rendering: pixelated;
+  animation: lk-sun 6s steps(1, end) infinite;
+}
+@keyframes lk-sun { 50% { background-position: -108px 0; } }
+
+.meadow .clouds {
+  left: -844px;
+  top: 0;
+  width: 1688px;
+  height: 120px;
+  background: url('/assets/clouds.png') 0 0 / 1688px 120px no-repeat;
+  image-rendering: pixelated;
+  animation: lk-drift 160s steps(211) infinite;
+}
+@keyframes lk-drift { to { transform: translateX(844px); } }
+
+/* Blossom tree: heavy, leans slowly and holds. 4 frames: still, lean, full lean, recoil. */
+.meadow .tree {
+  background: url('/assets/layer_tree.png') 0 0 / 3376px 392px no-repeat;
+  animation: lk-wt 8s steps(1, end) infinite;
+}
+@keyframes lk-wt { 0% { background-position: 0 0; } 6% { background-position: -844px 0; } 12% { background-position: -1688px 0; } 28% { background-position: -844px 0; } 34% { background-position: 0 0; } 40% { background-position: -2532px 0; } 46%, 100% { background-position: 0 0; } }
+
+/* Flowers and grass: light, respond faster and flutter; the gust reaches each third a moment later. */
+.meadow .sway { background-image: url('/assets/layer_sway.png'); background-size: 3376px 392px; }
+.meadow .sw0 { width: 284px; background-position: 0 0; animation: lk-wf0 8s steps(1, end) 0.3s infinite; }
+.meadow .sw1 { left: 284px; width: 280px; background-position: -284px 0; animation: lk-wf1 8s steps(1, end) 0.7s infinite; }
+.meadow .sw2 { left: 564px; width: 280px; background-position: -564px 0; animation: lk-wf2 8s steps(1, end) 1.1s infinite; }
+@keyframes lk-wf0 { 0% { background-position: 0 0; } 4% { background-position: -844px 0; } 8% { background-position: -1688px 0; } 13% { background-position: -844px 0; } 17% { background-position: -1688px 0; } 22% { background-position: -844px 0; } 26% { background-position: 0 0; } 30% { background-position: -2532px 0; } 34%, 100% { background-position: 0 0; } }
+@keyframes lk-wf1 { 0% { background-position: -284px 0; } 4% { background-position: -1128px 0; } 8% { background-position: -1972px 0; } 13% { background-position: -1128px 0; } 17% { background-position: -1972px 0; } 22% { background-position: -1128px 0; } 26% { background-position: -284px 0; } 30% { background-position: -2816px 0; } 34%, 100% { background-position: -284px 0; } }
+@keyframes lk-wf2 { 0% { background-position: -564px 0; } 4% { background-position: -1408px 0; } 8% { background-position: -2252px 0; } 13% { background-position: -1408px 0; } 17% { background-position: -2252px 0; } 22% { background-position: -1408px 0; } 26% { background-position: -564px 0; } 30% { background-position: -3096px 0; } 34%, 100% { background-position: -564px 0; } }
+
+/* Heart bubbles float up from the grass one at a time, wobble with the wind, then pop. */
+.lk-hb { opacity: 0; animation: lk-rise 13.2s cubic-bezier(0.3, 0.1, 0.6, 1) var(--d) infinite; }
+@keyframes lk-rise { 0% { opacity: 0; transform: translate(0, 0); } 5% { opacity: 1; } 50% { opacity: 1; transform: translate(28px, -236px); } 54%, 100% { opacity: 0; transform: translate(32px, -240px); } }
+.lk-hw { position: relative; width: 28px; height: 28px; animation: lk-wob 2.4s ease-in-out infinite alternate; }
+@keyframes lk-wob { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
+.lk-heart { display: block; animation: lk-hv 13.2s steps(1, end) var(--d) infinite; }
+@keyframes lk-hv { 0% { opacity: 1; } 49%, 100% { opacity: 0; } }
+.lk-pop { position: absolute; left: 0; top: 0; opacity: 0; animation: lk-pv 13.2s steps(1, end) var(--d) infinite; }
+@keyframes lk-pv { 0% { opacity: 0; } 49% { opacity: 1; transform: scale(1); } 51% { opacity: 1; transform: scale(1.4); } 53%, 100% { opacity: 0; } }
+
+/* Two butterflies at most, slow 2-frame flaps on wandering paths. */
+.lk-fa { animation: lk-fa 0.44s steps(1) infinite; }
+.lk-fb { opacity: 0; animation: lk-fb 0.44s steps(1) infinite; }
+@keyframes lk-fa { 50% { opacity: 0; } }
+@keyframes lk-fb { 50% { opacity: 1; } }
+.lk-b1 { left: 40px; top: 180px; animation: lk-p1 16s steps(160) infinite; }
+.lk-b2 { left: 300px; top: 150px; animation: lk-p2 19s steps(190) infinite; }
+@keyframes lk-p1 { 25% { transform: translate(32px, -20px); } 50% { transform: translate(64px, 4px); } 75% { transform: translate(28px, 20px); } }
+@keyframes lk-p2 { 25% { transform: translate(-24px, -16px); } 50% { transform: translate(8px, -36px); } 75% { transform: translate(28px, -8px); } }

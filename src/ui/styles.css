@@ -8,7 +8,7 @@
   --pink-dark: #e98aa8;
   --lilac: #dccbf2;
   --mint: #d6f0c6;
-  --bg: #fcefF3;
+  --bg:#fceff3;
   --ring-4: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink);
   --ring-2: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink);
   --block-8: 0 8px 0 0 var(--ink);
@@ -64,9 +64,18 @@ body {
   line-height: 16px;
   font-weight: 700;
 }
-.build-chip {
-  left: 16px;
-  top: 16px;
+.test-chip {
+  right: 16px;
+  bottom: 16px;
+}
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
 }
 .dot {
   width: 8px;
