@@ -5,10 +5,17 @@
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-webpush.setVapidDetails('mailto:ishwaryabose4@gmail.com', Deno.env.get('VAPID_PUBLIC_KEY')!, Deno.env.get('VAPID_PRIVATE_KEY')!);
+// Checked on each call so a missing or mistyped secret shows up in the response instead of crashing the function.
+function setup(): string | null {
+  const pub = Deno.env.get('VAPID_PUBLIC_KEY')?.trim(), priv = Deno.env.get('VAPID_PRIVATE_KEY')?.trim();
+  if (!pub || !priv) return `missing secret: ${!pub ? 'VAPID_PUBLIC_KEY ' : ''}${!priv ? 'VAPID_PRIVATE_KEY' : ''}`;
+  try { webpush.setVapidDetails('mailto:ishwaryabose4@gmail.com', pub, priv); return null; } catch (e) { return `bad VAPID secret: ${(e as Error).message}`; }
+}
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
 Deno.serve(async () => {
+  const problem = setup();
+  if (problem) return new Response(problem, { status: 500 });
   const now = new Date().toISOString();
   const { data: due, error } = await db.from('push_subs').select('user_id, subscription, next_ready, notified_for').lte('next_ready', now);
   if (error) return new Response(error.message, { status: 500 });
