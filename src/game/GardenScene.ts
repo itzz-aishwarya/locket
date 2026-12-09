@@ -19,6 +19,9 @@ const GUST_START = 5600; // the ground sway leans at this point of each cycle
 const WALK_SPEED = 200; // world px per second
 const TAP_SLOP = 10; // a press that moves further than this is not a tap
 const STICK_R = 28; // how far the thumbstick knob travels (stage px)
+// People and decorations are drawn in order of where their feet are: lower on screen = nearer = in front.
+// (Between the ground layers at 4 and the tools in your hands at 5.5+.)
+const ySort = (y: number) => 5 + y / 2000;
 const BUG_SPOTS: [number, number][] = [[22, 22], [66, 40], [34, 70]]; // bug k sits on crop row k
 
 type CareKind = Need | 'harvest';
@@ -225,7 +228,7 @@ export class GardenScene extends Phaser.Scene {
       const img = this.decor.get(k);
       if (have.has(k) && !img) {
         const d = DECOR[k];
-        this.decor.set(k, this.add.image(d.at[0], d.at[1], 'decor', d.frame).setOrigin(0.5, 1).setScale(WORLD_ZOOM).setDepth(d.front ? 6 : 4.5));
+        this.decor.set(k, this.add.image(d.at[0], d.at[1], 'decor', d.frame).setOrigin(0.5, 1).setScale(WORLD_ZOOM).setDepth(d.front ? 6 : ySort(d.at[1])));
       } else if (!have.has(k) && img) {
         img.destroy();
         this.decor.delete(k);
@@ -330,7 +333,7 @@ export class GardenScene extends Phaser.Scene {
       const at = { x: 262, y: 150 }; // by the cottage door
       this.friend = {
         shadow: this.add.ellipse(at.x, at.y, 32, 6, 0x5a3a57, 0.22).setDepth(4),
-        sprite: this.add.sprite(at.x, at.y, key, FRAME.still).setOrigin(0.5, 0.96).setScale(WORLD_ZOOM).setDepth(5),
+        sprite: this.add.sprite(at.x, at.y, key, FRAME.still).setOrigin(0.5, 0.96).setScale(WORLD_ZOOM).setDepth(ySort(at.y)),
         tag: this.add.text(at.x, at.y - 118, v.name, { fontFamily: 'Pixelify Sans', fontSize: '12px', color: '#5A3A57', backgroundColor: '#FFFBF6', padding: { x: 6, y: 1 } }).setOrigin(0.5, 0).setDepth(9).setResolution(2),
       };
     }
@@ -465,6 +468,7 @@ export class GardenScene extends Phaser.Scene {
     if (!this.me || !this.shadow) return;
     this.joystickStep(delta);
     this.shadow.setPosition(this.me.x, this.me.y);
+    this.me.setDepth(ySort(this.me.y));
     this.refreshSeedBubbles();
 
     const b = (((time - 1200) % 4800) + 4800) % 4800 / 4800;
@@ -488,6 +492,17 @@ export class GardenScene extends Phaser.Scene {
     this.animatePlots(time);
   }
 
+  /** Your friend (when visiting) and the decorations are solid: a small footprint around where they stand. */
+  private solidAt(x: number, y: number) {
+    const f = this.friend?.sprite;
+    if (f && Math.abs(x - f.x) < 20 && Math.abs(y - f.y) < 10) return true;
+    for (const img of this.decor.values()) {
+      if (img.depth >= 6) continue; // the rose arch: you walk under it
+      if (Math.abs(x - img.x) < 26 && y > img.y - 14 && y < img.y + 6) return true;
+    }
+    return false;
+  }
+
   private joystickStep(delta: number) {
     if (!this.me || this.care) return;
     const { x, y } = this.joy;
@@ -499,9 +514,11 @@ export class GardenScene extends Phaser.Scene {
     const step = (WALK_SPEED * delta) / 1000;
     const nx = this.me.x + x * step, ny = this.me.y + y * step;
     // Slide along obstacles instead of passing through them.
-    if (!isBlocked(nx, ny)) this.me.setPosition(nx, ny);
-    else if (!isBlocked(nx, this.me.y)) this.me.x = nx;
-    else if (!isBlocked(this.me.x, ny)) this.me.y = ny;
+    const stuck = this.solidAt(this.me.x, this.me.y); // already overlapping (e.g. a decoration appeared here): let you walk out
+    const blocked = (x: number, y: number) => isBlocked(x, y) || (!stuck && this.solidAt(x, y));
+    if (!blocked(nx, ny)) this.me.setPosition(nx, ny);
+    else if (!blocked(nx, this.me.y)) this.me.x = nx;
+    else if (!blocked(this.me.x, ny)) this.me.y = ny;
     if (Math.abs(x) > 0.3) this.face = x > 0 ? 1 : -1;
     this.walking = true;
   }
