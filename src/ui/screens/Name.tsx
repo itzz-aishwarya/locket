@@ -1,30 +1,53 @@
+import { useState } from 'preact/hooks';
 import { ArrowRight, Pen } from '../icons';
 
+// In landscape the phone keyboard covers more than half the screen, so while typing the
+// field and Next move up side by side, above the keyboard. The tree stays the same so the field keeps focus.
 export function Name({ name, onName, onNext }: { name: string; onName: (v: string) => void; onNext: () => void }) {
+  const [typing, setTyping] = useState(false);
   const empty = !name.trim();
+  const hideWhileTyping = typing ? { display: 'none' } : {};
+
   return (
-    <div class="lk-in" style={{ position: 'absolute', left: 0, top: '60px', width: '844px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      <p class="on-scene-ink" style={{ margin: 0, fontSize: '16px', lineHeight: '20px', fontWeight: 600 }}>Welcome to Locket</p>
-      <h1 class="on-scene-title" style={{ margin: '12px 0 0', fontSize: '28px', lineHeight: '36px', fontWeight: 700 }}>Hi! What should we call you?</h1>
-      <p class="on-scene-ink" style={{ margin: '20px 0 0', fontSize: '16px', lineHeight: '20px', fontWeight: 600 }}>Your friends will see this in the garden and in chat.</p>
-      <label class="px-field" style={{ width: '360px', height: '44px', marginTop: '28px' }}>
-        <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink-2)' }}>Name</span>
-        <input
-          type="text"
-          maxLength={14}
-          placeholder="Type your name"
-          value={name}
-          autoComplete="nickname"
-          enterKeyHint="next"
-          onInput={(e) => onName((e.target as HTMLInputElement).value.slice(0, 14))}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !empty) onNext(); }}
-        />
-        <Pen />
-      </label>
-      <button class="px-btn pink" type="button" disabled={empty} onClick={onNext} style={{ width: '156px', height: '44px', marginTop: '28px', fontSize: '20px' }}>
-        <span>Next</span>
-        <ArrowRight />
-      </button>
+    <div class={typing ? '' : 'lk-in'} style={{ position: 'absolute', left: 0, top: typing ? '16px' : '60px', width: '844px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <p class="on-scene-ink" style={{ margin: 0, fontSize: '16px', lineHeight: '20px', fontWeight: 600, ...hideWhileTyping }}>Welcome to Locket</p>
+      <h1 class="on-scene-title" style={{ margin: typing ? 0 : '12px 0 0', fontSize: typing ? '20px' : '28px', lineHeight: typing ? '28px' : '36px', fontWeight: 700 }}>
+        {typing ? 'What should we call you?' : 'Hi! What should we call you?'}
+      </h1>
+      <p class="on-scene-ink" style={{ margin: '20px 0 0', fontSize: '16px', lineHeight: '20px', fontWeight: 600, ...hideWhileTyping }}>Your friends will see this in the garden and in chat.</p>
+      <div style={{ display: 'flex', flexDirection: typing ? 'row' : 'column', alignItems: 'center', gap: typing ? '20px' : '28px', marginTop: typing ? '16px' : '28px' }}>
+        <label class="px-field" style={{ width: '360px', height: '44px' }}>
+          <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink-2)' }}>Name</span>
+          <input
+            type="text"
+            maxLength={14}
+            placeholder="Type your name"
+            value={name}
+            autoComplete="nickname"
+            enterKeyHint="done"
+            onFocus={() => { setTyping(true); requestAnimationFrame(() => window.scrollTo(0, 0)); }}
+            onBlur={() => { setTyping(false); window.scrollTo(0, 0); }}
+            onInput={(e) => onName((e.target as HTMLInputElement).value.slice(0, 14))}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || empty) return;
+              (e.target as HTMLInputElement).blur();
+              onNext();
+            }}
+          />
+          <Pen />
+        </label>
+        <button
+          class="px-btn pink"
+          type="button"
+          disabled={empty}
+          onPointerDown={(e) => e.preventDefault() /* keep the keyboard from closing before the tap lands */}
+          onClick={onNext}
+          style={{ width: '156px', height: '44px', fontSize: '20px' }}
+        >
+          <span>Next</span>
+          <ArrowRight />
+        </button>
+      </div>
     </div>
   );
 }
