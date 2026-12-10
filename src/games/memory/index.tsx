@@ -11,6 +11,7 @@ import { CardStyles } from './Card';
 import { card, INK, note, R2 } from './bits';
 import { DuelScreen } from './Duel';
 import { cleanRoom, inviteText, newRoom, useOpenDuels } from './live';
+import { takePendingRoom } from '../invite';
 import { scoreId, SIZE_IDS, SIZES, type SizeId, starsFor } from './engine';
 import { Leaderboard } from './Leaderboard';
 import { MemoryPoster } from './Poster';
@@ -27,7 +28,7 @@ type View = { v: 'menu' } | { v: 'solo'; size: SizeId; faces: boolean } | { v: '
 
 /** The game, full screen; Back returns to the Games tab. */
 export function Game({ onExit }: { onExit: () => void }) {
-  const [view, setView] = useState<View>({ v: 'menu' });
+  const [view, setView] = useState<View>(() => { const room = takePendingRoom('memory'); return room ? { v: 'duel', room, host: false } : { v: 'menu' }; }); // from a chat card: straight into the duel
   const [board, setBoard] = useState<SizeId | null>(null);
   const [toast, setToast] = useState('');
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(''), 2600); };

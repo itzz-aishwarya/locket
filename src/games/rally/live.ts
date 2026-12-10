@@ -6,6 +6,7 @@
 // A circle-wide channel lists the rooms waiting in their lobby.
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { useEffect, useState } from 'preact/hooks';
+import { inviteTag } from '../invite';
 import { supabase } from '../../lib/supabase';
 import { getCloud } from '../../state/cloud';
 import { isKart, isTrack, type KartId, type TrackId } from './data';
@@ -46,7 +47,7 @@ export type LiveEvent = { t: 'peel'; peel: Peel } | { t: 'hit'; key: string };
 
 const CODE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const newRoom = () => Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join('');
-export const inviteText = (trackTitle: string) => `🏎️ Race me in Sweet Rally on ${trackTitle}! Open Games › Sweet Rally › Join`;
+export const inviteText = (trackTitle: string, room: string) => `🏎️ Race me in Sweet Rally on ${trackTitle}! ${inviteTag('rally', room)}`;
 
 /** Joins (or, as host, opens) a race room. Room changes go to `on`; karts' positions are read from `snaps` by the race loop. */
 export function joinRoom(room: string, host: boolean, kart: KartId, track: TrackId, on: (r: Room) => void) {

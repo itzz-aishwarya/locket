@@ -16,6 +16,7 @@ import { ChatBanner } from './shell/ChatBanner';
 import { Home, type Tab as HomeTab } from './shell/Home';
 import { Wrap } from './wrap/Wrap';
 import { miniGame } from '../games/registry';
+import { onOpenGameRoom, setPendingRoom } from '../games/invite';
 import { onOpenWrap, type WrapStart } from '../wrap/nav';
 
 // First run: Loading → Name → Avatar creator → "Opening your locket…" → home (decision 32, V2).
@@ -68,6 +69,7 @@ export function App() {
   const [wrapStart, setWrapStart] = useState<WrapStart>({});
   const [mini, setMini] = useState(() => new URLSearchParams(location.search).get('id') ?? '');
   useEffect(() => onOpenWrap((s) => { setWrapStart(s); setScreen('wrap'); }), []); // a challenge card in Chat opens the game
+  useEffect(() => onOpenGameRoom((game, room) => { setPendingRoom({ game, room }); setMini(game); setScreen('home'); setTimeout(() => setScreen('mini'), 0); }), []); // a room card opens that game in its room
   // a chat to open: from the new-message banner, or a tapped notification (?open=chat:<thread>, or a message from the
   // service worker when the app is already open)
   const [openThread, setOpenThread] = useState<{ thread: Thread; n: number } | null>(null);

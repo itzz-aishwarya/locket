@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Look } from '../../avatar/catalog';
 import { useCloud } from '../../state/cloud';
+import { takePendingRoom } from '../invite';
 import { useProfile } from '../../state/profile';
 import { BOTS, isKart, isTrack, type KartId, pickBots, type TrackId } from './data';
 import { LiveScreen, LobbyView } from './Lobby';
@@ -24,7 +25,7 @@ const keep = (key: string, v: string) => { try { localStorage.setItem(key, v); }
 export function Game({ onExit }: { onExit: () => void }) {
   const profile = useProfile();
   const cloud = useCloud();
-  const [view, setView] = useState<View>({ v: 'menu' });
+  const [view, setView] = useState<View>(() => { const room = takePendingRoom('rally'); return room ? { v: 'live', room, host: false } : { v: 'menu' }; }); // from a chat card: straight into the room
   const [kart, setKart] = useState<KartId>(() => saved(KART_KEY, isKart, 'strawberry'));
   const [track, setTrack] = useState<TrackId>(() => saved(TRACK_KEY, isTrack, 'sakura'));
   const [toast, setToast] = useState('');
