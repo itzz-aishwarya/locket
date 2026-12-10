@@ -103,8 +103,9 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, openThread }: Pro
 
       {tab === 'chat' && (
         <>
-          {topBar('Chats')}
-          {thread ? <Chat embedded thread={thread} onBack={() => setThread(null)} /> : <ChatList onOpen={setThread} />}
+          {/* an open conversation gets the whole screen: no top bar, no tabs (Back returns to the list) */}
+          {!thread && topBar('Chats')}
+          {thread ? <Chat embedded full thread={thread} onBack={() => setThread(null)} /> : <ChatList onOpen={setThread} />}
         </>
       )}
 
@@ -148,7 +149,7 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, openThread }: Pro
       </Fragment>
       </PullToRefresh>
 
-      <nav aria-label="Sections" style={{ position: 'absolute', left: 0, bottom: 0, width: 'var(--stage-w, 390px)', height: '84px', display: 'flex', gap: '10px', padding: '10px calc(var(--col-x, 0px) + 16px) 22px', boxSizing: 'border-box', background: 'var(--cream)', boxShadow: '0 -4px 0 0 var(--ink)' }}>
+      {!(tab === 'chat' && thread) && <nav aria-label="Sections" style={{ position: 'absolute', left: 0, bottom: 0, width: 'var(--stage-w, 390px)', height: '84px', display: 'flex', gap: '10px', padding: '10px calc(var(--col-x, 0px) + 16px) 22px', boxSizing: 'border-box', background: 'var(--cream)', boxShadow: '0 -4px 0 0 var(--ink)' }}>
         {([['heartbeat', 'Heartbeat', ICONS.heart], ['chat', 'Chat', ICONS.chat], ['games', 'Games', ICONS.games]] as const).map(([id, label, ic]) => {
           const on = tab === id;
           return (
@@ -163,7 +164,7 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, openThread }: Pro
             </button>
           );
         })}
-      </nav>
+      </nav>}
 
       {tab === 'heartbeat' && polaroid === 'new' && <NewPolaroid onClose={() => setPolaroid(null)} onPosted={() => { setPolaroid(null); board.reload(); say('Shared with your circle'); }} />}
       {tab === 'heartbeat' && viewing && <PolaroidView post={viewing} onClose={() => setPolaroid(null)} onChanged={board.reload} toast={say} />}

@@ -207,9 +207,9 @@ function ChatPhoto({ path }: { path: string }) {
   );
 }
 
-/** A chat: the group chat ('group') or a private chat with one friend. In the app it fills the Chat tab (embedded),
- *  with Back to the chat list; elsewhere it opens as a sheet. */
-export function Chat({ onClose, embedded = false, thread = 'group', onBack }: { onClose?: () => void; embedded?: boolean; thread?: Thread; onBack?: () => void }) {
+/** A chat: the group chat ('group') or a private chat with one friend. In the app it fills the Chat tab (embedded;
+ *  `full` = the whole screen, the app's bars hidden), with Back to the chat list; elsewhere it opens as a sheet. */
+export function Chat({ onClose, embedded = false, full = false, thread = 'group', onBack }: { onClose?: () => void; embedded?: boolean; full?: boolean; thread?: Thread; onBack?: () => void }) {
   useEffect(() => { void refreshMembers(); }, []); // pick up friends' latest looks
   const cloud = useCloud(), profile = useProfile();
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
@@ -242,7 +242,7 @@ export function Chat({ onClose, embedded = false, thread = 'group', onBack }: { 
     <>
       {!embedded && <div class="lk-dim" onClick={onClose} />}
       <div class={embedded ? '' : 'lk-sheet'} role={embedded ? undefined : 'dialog'} aria-label="Group chat" style={embedded
-        ? { position: 'absolute', left: 0, top: '104px', width: '390px', bottom: '84px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px', padding: '4px 16px 12px' }
+        ? { position: 'absolute', left: 0, top: full ? '48px' : '104px', width: '390px', bottom: full ? 0 : '84px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px', padding: full ? '4px 16px 28px' : '4px 16px 12px' }
         : { height: '700px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           {onBack ? <button type="button" class="px-icon-btn" aria-label="Back to chats" onClick={onBack} style={{ width: '40px', height: '40px' }}><Svg html={arrowLSvg} /></button> : <Svg html={chatSvg} />}
