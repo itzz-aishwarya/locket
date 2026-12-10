@@ -116,10 +116,35 @@ let onlineChannel: ReturnType<NonNullable<typeof supabase>['channel']> | null = 
 function watchOnline() {
   if (!supabase || !cloud.circle || !cloud.me || onlineChannel) return;
   const ch = onlineChannel = supabase.channel(`online-${cloud.circle}`, { config: { presence: { key: cloud.me } } });
-  const here = () => (document.visibilityState === 'visible' ? void ch.track({ at: Date.now() }) : void ch.untrack());
-  ch.on('presence', { event: 'sync' }, () => set({ online: Object.keys(ch.presenceState()).filter((id) => id !== cloud.me) }));
+  const here = () => {
+    if (document.visibilityState !== 'visible') return void ch.untrack();
+    void ch.track({ at: Date.now() });
+    announce();
+  };
+  let synced = false;
+  ch.on('presence', { event: 'sync' }, () => {
+    const now = Object.keys(ch.presenceState()).filter((id) => id !== cloud.me);
+    // a friend who just arrived: a banner "<name> is online" (not for those already here when you opened the app)
+    if (synced) for (const id of now) if (!cloud.online.includes(id)) cameOnline(id);
+    synced = true;
+    set({ online: now });
+  });
   ch.subscribe((st) => { if (st === 'SUBSCRIBED') here(); });
   document.addEventListener('visibilitychange', here);
+}
+const greeted: Record<string, number> = {};
+function cameOnline(id: string) {
+  const m = cloud.members.find((x) => x.user_id === id);
+  if (!m || Date.now() - (greeted[id] ?? 0) < 10 * 60_000) return; // once every 10 minutes per friend
+  greeted[id] = Date.now();
+  set({ incoming: { thread: cloud.privateChats ? id : 'group', by: id, from: m.name, text: 'is online now · tap to say hi', at: Date.now() } });
+}
+/** Tells the circle's phones you're here ("<name> is online"); the server sends it at most once an hour. */
+let announced = 0;
+function announce() {
+  if (!supabase || Date.now() - announced < 15 * 60_000) return;
+  announced = Date.now();
+  void supabase.functions.invoke('notify', { body: { online: true } }).catch(() => {});
 }
 export const isOnline = (c: Cloud, id: string) => c.online.includes(id);
 
