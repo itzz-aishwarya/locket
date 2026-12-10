@@ -91,3 +91,46 @@ Each milestone ends with something you can play on a phone.
 1. Approve this stack, or ask for alternatives.
 2. A GitHub repo (or permission to create one) and a free Supabase account, both in the owner's name.
 3. One iPhone and one Android phone for testing each milestone.
+
+
+---
+
+# Version 2 — the portrait hideout (proposed 2026-12-10)
+
+Source of truth: `PRODUCT_BRAINSTORM.md` decisions 61–69 and the design canvas page **V2 · Hideout** (prototype + one artboard per screen). Same stack (TypeScript, Vite, Phaser 3, Preact, Supabase, GitHub Pages); same accounts, circle, invite link, avatar and garden game data.
+
+## V2.1 What changes
+
+- **Portrait everywhere.** A 390 × 844 design stage (taller phones and iPads fill like now). The turned-screen fallback (decision 57) goes away.
+- **App shell:** home = Heartbeat, with your avatar large at the top (tap = profile) and the circle's faces; a bottom bar **Heartbeat · Chat · Games**; Invite in the top bar for the owner.
+- **Heartbeat:** a shared polaroid board (photo + caption), reactions, post from camera or gallery, delete your own.
+- **Chat:** the group chat plus a private chat with each friend; text, photos, reactions; unread badges per chat.
+- **Games:** a library; the garden is the first game and opens upright inside the app.
+- **Garden in portrait:** the new map, a portrait top bar, bottom-sheet panels (shop, unlock, gift, locket visit, leaderboard), the thumbstick at the bottom; all game rules, art and saved gardens carry over.
+- **Profile** in portrait: avatar on top, tabs Me · Skin · Hair · Eyes · Outfit.
+
+## V2.2 Server (one SQL file to run: `003_v2.sql`)
+
+| What | How |
+|---|---|
+| Polaroids | `posts` (owner, circle, photo path, caption, created) and `post_reactions`; row-level security per circle |
+| Photos | A Supabase Storage bucket `photos`; circle members read, you write only your own folder. Photos are resized on the phone (about 1080 px, JPEG) before upload |
+| Private chats | `messages` gains `to_user` (null = group). A private message is readable only by its sender and recipient |
+| Chat photos | Same bucket; a message can carry a photo path |
+
+## V2.3 Milestones
+
+| # | Milestone | Done when |
+|---|---|---|
+| V2-M1 | **Portrait shell** | The app opens upright: home with your avatar, bottom tabs, profile and avatar editor in portrait; Games opens the current garden (still the old layout) |
+| V2-M2 | **Garden in portrait** | The new map, top bar, bottom-sheet panels and thumbstick; care, shop, decor, visiting and leaderboard all work upright |
+| V2-M3 | **Chat** | Chat list (group pinned, one row per friend), conversations with text, photos and reactions, unread badges, live updates |
+| V2-M4 | **Heartbeat** | Post a polaroid from camera or gallery, the shared board, reactions, delete your own |
+| V2-M5 | **Polish and test with the circle** | Avatar faces everywhere, sounds for the new screens, iPhone and iPad checks, real use with the circle |
+
+Each milestone ships to the live site when it works, like Version 1. Server steps for the owner: run `003_v2.sql` (before V2-M3).
+
+## V2.4 Notes
+
+- The chibi RPG sprite style (decision 69) is for future games, not part of Version 2.
+- Private chats are private between two people. The owner can't read them, and nor can anyone else in the circle.
