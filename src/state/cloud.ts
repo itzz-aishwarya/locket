@@ -17,10 +17,11 @@ export type Cloud = {
   owner?: boolean;
   invite?: string; // the circle's invite code (shown to the owner)
   members: Member[];
-  lastChatAt?: number; // newest message from someone else, for the unread badge
+  latest: Record<string, number>; // per chat ('group' or a friend's id): when someone else last wrote, for unread dots
+  privateChats: boolean; // false until supabase/migrations/003_v2.sql has run (private chats and photos)
 };
 
-let cloud: Cloud = { status: 'offline', members: [] };
+let cloud: Cloud = { status: 'offline', members: [], latest: {}, privateChats: true };
 const listeners = new Set<(c: Cloud) => void>();
 const set = (patch: Partial<Cloud>) => { cloud = { ...cloud, ...patch }; listeners.forEach((l) => l(cloud)); };
 export const getCloud = () => cloud;
@@ -105,17 +106,21 @@ async function loadCircle(circleId: string) {
   watchUnread();
 }
 
-// ---------- unread chat badge ----------
+// ---------- unread dots, per chat ----------
 let unreadChannel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
 async function watchUnread() {
   if (!supabase || !cloud.circle || unreadChannel) return;
-  const { data } = await supabase.from('messages').select('created_at').eq('circle_id', cloud.circle).neq('user_id', cloud.me!).order('created_at', { ascending: false }).limit(1);
-  if (data?.[0]) set({ lastChatAt: Date.parse(data[0].created_at) });
+  const threads = await chatThreads();
+  const latest: Record<string, number> = {};
+  for (const [t, v] of Object.entries(threads)) if (v.lastOther) latest[t] = v.lastOther;
+  set({ latest });
   unreadChannel = supabase
     .channel(`unread-${cloud.circle}`)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `circle_id=eq.${cloud.circle}` }, (p) => {
-      const m = p.new as { user_id: string; created_at: string };
-      if (m.user_id !== cloud.me) { set({ lastChatAt: Date.parse(m.created_at) }); play('message'); }
+      const m = p.new as { user_id: string; to_user: string | null; created_at: string };
+      if (m.user_id === cloud.me || (m.to_user && m.to_user !== cloud.me)) return;
+      set({ latest: { ...cloud.latest, [threadOf(m)]: Date.parse(m.created_at) } });
+      play('message');
     })
     .subscribe();
 }
@@ -234,31 +239,68 @@ export async function standings(): Promise<Standing[]> {
   });
 }
 
-// ---------- group chat (decision 19/53) ----------
+// ---------- chat: the group chat and private chats (decisions 19, 53, 63) ----------
 export type Reaction = 'heart' | 'star' | 'laugh' | 'flower';
-export type ChatMessage = { id: number; user_id: string; text: string; created_at: string; reactions: { user_id: string; kind: Reaction }[] };
+/** 'group' or the friend's user id. */
+export type Thread = string;
+export type ChatMessage = { id: number; user_id: string; to_user: string | null; text: string; photo: string | null; created_at: string; reactions: { user_id: string; kind: Reaction }[] };
+type Row = Omit<ChatMessage, 'reactions'>;
+/** Which chat a message belongs to, from my side. */
+export const threadOf = (m: { user_id: string; to_user: string | null }): Thread => (m.to_user === null || m.to_user === undefined ? 'group' : m.user_id === cloud.me ? m.to_user : m.user_id);
+const V2_COLS = 'id, user_id, to_user, text, photo, created_at';
+const V1_COLS = 'id, user_id, text, created_at';
+const noV2 = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42703' || /to_user|photo/.test(e.message ?? ''));
 
-export async function loadChat(): Promise<ChatMessage[]> {
-  if (!supabase || !cloud.circle) return [];
-  const { data: msgs } = await supabase.from('messages').select('id, user_id, text, created_at').eq('circle_id', cloud.circle).order('created_at', { ascending: false }).limit(60);
-  const ids = (msgs ?? []).map((m) => m.id);
+export async function loadChat(thread: Thread = 'group'): Promise<ChatMessage[]> {
+  if (!supabase || !cloud.circle || !cloud.me) return [];
+  let rows: Row[] = [];
+  let q = supabase.from('messages').select(V2_COLS).eq('circle_id', cloud.circle);
+  q = thread === 'group' ? q.is('to_user', null) : q.or(`and(user_id.eq.${cloud.me},to_user.eq.${thread}),and(user_id.eq.${thread},to_user.eq.${cloud.me})`);
+  const res = await q.order('created_at', { ascending: false }).limit(80);
+  if (noV2(res.error)) {
+    // The server hasn't got private chats yet (003_v2.sql): the group chat as before.
+    if (cloud.privateChats) set({ privateChats: false });
+    if (thread !== 'group') return [];
+    const old = await supabase.from('messages').select(V1_COLS).eq('circle_id', cloud.circle).order('created_at', { ascending: false }).limit(80);
+    rows = ((old.data ?? []) as Omit<Row, 'to_user' | 'photo'>[]).map((m) => ({ ...m, to_user: null, photo: null }));
+  } else rows = (res.data ?? []) as Row[];
+  const ids = rows.map((m) => m.id);
   const { data: reacts } = ids.length ? await supabase.from('reactions').select('message_id, user_id, kind').in('message_id', ids) : { data: [] };
-  return (msgs ?? []).reverse().map((m) => ({ ...(m as Omit<ChatMessage, 'reactions'>), reactions: (reacts ?? []).filter((r) => r.message_id === m.id).map((r) => ({ user_id: r.user_id, kind: r.kind as Reaction })) }));
+  return rows.reverse().map((m) => ({ ...m, reactions: (reacts ?? []).filter((r) => r.message_id === m.id).map((r) => ({ user_id: r.user_id, kind: r.kind as Reaction })) }));
+}
+
+/** The newest message in every chat I can see, for the chat list (and when someone else last wrote, for unread dots). */
+export async function chatThreads(): Promise<Record<Thread, { last: Row; lastOther: number }>> {
+  const out: Record<Thread, { last: Row; lastOther: number }> = {};
+  if (!supabase || !cloud.circle) return out;
+  let res = await supabase.from('messages').select(V2_COLS).eq('circle_id', cloud.circle).order('created_at', { ascending: false }).limit(300);
+  if (noV2(res.error)) {
+    if (cloud.privateChats) set({ privateChats: false });
+    res = (await supabase.from('messages').select(V1_COLS).eq('circle_id', cloud.circle).order('created_at', { ascending: false }).limit(300)) as typeof res;
+  }
+  for (const m of (res.data ?? []) as Row[]) {
+    const t = threadOf({ user_id: m.user_id, to_user: m.to_user ?? null });
+    out[t] ??= { last: { ...m, to_user: m.to_user ?? null, photo: m.photo ?? null }, lastOther: 0 };
+    if (m.user_id !== cloud.me && !out[t].lastOther) out[t].lastOther = Date.parse(m.created_at);
+  }
+  return out;
 }
 
 export function watchChat(onChange: () => void) {
   if (!supabase || !cloud.circle) return () => {};
   const ch = supabase
-    .channel(`chat-${cloud.circle}`)
+    .channel(`chat-${cloud.circle}-${Math.random().toString(36).slice(2)}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `circle_id=eq.${cloud.circle}` }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions', filter: `circle_id=eq.${cloud.circle}` }, onChange)
     .subscribe();
   return () => void supabase!.removeChannel(ch);
 }
 
-export async function sendMessage(text: string) {
+export async function sendMessage(text: string, thread: Thread = 'group', photo: string | null = null) {
   if (!supabase || !cloud.circle || !cloud.me) return false;
-  const { error } = await supabase.from('messages').insert({ circle_id: cloud.circle, user_id: cloud.me, text: text.slice(0, 80) });
+  const row: Record<string, unknown> = { circle_id: cloud.circle, user_id: cloud.me, text: text.slice(0, 300) };
+  if (cloud.privateChats) { row.to_user = thread === 'group' ? null : thread; row.photo = photo; }
+  const { error } = await supabase.from('messages').insert(row);
   return !error;
 }
 
@@ -269,7 +311,46 @@ export async function toggleReaction(m: ChatMessage, kind: Reaction) {
   else await supabase.from('reactions').insert({ message_id: m.id, user_id: cloud.me, kind, circle_id: cloud.circle });
 }
 
-// Last time I read the chat, for the unread badge.
-const SEEN_KEY = 'locket.chatSeen';
-export const chatSeenAt = () => { try { return Number(localStorage.getItem(SEEN_KEY) ?? 0); } catch { return 0; } };
-export const markChatSeen = () => { try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch { /* ignore */ } };
+// When I last read each chat, for the unread dots (this phone only).
+const SEEN_KEY = 'locket.chatSeen.v2';
+const seenAll = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}'); } catch { return {}; } };
+export const chatSeenAt = (thread: Thread = 'group') => seenAll()[thread] ?? Number((() => { try { return localStorage.getItem('locket.chatSeen') ?? 0; } catch { return 0; } })());
+export const markChatSeen = (thread: Thread = 'group') => { try { localStorage.setItem(SEEN_KEY, JSON.stringify({ ...seenAll(), [thread]: Date.now() })); } catch { /* ignore */ } set({}); };
+export const isUnread = (c: Cloud, thread: Thread) => (c.latest[thread] ?? 0) > chatSeenAt(thread);
+export const anyUnread = (c: Cloud) => Object.keys(c.latest).some((t) => isUnread(c, t));
+
+// ---------- photos (decisions 62, 63): shrunk on the phone, kept in the circle's private bucket ----------
+/** Makes a JPEG no bigger than 1080 px on its longest side. */
+async function shrink(file: File): Promise<Blob> {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1080 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not read that photo'))), 'image/jpeg', 0.82));
+}
+/** Uploads a photo for a chat (or the polaroid board when thread is 'board'). Returns its path, or an error message. */
+export async function uploadPhoto(file: File, thread: Thread | 'board' = 'group'): Promise<{ path?: string; error?: string }> {
+  if (!supabase || !cloud.circle || !cloud.me) return { error: 'Can’t reach your circle right now.' };
+  try {
+    const blob = await shrink(file);
+    const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.jpg`;
+    const folder = thread === 'group' || thread === 'board' ? cloud.me : `dm/${[cloud.me, thread].sort().join('_')}`;
+    const path = `${cloud.circle}/${folder}/${id}`;
+    const { error } = await supabase.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' });
+    return error ? { error: /not found|bucket/i.test(error.message) ? 'Photos aren’t set up on the server yet.' : error.message } : { path };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+const urls = new Map<string, { url: string; until: number }>();
+/** A short-lived link to show a photo (only people allowed to see it can get one). */
+export async function photoUrl(path: string): Promise<string | null> {
+  const hit = urls.get(path);
+  if (hit && hit.until > Date.now()) return hit.url;
+  if (!supabase) return null;
+  const { data } = await supabase.storage.from('photos').createSignedUrl(path, 3600);
+  if (!data?.signedUrl) return null;
+  urls.set(path, { url: data.signedUrl, until: Date.now() + 3_300_000 });
+  return data.signedUrl;
+}

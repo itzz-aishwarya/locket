@@ -3,10 +3,11 @@
 // Chat: the group chat (private chats arrive in V2-M3). Games: the library, with the garden.
 import { useEffect, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
-import { chatSeenAt, refreshMembers, useCloud } from '../../state/cloud';
+import { anyUnread, refreshMembers, type Thread, useCloud } from '../../state/cloud';
 import { useProfile } from '../../state/profile';
 import { Chat, CodeDialog, InviteDialog, NeedsInvite } from '../garden/Friends';
 import { ICONS, Pen, PixelIcon } from '../icons';
+import { ChatList } from './ChatList';
 
 export type Tab = 'heartbeat' | 'chat' | 'games';
 const INK = '#5A3A57';
@@ -23,7 +24,8 @@ export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
   const [, rerender] = useState(0);
   useEffect(() => { void refreshMembers(); }, []);
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(''), 2600); };
-  const unread = tab !== 'chat' && (cloud.lastChatAt ?? 0) > chatSeenAt();
+  const [thread, setThread] = useState<Thread | null>(null); // the open chat, or the chat list
+  const unread = anyUnread(cloud);
 
   const invite = cloud.owner && (
     <button type="button" class="px-icon-btn" aria-label="Invite a friend" onClick={() => setPanel('invite')} style={{ width: '40px', height: '40px' }}>
@@ -93,7 +95,7 @@ export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
       {tab === 'chat' && (
         <>
           {topBar('Chats')}
-          <Chat embedded />
+          {thread ? <Chat embedded thread={thread} onBack={() => setThread(null)} /> : <ChatList onOpen={setThread} />}
         </>
       )}
 
