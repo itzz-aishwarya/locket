@@ -10,7 +10,7 @@ import { buildAvatarTexture, FRAME } from './avatarTextures';
 import { emit, on } from './bridge';
 import { clock, CROP_KEYS, CROPS, type CropKey, stageAt } from './crops';
 import { DECOR, DECOR_KEYS } from './decor';
-import { findPath, isBlocked, type Rect, setSolids, TREES } from './nav';
+import { findPath, type Rect, setSolids, TREES } from './nav';
 import { bubbleTexture, countChip, priceChip, starTexture, timerChip } from './paint';
 
 const asset = (name: string) => `${import.meta.env.BASE_URL}assets/${name}`;
@@ -18,7 +18,6 @@ const GUST_MS = 8000; // one wind gust every 8 s (animation plan)
 const GUST_START = 5600; // the wind gust (hair sway) peaks at this point of each cycle
 const WALK_SPEED = 200; // world px per second
 const TAP_SLOP = 10; // a press that moves further than this is not a tap
-const STICK_R = 36; // how far the thumbstick knob travels (stage px); drag further and the base follows
 // People and decorations are drawn in order of where their feet are: lower on screen = nearer = in front.
 // (Between the ground layers at 4 and the tools in your hands at 5.5+.)
 const ySort = (y: number) => 5 + y / 2000;
@@ -48,8 +47,6 @@ export class GardenScene extends Phaser.Scene {
   private walking = false;
   private face = 1; // 1 = facing right, -1 = facing left
   private walkTween?: Phaser.Tweens.TweenChain | Phaser.Tweens.Tween;
-  private joy = { x: 0, y: 0 };
-  private stick: { id: number; x: number; y: number; active: boolean } | null = null;
   private plots: PlotView[] = [];
   private seedBubbles: Phaser.GameObjects.Container[] = [];
   private seedFor = -2; // which empty plot the seed bubbles are showing for
@@ -106,43 +103,12 @@ export class GardenScene extends Phaser.Scene {
     this.scale.on(Phaser.Scale.Events.RESIZE, fit);
     cam.centerOn(START_POS.x, START_POS.y);
 
-    // Tap anywhere to walk there (decision 14). Taps on plots and bubbles are handled by those objects.
+    // Tap anywhere to walk there (decision 14; the only way to walk since the portrait garden dropped the thumbstick).
+    // Taps on plots and bubbles are handled by those objects.
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (!this.me || this.care || over.length || !isTap(p)) return;
       this.walkTo(p.worldX, p.worldY);
     });
-
-    // Dynamic thumbstick (decision 59), like Roblox: touch anywhere below the cottage and the stick appears under
-    // your thumb; drag to walk, and past the edge the base follows your thumb. It starts even on a plot or bubble:
-    // a press that doesn't drag is still a tap (on the plot, or tap-to-walk), since only drags move the stick.
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (!this.me || this.care || this.stick || !onCanvas(p, p.downElement) || p.y < 200) return; // portrait: anywhere below the cottage
-      this.stick = { id: p.id, x: p.x, y: p.y, active: false };
-      emit('stick', { x: p.x, y: p.y, kx: 0, ky: 0 });
-    });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      const st = this.stick;
-      if (!st || p.id !== st.id || !p.isDown) return;
-      let dx = p.x - st.x, dy = p.y - st.y;
-      const d = Math.hypot(dx, dy);
-      if (!st.active && (d <= TAP_SLOP || this.care)) return;
-      st.active = true;
-      if (d > STICK_R) { // the base trails your thumb
-        st.x = p.x - (dx / d) * STICK_R; st.y = p.y - (dy / d) * STICK_R;
-        dx = p.x - st.x; dy = p.y - st.y;
-      }
-      this.joy = { x: dx / STICK_R, y: dy / STICK_R };
-      emit('stick', { x: st.x, y: st.y, kx: dx, ky: dy });
-    });
-    const release = (p: Phaser.Input.Pointer) => {
-      if (!this.stick || p.id !== this.stick.id) return;
-      this.joy = { x: 0, y: 0 };
-      this.stick = null;
-      emit('stick', null);
-    };
-    this.input.on('pointerup', release);
-    this.input.on('pointerupoutside', release);
-    this.input.on('gameout', () => { this.joy = { x: 0, y: 0 }; this.stick = null; emit('stick', null); });
 
     const show = () => { const prof = getProfile(); if (prof) this.showMe(prof.look); else setAvatarStatus('no profile'); };
     show();
@@ -287,7 +253,7 @@ export class GardenScene extends Phaser.Scene {
     this.walkTo(p.x + 56, p.y + 132, () => {
       if (!own.length) emit('openShop', 'seeds');
       else if (own.length === 1) { if (plant(i, own[0])) emit('toast', `${CROPS[own[0]].name} planted · they’ll ask when they need you`); }
-      else emit('toast', 'Pick a seed packet to plant');
+      else emit('pickSeed', i);
     });
   }
 
@@ -301,8 +267,10 @@ export class GardenScene extends Phaser.Scene {
         if (g.unlocked[i] && !g.plots[i] && this.me!.x >= p.x - 28 && this.me!.x <= p.x + 140 && this.me!.y >= p.y - 30 && this.me!.y <= p.y + 160) near = i;
       });
     }
-    const own = CROP_KEYS.filter((k) => (g.seeds[k] ?? 0) > 0).slice(0, 3);
-    const sig = near < 0 ? -1 : near * 1000 + own.map((k) => (g.seeds[k] ?? 0) + CROP_KEYS.indexOf(k) * 50).reduce((a, b) => a + b, 0);
+    const owned = CROP_KEYS.filter((k) => (g.seeds[k] ?? 0) > 0);
+    // up to 3 packets float over the plot; with more kinds, 2 of them and a seed bag that opens all of your seeds
+    const own = owned.length > 3 ? owned.slice(0, 2) : owned;
+    const sig = near < 0 ? -1 : near * 100000 + owned.map((k) => (g.seeds[k] ?? 0) + CROP_KEYS.indexOf(k) * 50).reduce((a, b) => a + b, 0) * 10 + owned.length;
     if (sig === this.seedFor) return;
     this.seedFor = sig;
     this.seedBubbles.forEach((b) => b.destroy());
@@ -313,9 +281,15 @@ export class GardenScene extends Phaser.Scene {
       this.seedBubbles.push(this.makeBubble(p.x + 56, p.y - 56, 40, 40, this.add.image(0, 0, 'basket').setScale(3), () => emit('openShop', 'seeds'), 'buy seeds'));
       return;
     }
+    const slots = own.length + (owned.length > own.length ? 1 : 0);
+    const half = ((slots - 1) / 2) * 56, mid = Math.min(WORLD_W - 26 - half, Math.max(26 + half, p.x + 56)); // keep the row on screen
+    if (owned.length > own.length) {
+      const x = mid + (slots - 1) * 56 - half;
+      this.seedBubbles.push(this.makeBubble(x, p.y - 64, 40, 48, this.add.image(0, 0, 'basket').setScale(3), () => emit('pickSeed', near), 'all seeds', `+${owned.length - own.length}`));
+    }
     own.forEach((k, n) => {
       const icon = this.add.image(0, 0, 'packets', CROPS[k].row).setScale(2);
-      const x = p.x + 56 + (n - (own.length - 1) / 2) * 56;
+      const x = mid + n * 56 - half;
       this.seedBubbles.push(this.makeBubble(x, p.y - 64, 40, 48, icon, () => {
         if (plant(near, k)) emit('toast', `${CROPS[k].name} planted · they’ll ask when they need you`);
       }, `plant ${k}`, `×${g.seeds[k]}`));
@@ -417,7 +391,6 @@ export class GardenScene extends Phaser.Scene {
       if (!ok) return;
       this.face = fc;
       this.care = { plot: i, kind, step: -1, acting: false, swing: 0, crop: now.crop, bonus: now.bonus };
-      emit('busy', true);
       this.refreshPlots(getGame());
       const act = (k: number) => {
         this.care!.step = k;
@@ -438,7 +411,6 @@ export class GardenScene extends Phaser.Scene {
   private careDone(i: number, kind: CareKind) {
     const c = this.care!;
     this.care = null;
-    emit('busy', false);
     const name = CROPS[c.crop].name.toLowerCase();
     if (kind === 'harvest') {
       finishHarvest(i); // the plot is empty as soon as the last row is picked; the crops are still flying to the basket
@@ -468,9 +440,8 @@ export class GardenScene extends Phaser.Scene {
   }
 
   // ---------- per frame ----------
-  update(time: number, delta: number) {
+  update(time: number) {
     if (!this.me || !this.shadow) return;
-    this.joystickStep(delta);
     this.shadow.setPosition(this.me.x, this.me.y);
     this.me.setDepth(ySort(this.me.y));
     this.refreshSeedBubbles();
@@ -508,26 +479,6 @@ export class GardenScene extends Phaser.Scene {
       else r.push([x - 26, y - 14, x + 26, y + 6]);
     }
     setSolids(r);
-  }
-
-  private joystickStep(delta: number) {
-    if (!this.me || this.care) return;
-    const { x, y } = this.joy;
-    if (Math.hypot(x, y) < 0.15) {
-      if (this.walking && !this.walkTween?.isPlaying()) this.walking = false;
-      return;
-    }
-    this.walkTween?.stop();
-    const step = (WALK_SPEED * delta) / 1000;
-    const nx = this.me.x + x * step, ny = this.me.y + y * step;
-    // Slide along obstacles instead of passing through them.
-    const stuck = isBlocked(this.me.x, this.me.y); // already overlapping (e.g. a decoration appeared here): let you walk out
-    const blocked = (x: number, y: number) => !stuck && isBlocked(x, y);
-    if (!blocked(nx, ny)) this.me.setPosition(nx, ny);
-    else if (!blocked(nx, this.me.y)) this.me.x = nx;
-    else if (!blocked(this.me.x, ny)) this.me.y = ny;
-    if (Math.abs(x) > 0.3) this.face = x > 0 ? 1 : -1;
-    this.walking = true;
   }
 
   private placeTools(time: number, reach: number) {

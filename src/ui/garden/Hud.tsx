@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { on } from '../../game/bridge';
 import { bagCount, useGame } from '../../state/game';
 import { Coin, Digits } from '../Digits';
-import { arrowLSvg, boardSvg, joyBaseSvg, joyKnobSvg } from '../hud/svgs';
+import { arrowLSvg, boardSvg } from '../hud/svgs';
 
 const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
 const Svg = ({ html }: { html: string }) => <span aria-hidden="true" style={{ display: 'flex', lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: html }} />;
@@ -56,21 +55,5 @@ export function Hud({ onBack, onShop, onLocket, onBoard, shopBump }: Props) {
         <button type="button" class="px-icon-btn" aria-label="Weekly leaderboard" onClick={onBoard}><Svg html={boardSvg} /></button>
       </div>
     </>
-  );
-}
-
-/** Dynamic thumbstick (decision 59). The game handles the touch (GardenScene); this only draws it.
- *  At rest a faint stick sits bottom-left as a hint; while you drag, it sits under your thumb. */
-export function Joystick() {
-  const [st, setSt] = useState<{ x: number; y: number; kx: number; ky: number } | null>(null);
-  useEffect(() => on('stick', setSt), []);
-  const x = st ? `${st.x - 48}px` : 'calc(var(--col-x, 0px) + 24px)', y = st ? `${st.y - 48}px` : 'calc(var(--stage-h, 844px) - 118px)'; // at rest: bottom-left of the column
-  return (
-    <div aria-hidden="true" style={{ position: 'absolute', left: x, top: y, width: '96px', height: '96px', opacity: st ? 0.92 : 0.45, pointerEvents: 'none' }}>
-      <Svg html={joyBaseSvg} />
-      <div style={{ position: 'absolute', left: `${28 + (st?.kx ?? 0)}px`, top: `${28 + (st?.ky ?? 0)}px`, width: '40px', height: '40px' }}>
-        <Svg html={joyKnobSvg} />
-      </div>
-    </div>
   );
 }

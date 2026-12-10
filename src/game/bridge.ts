@@ -3,9 +3,8 @@ type Events = {
   toast: string;
   unlockAsk: number; // plot index the player wants to unlock
   openShop: 'sell' | 'seeds';
+  pickSeed: number; // an empty plot: choose which of your seeds to plant there
   cropFly: { x: number; y: number; crop: string; delay: number }; // stage coords where a picked crop starts
-  stick: { x: number; y: number; kx: number; ky: number } | null; // thumbstick base (stage px) and knob offset; null = let go
-  busy: boolean; // the avatar is tending a plot (joystick and taps wait)
   pause: boolean; // true while the app shows something other than the garden (it stops running)
   visit: { state: import('../state/game').Game; look: import('../avatar/catalog').Look; name: string } | null; // null = back home
 };
