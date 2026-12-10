@@ -7,6 +7,7 @@ import {
 } from '../../state/cloud';
 import { useProfile } from '../../state/profile';
 import { Coin, Digits } from '../Digits';
+import { Loader } from '../icons';
 import { arrowLSvg, boardSvg, chatSvg } from '../hud/svgs';
 
 const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
@@ -140,8 +141,10 @@ export function Leaderboard({ onClose }: { onClose: () => void }) {
             ))}
           </div>
         </div>
-        {!cloud.circle ? (
+        {!cloud.circle && cloud.status !== 'connecting' ? (
           <p style={{ margin: 'auto', fontSize: '16px', fontWeight: 700, color: 'var(--ink-2)' }}>{waiting(cloud)}</p>
+        ) : !cloud.circle || rows === null ? (
+          <Loader label="Loading this week…" />
         ) : (
           <div style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div aria-hidden="true" style={{ position: 'relative', flex: 'none', alignSelf: 'center', width: '272px', height: '200px', overflow: 'hidden', background: '#DDF1CF', boxShadow: 'var(--ring-2)' }}>
@@ -209,10 +212,12 @@ export function Chat({ onClose, embedded = false, thread = 'group', onBack }: { 
   useEffect(() => { void refreshMembers(); }, []); // pick up friends' latest looks
   const cloud = useCloud(), profile = useProfile();
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState('');
   const [picking, setPicking] = useState<number | null>(null);
   useEffect(() => {
-    const load = () => loadChat(thread).then((m) => { setMsgs(m); markChatSeen(thread); });
+    setLoaded(false); setMsgs([]);
+    const load = () => loadChat(thread).then((m) => { setMsgs(m); setLoaded(true); markChatSeen(thread); });
     load();
     return watchChat(load);
   }, [cloud.circle, thread]);
@@ -249,8 +254,9 @@ export function Chat({ onClose, embedded = false, thread = 'group', onBack }: { 
           {onClose && <Close onClick={onClose} label="Close chat" />}
         </div>
         <div role="log" aria-label="Messages" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column-reverse', gap: '10px', padding: '10px 12px', background: '#FCEFF3', boxShadow: 'var(--ring-2)' }}>
-          {!cloud.circle && <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)' }}>{waiting(cloud)}</p>}
-          {cloud.circle && msgs.length === 0 && <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)', textAlign: 'center' }}>{friend ? `Say hi to ${friend.name}! Only the two of you can see this chat.` : 'Say hi to your circle!'}</p>}
+          {!cloud.circle && (cloud.status === 'connecting' ? <Loader label="Finding your circle…" /> : <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)' }}>{waiting(cloud)}</p>)}
+          {cloud.circle && !loaded && <Loader label="Loading messages…" />}
+          {cloud.circle && loaded && msgs.length === 0 && <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)', textAlign: 'center' }}>{friend ? `Say hi to ${friend.name}! Only the two of you can see this chat.` : 'Say hi to your circle!'}</p>}
           {msgs.slice().reverse().map((m) => {
             const mine = m.user_id === cloud.me, who = byId.get(m.user_id);
             const look = mine ? profile?.look : who?.look;
