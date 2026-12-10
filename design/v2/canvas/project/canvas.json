@@ -296,6 +296,15 @@
    "title": "V2 · App avatar · option B: smooth vector chibi (animated)",
    "radius": 24,
    "page": "v2"
+  },
+  "V2-AvatarRPG.dc.html": {
+   "x": 1848,
+   "y": 1928,
+   "w": 844,
+   "h": 600,
+   "title": "V2 · App + game avatar · option C: chibi RPG sprite (walking)",
+   "radius": 24,
+   "page": "v2"
   }
  },
  "createdOnFiles": {
@@ -351,7 +360,8 @@
   "V2-10-ProfileLook.dc.html",
   "V2-Avatar.dc.html",
   "V2-AvatarQuality.dc.html",
-  "V2-AvatarVector.dc.html"
+  "V2-AvatarVector.dc.html",
+  "V2-AvatarRPG.dc.html"
  ],
  "pages": [
   {
