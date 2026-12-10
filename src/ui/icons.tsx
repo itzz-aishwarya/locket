@@ -40,6 +40,16 @@ export const TabIcon = ({ id, size = 28 }: { id: string; size?: number }) => (
   </svg>
 );
 
+/** Loading: three pixel dots lighting up in turn, and what is loading. */
+export const Loader = ({ label = 'Loading…' }: { label?: string }) => (
+  <span role="status" aria-live="polite" style={{ margin: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', color: 'var(--ink-2)' }}>
+    <span aria-hidden="true" style={{ display: 'flex', gap: '8px' }}>
+      {[0, 1, 2].map((i) => <span key={i} class="lk-dot" style={{ width: '10px', height: '10px', background: 'var(--pink-dark)', boxShadow: 'var(--ring-2)', animationDelay: `${i * 0.2}s` }} />)}
+    </span>
+    <span style={{ fontSize: '14px', lineHeight: '18px', fontWeight: 700 }}>{label}</span>
+  </span>
+);
+
 /** Any small pixel icon from a character grid: each character is one colour ('.' is empty). */
 export const PixelIcon = ({ grid, colours, px = 3 }: { grid: string[]; colours: Record<string, string>; px?: number }) => (
   <svg width={grid[0].length * px} height={grid.length * px} viewBox={`0 0 ${grid[0].length} ${grid.length}`} shape-rendering="crispEdges" aria-hidden="true" style={{ display: 'block', flex: 'none' }}>

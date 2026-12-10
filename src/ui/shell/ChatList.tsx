@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import { chatThreads, type Cloud, isUnread, type Thread, useCloud, watchChat } from '../../state/cloud';
+import { Loader } from '../icons';
 
 const when = (iso: string) => {
   const d = new Date(iso), now = new Date();
@@ -14,7 +15,7 @@ const waiting = (c: Cloud) => (c.status === 'connecting' ? 'Connecting to your c
 
 export function ChatList({ onOpen }: { onOpen: (t: Thread) => void }) {
   const cloud = useCloud();
-  const [threads, setThreads] = useState<Awaited<ReturnType<typeof chatThreads>>>({});
+  const [threads, setThreads] = useState<Awaited<ReturnType<typeof chatThreads>> | null>(null); // null while loading
   useEffect(() => {
     const load = () => chatThreads().then(setThreads);
     load();
@@ -23,13 +24,13 @@ export function ChatList({ onOpen }: { onOpen: (t: Thread) => void }) {
   const byId = new Map(cloud.members.map((m) => [m.user_id, m]));
   const friends = cloud.members.filter((m) => m.user_id !== cloud.me);
   const preview = (t: Thread) => {
-    const last = threads[t]?.last;
+    const last = threads?.[t]?.last;
     if (!last) return t === 'group' ? 'Say hi to your circle' : 'Start a private chat';
     const who = last.user_id === cloud.me ? 'You: ' : t === 'group' ? `${byId.get(last.user_id)?.name ?? 'Friend'}: ` : '';
     return who + (last.text || 'Sent a photo');
   };
   const row = (t: Thread, title: string, face: preact.JSX.Element, hint?: string) => {
-    const last = threads[t]?.last, unread = isUnread(cloud, t);
+    const last = threads?.[t]?.last, unread = isUnread(cloud, t);
     return (
       <button key={t} type="button" onClick={() => onOpen(t)} aria-label={`${title}${unread ? ', new messages' : ''}`} style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', border: 0, background: 'var(--cream)', boxShadow: 'var(--ring-2), 0 4px 0 0 var(--ink)', fontFamily: 'inherit', color: 'var(--ink)', textAlign: 'left', cursor: 'pointer' }}>
         {face}
@@ -58,7 +59,7 @@ export function ChatList({ onOpen }: { onOpen: (t: Thread) => void }) {
 
   return (
     <div style={{ position: 'absolute', left: 0, top: '104px', width: '390px', bottom: '84px', overflowY: 'auto', scrollbarWidth: 'none', display: 'flex', flexDirection: 'column', gap: '10px', padding: '6px 16px 20px', boxSizing: 'border-box' }}>
-      {!cloud.circle ? <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)' }}>{waiting(cloud)}</p> : (
+      {cloud.status === 'connecting' ? <Loader label="Finding your circle…" /> : !cloud.circle ? <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)' }}>{waiting(cloud)}</p> : !threads ? <Loader label="Loading chats…" /> : (
         <>
           {row('group', 'Our circle', groupFace)}
           {cloud.privateChats
