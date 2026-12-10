@@ -1,0 +1,30 @@
+// Sweet Rally's poster on its Games card (350 × 200): the approved art (your kart drifting down a blossom road after a
+// friend), brought gently to life — blossoms drift across, the speed streaks flicker, sparkles twinkle on the gift boxes.
+// The top-left stays clear for the card's title. With reduced motion it holds still.
+import { BASE } from './data';
+
+const CSS = `
+.rlp-petal { position: absolute; width: 6px; height: 4px; animation: rlp-drift 5s steps(40) infinite both; }
+@keyframes rlp-drift { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 60% { transform: translate(-60px, 50px); opacity: 1; } 100% { transform: translate(-110px, 96px); opacity: 0; } }
+.rlp-streak { position: absolute; width: 4px; height: 26px; background: #FFFFFF; animation: rlp-streak .5s steps(4) infinite; }
+@keyframes rlp-streak { 0% { transform: translateY(-10px); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(18px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rlp-petal, .rlp-streak { animation: none; } .rlp-streak { opacity: 0; } }
+`;
+const PETALS: [number, number, string, number][] = [[300, 40, '#F7B9CB', 0], [340, 70, '#FFFFFF', -1.2], [250, 52, '#E98AA8', -2.6], [320, 110, '#F7B9CB', -3.4], [226, 90, '#FFE6A1', -4.1], [290, 126, '#FFFFFF', -0.6]];
+
+export function Poster() {
+  return (
+    <div role="img" aria-label="Sweet Rally: your kart drifts down a cherry blossom road after a friend" style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden' }}>
+      <style>{CSS}</style>
+      <img src={`${BASE}rally_poster.png`} alt="" width={350} height={200} style={{ display: 'block', imageRendering: 'pixelated' }} />
+      {[[178, 160, 0], [166, 176, -0.2], [334, 158, -0.35]].map(([x, y, d], i) => <span key={i} class="rlp-streak" aria-hidden="true" style={{ left: `${x}px`, top: `${y}px`, animationDelay: `${d}s` }} />)}
+      {PETALS.map(([x, y, c, d], i) => <span key={i} class="rlp-petal" aria-hidden="true" style={{ left: `${x}px`, top: `${y}px`, background: c, animationDelay: `${d}s` }} />)}
+      <svg class="lk-twinkle" width="9" height="9" viewBox="0 0 3 3" shape-rendering="crispEdges" aria-hidden="true" style={{ position: 'absolute', left: '206px', top: '146px' }}>
+        <path fill="#FFFFFF" d="M1 0h1v1H1zM0 1h3v1H0zM1 2h1v1H1z" />
+      </svg>
+      <svg class="lk-twinkle" width="9" height="9" viewBox="0 0 3 3" shape-rendering="crispEdges" aria-hidden="true" style={{ position: 'absolute', left: '312px', top: '142px', animationDelay: '0.9s' }}>
+        <path fill="#FFFFFF" d="M1 0h1v1H1zM0 1h3v1H0zM1 2h1v1H1z" />
+      </svg>
+    </div>
+  );
+}
