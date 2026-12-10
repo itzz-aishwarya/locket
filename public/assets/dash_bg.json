@@ -1,0 +1,17 @@
+{
+ "layer": [
+  422,
+  195
+ ],
+ "order": [
+  "sky",
+  "far",
+  "near"
+ ],
+ "speed": [
+  0.1,
+  0.3,
+  0.6
+ ],
+ "note": "each dash_bg_<world>.png holds the 3 layers stacked top to bottom; sky is opaque, far / near are transparent above their hills; every layer tiles seamlessly left to right; draw at 2x"
+}

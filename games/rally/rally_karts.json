@@ -1,0 +1,225 @@
+{
+ "image": "rally_karts.png",
+ "art_px": "drawn at 2 screen px per art px",
+ "draw_order": "under layer, then the driver (back of the avatar), then the over layer",
+ "driver": {
+  "size": [
+   34,
+   30
+  ],
+  "from": "the avatar 34 x 50 grid, rows 0-29, seen from behind (back_of_head in gen_rally_art.py); small karts use it at half size (17 x 15)"
+ },
+ "big": {
+  "cell": [
+   64,
+   48
+  ],
+  "frames": [
+   "straight",
+   "left",
+   "right",
+   "drift_left",
+   "drift_right"
+  ],
+  "karts": {
+   "strawberry": {
+    "title": "Strawberry convertible",
+    "under_row_y": 0,
+    "over_row_y": 48,
+    "driver_anchor": {
+     "straight": [
+      15,
+      -4
+     ],
+     "left": [
+      12,
+      -4
+     ],
+     "right": [
+      18,
+      -4
+     ],
+     "drift_left": [
+      10,
+      -4
+     ],
+     "drift_right": [
+      20,
+      -4
+     ]
+    }
+   },
+   "cupcake": {
+    "title": "Cupcake buggy",
+    "under_row_y": 96,
+    "over_row_y": 144,
+    "driver_anchor": {
+     "straight": [
+      15,
+      -4
+     ],
+     "left": [
+      12,
+      -4
+     ],
+     "right": [
+      18,
+      -4
+     ],
+     "drift_left": [
+      10,
+      -4
+     ],
+     "drift_right": [
+      20,
+      -4
+     ]
+    }
+   },
+   "swan": {
+    "title": "Swan car",
+    "under_row_y": 192,
+    "over_row_y": 240,
+    "driver_anchor": {
+     "straight": [
+      15,
+      -1
+     ],
+     "left": [
+      12,
+      -1
+     ],
+     "right": [
+      18,
+      -1
+     ],
+     "drift_left": [
+      10,
+      -1
+     ],
+     "drift_right": [
+      20,
+      -1
+     ]
+    }
+   },
+   "teacup": {
+    "title": "Teacup car",
+    "under_row_y": 288,
+    "over_row_y": 336,
+    "driver_anchor": {
+     "straight": [
+      15,
+      0
+     ],
+     "left": [
+      12,
+      0
+     ],
+     "right": [
+      18,
+      0
+     ],
+     "drift_left": [
+      10,
+      0
+     ],
+     "drift_right": [
+      20,
+      0
+     ]
+    }
+   }
+  }
+ },
+ "small": {
+  "cell": [
+   32,
+   24
+  ],
+  "frames": [
+   "straight",
+   "left",
+   "right"
+  ],
+  "karts": {
+   "strawberry": {
+    "title": "Strawberry convertible",
+    "under_row_y": 384,
+    "over_row_y": 408,
+    "driver_anchor": {
+     "straight": [
+      8,
+      -2
+     ],
+     "left": [
+      7,
+      -2
+     ],
+     "right": [
+      9,
+      -2
+     ]
+    }
+   },
+   "cupcake": {
+    "title": "Cupcake buggy",
+    "under_row_y": 432,
+    "over_row_y": 456,
+    "driver_anchor": {
+     "straight": [
+      8,
+      -2
+     ],
+     "left": [
+      7,
+      -2
+     ],
+     "right": [
+      9,
+      -2
+     ]
+    }
+   },
+   "swan": {
+    "title": "Swan car",
+    "under_row_y": 480,
+    "over_row_y": 504,
+    "driver_anchor": {
+     "straight": [
+      8,
+      0
+     ],
+     "left": [
+      7,
+      0
+     ],
+     "right": [
+      9,
+      0
+     ]
+    }
+   },
+   "teacup": {
+    "title": "Teacup car",
+    "under_row_y": 528,
+    "over_row_y": 552,
+    "driver_anchor": {
+     "straight": [
+      8,
+      0
+     ],
+     "left": [
+      7,
+      0
+     ],
+     "right": [
+      9,
+      0
+     ]
+    }
+   }
+  }
+ },
+ "note": "Each row holds one layer; columns are the frames in order, x = column * cell width. driver_anchor is where the top-left of the driver sprite goes inside the cell (it may be negative: the hair pokes above the cell). Drift frames are tilted and carry heart sparks; mirror nothing, both sides are drawn."
+}

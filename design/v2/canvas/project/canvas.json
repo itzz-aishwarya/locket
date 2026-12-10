@@ -395,6 +395,168 @@
    "title": "Wrap It Up · 10 · Rules, stars and how levels are built",
    "radius": 16,
    "page": "shove"
+  },
+  "AR-dash_mock_play_candy.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 844,
+   "h": 390,
+   "title": "Petal Dash · 01 · Candy Clouds (play)",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-dash_mock_play_berry.dc.html": {
+   "x": 924,
+   "y": 0,
+   "w": 844,
+   "h": 390,
+   "title": "Petal Dash · 02 · Strawberry Fields",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-dash_mock_play_moon.dc.html": {
+   "x": 1848,
+   "y": 0,
+   "w": 844,
+   "h": 390,
+   "title": "Petal Dash · 03 · Moonlit Garden",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-dash_mock_map.dc.html": {
+   "x": 0,
+   "y": 510,
+   "w": 844,
+   "h": 390,
+   "title": "Petal Dash · 04 · World map",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-dash_mock_boss.dc.html": {
+   "x": 924,
+   "y": 510,
+   "w": 844,
+   "h": 390,
+   "title": "Petal Dash · 05 · Boss: the cranky storm cloud",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-dash_mock_clear.dc.html": {
+   "x": 1848,
+   "y": 510,
+   "w": 844,
+   "h": 390,
+   "title": "Petal Dash · 06 · Level clear",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-dash_poster.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 350,
+   "h": 200,
+   "title": "Petal Dash · Games card poster",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-dash_hero_ref.dc.html": {
+   "x": 430,
+   "y": 1020,
+   "w": 900,
+   "h": 202,
+   "title": "Petal Dash · your avatar: run, jump, fall, float",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-dash_sheet_tiles.dc.html": {
+   "x": 1410,
+   "y": 1020,
+   "w": 900,
+   "h": 230,
+   "title": "Petal Dash · tiles for the 4 worlds",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-rally_mock_race_sakura.dc.html": {
+   "x": 0,
+   "y": 1370,
+   "w": 390,
+   "h": 844,
+   "title": "Sweet Rally · 01 · Sakura Boulevard",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-rally_mock_race_rainbow.dc.html": {
+   "x": 470,
+   "y": 1370,
+   "w": 390,
+   "h": 844,
+   "title": "Sweet Rally · 02 · Rainbow Bridge",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-rally_mock_race_macaron.dc.html": {
+   "x": 940,
+   "y": 1370,
+   "w": 390,
+   "h": 844,
+   "title": "Sweet Rally · 03 · Macaron Coast",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-rally_mock_race_starry.dc.html": {
+   "x": 1410,
+   "y": 1370,
+   "w": 390,
+   "h": 844,
+   "title": "Sweet Rally · 04 · Starry Skyway",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-rally_mock_select.dc.html": {
+   "x": 0,
+   "y": 2334,
+   "w": 390,
+   "h": 844,
+   "title": "Sweet Rally · 05 · Kart & track",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-rally_mock_lobby.dc.html": {
+   "x": 470,
+   "y": 2334,
+   "w": 390,
+   "h": 844,
+   "title": "Sweet Rally · 06 · Live race lobby",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-rally_mock_results.dc.html": {
+   "x": 940,
+   "y": 2334,
+   "w": 390,
+   "h": 844,
+   "title": "Sweet Rally · 07 · Results",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-rally_poster.dc.html": {
+   "x": 1410,
+   "y": 2334,
+   "w": 350,
+   "h": 200,
+   "title": "Sweet Rally · Games card poster",
+   "radius": 16,
+   "page": "arcade"
+  },
+  "AR-rally_sheet_karts.dc.html": {
+   "x": 1840,
+   "y": 2334,
+   "w": 900,
+   "h": 706,
+   "title": "Sweet Rally · the 4 karts",
+   "radius": 16,
+   "page": "arcade"
   }
  },
  "createdOnFiles": {
@@ -461,7 +623,25 @@
   "SH-07-Racing.dc.html",
   "SH-08-RaceResults.dc.html",
   "SH-09-ChatCards.dc.html",
-  "SH-10-HowItWorks.dc.html"
+  "SH-10-HowItWorks.dc.html",
+  "AR-dash_mock_play_candy.dc.html",
+  "AR-dash_mock_play_berry.dc.html",
+  "AR-dash_mock_play_moon.dc.html",
+  "AR-dash_mock_map.dc.html",
+  "AR-dash_mock_boss.dc.html",
+  "AR-dash_mock_clear.dc.html",
+  "AR-dash_poster.dc.html",
+  "AR-dash_hero_ref.dc.html",
+  "AR-dash_sheet_tiles.dc.html",
+  "AR-rally_mock_race_sakura.dc.html",
+  "AR-rally_mock_race_rainbow.dc.html",
+  "AR-rally_mock_race_macaron.dc.html",
+  "AR-rally_mock_race_starry.dc.html",
+  "AR-rally_mock_select.dc.html",
+  "AR-rally_mock_lobby.dc.html",
+  "AR-rally_mock_results.dc.html",
+  "AR-rally_poster.dc.html",
+  "AR-rally_sheet_karts.dc.html"
  ],
  "pages": [
   {
@@ -475,6 +655,10 @@
   {
    "id": "shove",
    "name": "Wrap It Up · gift game"
+  },
+  {
+   "id": "arcade",
+   "name": "Petal Dash & Sweet Rally"
   }
  ],
  "title": "Locket V1 Screens"

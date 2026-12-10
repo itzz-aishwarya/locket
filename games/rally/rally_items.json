@@ -1,0 +1,154 @@
+{
+ "image": "rally_items.png",
+ "sprites": {
+  "box_0": [
+   0,
+   0,
+   32,
+   40
+  ],
+  "box_1": [
+   34,
+   0,
+   32,
+   40
+  ],
+  "heart_boost": [
+   68,
+   0,
+   24,
+   24
+  ],
+  "bubble_icon": [
+   94,
+   0,
+   24,
+   24
+  ],
+  "bow_icon": [
+   120,
+   0,
+   24,
+   24
+  ],
+  "bow_on_road": [
+   146,
+   0,
+   28,
+   16
+  ],
+  "bubble_shield": [
+   176,
+   0,
+   72,
+   60
+  ],
+  "sparkle_0": [
+   250,
+   0,
+   11,
+   11
+  ],
+  "sparkle_1": [
+   263,
+   0,
+   11,
+   11
+  ],
+  "sparkle_2": [
+   276,
+   0,
+   11,
+   11
+  ],
+  "sparkle_3": [
+   289,
+   0,
+   11,
+   11
+  ],
+  "speed_line_0": [
+   302,
+   0,
+   3,
+   40
+  ],
+  "speed_line_1": [
+   307,
+   0,
+   2,
+   28
+  ],
+  "speed_line_2": [
+   311,
+   0,
+   2,
+   20
+  ],
+  "boost_puff_0": [
+   315,
+   0,
+   14,
+   12
+  ],
+  "boost_puff_1": [
+   331,
+   0,
+   14,
+   12
+  ],
+  "count_3": [
+   347,
+   0,
+   33,
+   45
+  ],
+  "count_2": [
+   0,
+   62,
+   33,
+   45
+  ],
+  "count_1": [
+   35,
+   62,
+   33,
+   45
+  ],
+  "count_go": [
+   70,
+   62,
+   78,
+   45
+  ],
+  "finish_gate": [
+   150,
+   62,
+   192,
+   96
+  ]
+ },
+ "animations": {
+  "box": [
+   "box_0",
+   "box_1"
+  ],
+  "sparkle": [
+   "sparkle_0",
+   "sparkle_1",
+   "sparkle_2",
+   "sparkle_3"
+  ],
+  "boost_puff": [
+   "boost_puff_0",
+   "boost_puff_1"
+  ],
+  "countdown": [
+   "count_3",
+   "count_2",
+   "count_1",
+   "count_go"
+  ]
+ },
+ "_note": "rect = [x, y, w, h] in art px. box_*: the floating item box on the road (its shadow is inside the sprite, anchor bottom centre). *_icon / heart_boost: 24 x 24 item-slot icons. bubble_shield: drawn centred over a kart while shielded. bow_on_road: the dropped bow (anchor bottom centre). speed_line_*: white streaks drawn radiating from the screen centre while boosting. finish_gate: overhead, like the props."
+}
