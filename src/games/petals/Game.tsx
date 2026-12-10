@@ -126,6 +126,13 @@ export function Game({ onExit }: { onExit: () => void }) {
         const { w, h } = size(it.kind);
         const img = it.kind === 'bee' && Math.floor(clock * 10) % 2 ? bee1 : sprites[it.kind];
         const x = Math.round(it.x - w / 2), y = Math.round(it.y - h / 2);
+        if (KINDS[it.kind].bug) { // a flashing red ring, so a bug never looks like a treat
+          g.strokeStyle = Math.floor(clock * 6) % 2 ? '#E0495E' : '#FF8FA0';
+          g.lineWidth = 3;
+          g.beginPath(); g.arc(it.x, it.y, Math.max(w, h) / 2 + 6, 0, Math.PI * 2); g.stroke();
+          g.fillStyle = 'rgba(224, 73, 94, .18)';
+          g.beginPath(); g.arc(it.x, it.y, Math.max(w, h) / 2 + 6, 0, Math.PI * 2); g.fill();
+        }
         g.drawImage(img, x, y, w, h);
         if (it.kind === 'gold' && Math.floor(clock * 4 + it.phase) % 2) g.drawImage(spark, x + w - 3, y - 6, 9, 9);
       }
@@ -326,7 +333,7 @@ export function Game({ onExit }: { onExit: () => void }) {
               <Icons grids={[PETAL, BLOSSOM]} /><span>Petals and flowers · 1</span>
               <Icons grids={[STRAWBERRY]} /><span>Fruit · 2</span>
               <Icons grids={[GOLD]} /><span>Golden heart · 5</span>
-              <Icons grids={[LADYBIRD, BEE[0]]} /><span>Bugs cost a heart</span>
+              <Icons grids={[LADYBIRD, BEE[0]]} /><span>Bugs (red ring) cost a heart</span>
             </div>
             <span style={NOTE}>Drag to slide, or tap a side. Catch lots in a row for ×2 and ×3.</span>
             <Bests week={week} ever={ever} />
