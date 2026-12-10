@@ -13,6 +13,7 @@ import { ChatList } from './ChatList';
 import { GardenPoster } from './GardenPoster';
 import { NewPolaroid, NewPolaroidButton, PolaroidBoard, PolaroidView, useBoard } from './Heartbeat';
 import { PullToRefresh } from './PullToRefresh';
+import { check as checkForUpdate } from '../../lib/update';
 import { WrapPoster } from '../wrap/WrapPoster';
 import { MINI_GAMES } from '../../games/registry';
 
@@ -57,7 +58,7 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, onMini, openThrea
 
   return (
     <div class="screen" style={{ background: '#FCEFF3' }}>
-      <PullToRefresh enabled={!(tab === 'chat' && thread) && !overlay} onRefresh={async () => { await refreshMembers(); setFresh((n) => n + 1); }}>
+      <PullToRefresh enabled={!(tab === 'chat' && thread) && !overlay} onRefresh={async () => { void checkForUpdate(); await refreshMembers(); setFresh((n) => n + 1); }}>
       <Fragment key={fresh}>
       {/* everything above the tab bar follows the top bar below the phone's clock (--top-shift, main.tsx) */}
       <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0 }}>
