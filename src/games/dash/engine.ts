@@ -74,10 +74,12 @@ export const tileAt = (lv: Level, tiles: Uint8Array, c: number, r: number) => {
 
 // ---------- tuning (px, px/s, px/s²) ----------
 export const HW = 14, HH = 40; // the hero's box
-const RUN = 118, ACC = 820, TURN = 1700, DEC = 1100, AIR_ACC = 640, AIR_DEC = 260;
-const JUMP = 380, DJUMP = 330, G_UP = 950, G_DOWN = 1450, G_CUT = 2700, TERMINAL = 400, FLOAT_FALL = 42;
-const COYOTE = 0.08, BUFFER = 0.1, INV = 1.4, STOMP = 250, STOMP_HI = 370;
-export const LIFE_MAX = 5, LIVES = 3, HEARTS_PER_LIFE = 30;
+// Tuned forgiving (decision 84): a run-and-jump player died in every level before. A slightly higher, longer jump turns
+// exact gaps into comfortable ones, generous coyote time saves late jumps off ledges, and 5 life-hearts absorb mistakes.
+const RUN = 130, ACC = 820, TURN = 1700, DEC = 1100, AIR_ACC = 640, AIR_DEC = 260;
+const JUMP = 410, DJUMP = 350, G_UP = 950, G_DOWN = 1450, G_CUT = 2700, TERMINAL = 400, FLOAT_FALL = 42;
+const COYOTE = 0.2, BUFFER = 0.15, INV = 1.8, STOMP = 250, STOMP_HI = 370;
+export const LIFE_MAX = 6, LIVES = 5, HEARTS_PER_LIFE = 25;
 
 export type Input = { left: boolean; right: boolean; jump: boolean; jumpPressed: boolean };
 export type Power = 'none' | 'wand' | 'umbrella';
@@ -415,9 +417,6 @@ function tickItems(r: Run, dt: number) {
     }
   }
 }
-/** Where a popped power-up sits: it springs up out of its block, then settles to rest on top of it (a tile above, like
- *  Mario's mushroom) and bobs there, so a normal jump from below reaches it. (It used to float a further tile higher,
- *  which put wand blocks near the ceiling out of reach of a real thumb.) */
 /** Where a popped power-up is drawn: wherever it has popped/fallen to, bobbing once it has landed. */
 export const itemY = (it: PowerItem) => it.fy + (it.rest ? Math.sin(it.t * 4) * 1.5 : 0);
 
@@ -495,8 +494,11 @@ function hitEnemies(r: Run, prevBottom: number, inp: Input) {
   const h = r.hero;
   if (h.dead > 0) return;
   for (const e of r.enemies) {
-    if (!e.alive || !overlap(h.x + 1, h.y + 4, HW - 2, HH - 4, e.x, e.y, ENEMY_W, ENEMY_H)) continue;
-    if (h.vy > 0 && prevBottom <= e.y + 7) {
+    if (!e.alive || !overlap(h.x + 3, h.y + 6, HW - 6, HH - 6, e.x + 1, e.y + 1, ENEMY_W - 2, ENEMY_H - 2)) continue; // a graze doesn't count
+    // A stomp: landing on it, OR meeting it while your feet are at its middle or higher (bees bob right at jump height,
+    // so a jump that reaches one is rewarded, not punished). Only running into it from the side or below hurts.
+    const feet = h.y + HH;
+    if ((h.vy > 0 && prevBottom <= e.y + 7) || feet <= e.y + ENEMY_H * 0.6) {
       defeat(r, e);
       h.vy = -(inp.jump ? STOMP_HI : STOMP); h.jumping = inp.jump;
       h.extra = h.power === 'wand' ? 1 : 0;
