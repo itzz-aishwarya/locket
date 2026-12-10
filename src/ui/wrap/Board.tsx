@@ -50,9 +50,8 @@ function paint(c: HTMLCanvasElement, b: B, img: HTMLImageElement) {
   }
 }
 
-/** The board at a given scale (thumbnails use a small one). `picked` is the gift chosen to move (it hops) and `marks`
- *  the cells it can be pushed to (little pink hearts to tap). */
-export function Board({ board, state, scale = 1, picked = -1, marks = [], rootRef }: { board: B; state: State; scale?: number; picked?: number; marks?: number[]; rootRef?: Ref<HTMLDivElement> }) {
+/** The board at a given scale (thumbnails use a small one). */
+export function Board({ board, state, scale = 1, rootRef }: { board: B; state: State; scale?: number; rootRef?: Ref<HTMLDivElement> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const profile = useProfile();
   const { w, h } = boardSize(board);
@@ -75,15 +74,11 @@ export function Board({ board, state, scale = 1, picked = -1, marks = [], rootRe
     <div ref={rootRef} style={{ position: 'relative', width: `${w * scale}px`, height: `${h * scale}px` }}>
       <div style={{ position: 'absolute', left: 0, top: 0, width: `${w}px`, height: `${h}px`, transform: `scale(${scale})`, transformOrigin: '0 0' }}>
         <canvas ref={canvas} width={w} height={h} style={{ position: 'absolute', left: 0, top: 0, width: `${w}px`, height: `${h}px`, imageRendering: 'pixelated' }} />
-        {marks.map((i) => {
-          const [x, y] = pos(i);
-          return <span key={`m${i}`} aria-hidden="true" class="wrap-mark" style={{ position: 'absolute', left: `${x + 15}px`, top: `${y + 16}px`, zIndex: row(i) * 2 }} />;
-        })}
         {state.boxes.map((i, k) => {
           const [x, y] = pos(i), on = board.spots.has(i);
           return (
             <span key={k} aria-hidden="true" class="wrap-slide" style={{ position: 'absolute', left: 0, top: 0, width: `${CELL}px`, height: `${CELL}px`, transform: `translate(${x}px, ${y}px)`, zIndex: row(i) * 2 + 1 }}>
-              <span class={k === picked ? 'wrap-picked' : ''} style={{ display: 'block', width: `${CELL}px`, height: `${CELL}px`,
+              <span style={{ display: 'block', width: `${CELL}px`, height: `${CELL}px`,
                 background: `url(${asset('wrap_tiles.png')}) ${-((on ? T.wrapped : T.gift) + (k % 4)) * CELL}px 0 / ${13 * CELL}px ${CELL}px no-repeat`, imageRendering: 'pixelated' }} />
             </span>
           );
