@@ -17,13 +17,19 @@ export function toLayout(pageX: number, pageY: number): [number, number] {
 
 /** The size the app can draw in. A Home Screen app on iPhone (status bar drawn over it) reports a window shorter
  *  than the screen by the status bar's height; there the app takes the whole screen so nothing is left blank below. */
+let probe: HTMLDivElement | null = null;
 export function viewSize() {
-  let w = window.innerWidth, h = window.innerHeight;
+  const w = window.innerWidth;
+  let h = window.innerHeight;
   const homeScreen = (navigator as unknown as { standalone?: boolean }).standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
-  if (homeScreen && screen.width && screen.height) {
-    const portrait = h >= w, sw = portrait ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-    const sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-    if (Math.abs(sw - w) <= 2 && sh > h) h = sh; // same width as the screen: the missing height is the status bar
+  if (homeScreen) {
+    // The large viewport height (CSS 100lvh) is the full screen there; innerHeight is a status bar short.
+    if (!probe) {
+      probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';
+      document.body.appendChild(probe);
+    }
+    h = Math.max(h, probe.offsetHeight);
   }
   return { w, h };
 }

@@ -1,6 +1,7 @@
 // The app's home (V2, decisions 61–66): a portrait hideout with a bottom bar Heartbeat · Chat · Games.
 // Heartbeat: your avatar large at the top (tap = your profile) and the circle; polaroids arrive in V2-M4.
 // Chat: the group chat (private chats arrive in V2-M3). Games: the library, with the garden.
+import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import { anyUnread, refreshMembers, type Thread, useCloud } from '../../state/cloud';
@@ -27,6 +28,7 @@ export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
   useEffect(() => { void refreshMembers(); }, []);
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(''), 2600); };
   const [thread, setThread] = useState<Thread | null>(null); // the open chat, or the chat list
+  const [fresh, setFresh] = useState(0); // bumped by pull to refresh: the section loads again
   const unread = anyUnread(cloud);
 
   const invite = cloud.owner && (
@@ -46,7 +48,8 @@ export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
 
   return (
     <div class="screen" style={{ background: '#FCEFF3' }}>
-      <PullToRefresh enabled={!(tab === 'chat' && thread)}>
+      <PullToRefresh enabled={!(tab === 'chat' && thread)} onRefresh={async () => { await refreshMembers(); setFresh((n) => n + 1); }}>
+      <Fragment key={fresh}>
       {/* everything above the tab bar follows the top bar below the phone's clock (--top-shift, main.tsx) */}
       <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0 }}>
       {tab === 'heartbeat' && (
@@ -131,6 +134,7 @@ export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
       )}
 
       </div>
+      </Fragment>
       </PullToRefresh>
 
       <nav aria-label="Sections" style={{ position: 'absolute', left: 0, bottom: 0, width: 'var(--stage-w, 390px)', height: '84px', display: 'flex', gap: '10px', padding: '10px calc(var(--col-x, 0px) + 16px) 22px', boxSizing: 'border-box', background: 'var(--cream)', boxShadow: '0 -4px 0 0 var(--ink)' }}>

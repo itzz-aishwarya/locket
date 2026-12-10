@@ -21,6 +21,9 @@ html,
 body {
   margin: 0;
   height: 100%;
+  /* The whole screen: on a Home Screen iPhone with the status bar drawn over the app, 100% (and innerHeight) stop
+     a status bar short of the bottom; the large viewport height reaches the bottom edge. */
+  height: 100lvh;
   overflow: hidden;
   background: var(--bg);
   touch-action: none;
@@ -32,9 +35,10 @@ body {
   text-size-adjust: 100%;
 }
 
-/* The app root: landscape-sized, turned 90° when the phone is upright (see orientation.ts). */
+/* The app root, sized by orientation.ts to the screen. Absolute (inside the full-height body) rather than fixed:
+   a Home Screen iPhone clips fixed elements to its shorter window. */
 #root {
-  position: fixed;
+  position: absolute;
   left: 0;
   top: 0;
   overflow: hidden;
