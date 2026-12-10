@@ -4,7 +4,8 @@
 import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
-import { anyUnread, refreshMembers, type Thread, unreadTotal, useCloud } from '../../state/cloud';
+import { anyUnread, isOnline, refreshMembers, type Thread, unreadTotal, useCloud } from '../../state/cloud';
+import { OnlineDot } from '../OnlineDot';
 import { useProfile } from '../../state/profile';
 import { Chat, CodeDialog, InviteDialog, NeedsInvite } from '../garden/Friends';
 import { ICONS, Pen, PixelIcon } from '../icons';
@@ -83,7 +84,10 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, openThread }: Pro
               <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink-2)' }}>{cloud.circle ? `Your circle · ${cloud.members.length}` : cloud.status === 'connecting' ? 'Finding your circle…' : 'Your circle'}</span>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 {cloud.members.filter((m) => m.user_id !== cloud.me).map((m) => (
-                  <span key={m.user_id} title={m.name} style={{ width: '28px', height: '28px', overflow: 'hidden', background: '#FFF3E8', boxShadow: R2 }}><Avatar look={m.look} width={28} height={28} viewBox="6 2 22 22" /></span>
+                  <span key={m.user_id} title={`${m.name}${isOnline(cloud, m.user_id) ? ' · online' : ''}`} style={{ position: 'relative', flex: 'none' }}>
+                    <span style={{ display: 'block', width: '28px', height: '28px', overflow: 'hidden', background: '#FFF3E8', boxShadow: R2 }}><Avatar look={m.look} width={28} height={28} viewBox="6 2 22 22" /></span>
+                    {isOnline(cloud, m.user_id) && <OnlineDot size={10} />}
+                  </span>
                 ))}
               </div>
             </div>

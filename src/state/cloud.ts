@@ -20,11 +20,12 @@ export type Cloud = {
   latest: Record<string, number>; // per chat ('group' or a friend's id): when someone else last wrote
   unread: Record<string, number>; // per chat: how many messages from others I haven't read
   incoming?: Incoming; // the newest message from someone else (the app shows a banner for it)
+  online: string[]; // friends with Locket open right now (realtime presence)
   privateChats: boolean; // false until supabase/migrations/003_v2.sql has run (private chats and photos)
 };
 
 export type Incoming = { thread: Thread; by: string; from: string; text: string; at: number };
-let cloud: Cloud = { status: 'offline', members: [], latest: {}, unread: {}, privateChats: true };
+let cloud: Cloud = { status: 'offline', members: [], latest: {}, unread: {}, online: [], privateChats: true };
 const listeners = new Set<(c: Cloud) => void>();
 const set = (patch: Partial<Cloud>) => { cloud = { ...cloud, ...patch }; listeners.forEach((l) => l(cloud)); };
 export const getCloud = () => cloud;
@@ -107,7 +108,20 @@ async function loadCircle(circleId: string) {
   set({ circle: circleId, owner: c?.owner === cloud.me, invite: c?.owner === cloud.me ? c?.invite_code : undefined, status: 'ready' });
   await refreshMembers();
   watchUnread();
+  watchOnline();
 }
+
+// ---------- who's online: each open app is present on the circle's channel while it's on screen ----------
+let onlineChannel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
+function watchOnline() {
+  if (!supabase || !cloud.circle || !cloud.me || onlineChannel) return;
+  const ch = onlineChannel = supabase.channel(`online-${cloud.circle}`, { config: { presence: { key: cloud.me } } });
+  const here = () => (document.visibilityState === 'visible' ? void ch.track({ at: Date.now() }) : void ch.untrack());
+  ch.on('presence', { event: 'sync' }, () => set({ online: Object.keys(ch.presenceState()).filter((id) => id !== cloud.me) }));
+  ch.subscribe((st) => { if (st === 'SUBSCRIBED') here(); });
+  document.addEventListener('visibilitychange', here);
+}
+export const isOnline = (c: Cloud, id: string) => c.online.includes(id);
 
 // ---------- unread counts, per chat, and the alert for a new message ----------
 let unreadChannel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
