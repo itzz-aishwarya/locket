@@ -7,9 +7,10 @@ import { getOptions, onOptions } from '../state/options';
 let ctx: AudioContext | null = null;
 let fx: GainNode, music: GainNode;
 
-// iPhone: let the game's sound play even when the ring/silent switch is on silent (iOS 17+), like music apps.
 const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
-if (session) try { session.type = 'playback'; } catch { /* older iOS */ }
+// 'ambient', like games: Locket's tune and sounds mix with music you're already playing (it isn't paused), and Locket
+// never shows up as "Now Playing" on the Lock Screen. With the ring/silent switch on silent, Locket stays quiet.
+if (session) try { session.type = 'ambient'; } catch { /* older iOS */ }
 
 function audio() {
   if (!ctx) {
