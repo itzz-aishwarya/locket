@@ -4,10 +4,17 @@ const current = () => document.querySelector<HTMLScriptElement>('script[type="mo
 
 async function check() {
   try {
+    // 'reload' also refreshes the phone's saved copy of the page, so the reload below gets the new one, not the old
+    await fetch(import.meta.env.BASE_URL, { cache: 'reload' }).catch(() => null);
     const res = await fetch(`${import.meta.env.BASE_URL}?v=${Date.now()}`, { cache: 'no-store' });
     const latest = (await res.text()).match(/assets\/(index-[\w-]+\.js)/)?.[1];
     const mine = current();
-    if (latest && mine && latest !== mine) location.reload();
+    if (!latest || !mine || latest === mine) return;
+    // Reload once per new version; if the old page still comes back, open the page fresh instead of reloading forever.
+    let tried = '';
+    try { tried = sessionStorage.getItem('locket.updating') ?? ''; sessionStorage.setItem('locket.updating', latest); } catch { /* ignore */ }
+    if (tried !== latest) location.reload();
+    else location.replace(`${import.meta.env.BASE_URL}?v=${Date.now()}${location.hash}`);
   } catch {
     // Offline: keep playing the version we have.
   }
