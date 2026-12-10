@@ -11,6 +11,7 @@ import { ICONS, Pen, PixelIcon } from '../icons';
 import { ChatList } from './ChatList';
 import { GardenPoster } from './GardenPoster';
 import { PullToRefresh } from './PullToRefresh';
+import { WrapPoster } from '../wrap/WrapPoster';
 
 export type Tab = 'heartbeat' | 'chat' | 'games';
 const INK = '#5A3A57';
@@ -112,8 +113,7 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap }: Props) {
             <span style={{ flex: 'none', fontSize: '14px', lineHeight: '18px', fontWeight: 600, color: 'var(--ink-2)' }}>Play together in your hideout</span>
             <div style={{ flex: 'none', display: 'flex', flexDirection: 'column', background: 'var(--cream)', boxShadow: 'var(--ring-4), var(--block-8)' }}>
               <div style={{ position: 'relative', borderBottom: `4px solid ${INK}`, lineHeight: 0 }}>
-                <img src={asset('wrap_poster.png')} alt="Wrap It Up!: you pushing a gift box towards a heart in a pink gift shop" style={{ width: '350px', height: '200px', imageRendering: 'pixelated' }} />
-                <span class="on-scene-title" style={{ position: 'absolute', left: '14px', top: '8px', fontSize: '30px', lineHeight: '34px', fontWeight: 700 }}>Wrap It Up!</span>
+                <WrapPoster />
                 <span style={{ position: 'absolute', right: '10px', top: '10px', padding: '2px 8px', background: '#FFD86A', boxShadow: R2, fontSize: '13px', lineHeight: '18px', fontWeight: 700 }}>NEW</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px 14px' }}>
