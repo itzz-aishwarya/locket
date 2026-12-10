@@ -1,6 +1,6 @@
 // The app's home (V2, decisions 61–66): a portrait hideout with a bottom bar Heartbeat · Chat · Games.
 // Heartbeat: your avatar large at the top (tap = your profile) and the circle; polaroids arrive in V2-M4.
-// Chat: the group chat (private chats arrive in V2-M3). Games: the library, with the garden.
+// Chat: the group chat (private chats arrive in V2-M3). Games: the library (Wrap It Up! and Gardenville).
 import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
@@ -17,9 +17,9 @@ const INK = '#5A3A57';
 const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
 const R2 = 'var(--ring-2)';
 
-type Props = { tab: Tab; onTab: (t: Tab) => void; onEditLook: () => void; onPlay: () => void };
+type Props = { tab: Tab; onTab: (t: Tab) => void; onEditLook: () => void; onPlay: () => void; onWrap: () => void };
 
-export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
+export function Home({ tab, onTab, onEditLook, onPlay, onWrap }: Props) {
   const cloud = useCloud(), profile = useProfile();
   const [panel, setPanel] = useState<'invite' | 'code' | null>(null);
   const [toast, setToast] = useState('');
@@ -108,9 +108,23 @@ export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
       {tab === 'games' && (
         <>
           {topBar('Games')}
-          <div style={{ position: 'absolute', left: '20px', top: '112px', width: '350px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-            <span style={{ fontSize: '14px', lineHeight: '18px', fontWeight: 600, color: 'var(--ink-2)' }}>Play together in your hideout</span>
-            <div style={{ display: 'flex', flexDirection: 'column', background: 'var(--cream)', boxShadow: 'var(--ring-4), var(--block-8)' }}>
+          <div style={{ position: 'absolute', left: 0, top: '104px', width: '390px', bottom: '84px', overflowY: 'auto', scrollbarWidth: 'none', padding: '8px 20px 28px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <span style={{ flex: 'none', fontSize: '14px', lineHeight: '18px', fontWeight: 600, color: 'var(--ink-2)' }}>Play together in your hideout</span>
+            <div style={{ flex: 'none', display: 'flex', flexDirection: 'column', background: 'var(--cream)', boxShadow: 'var(--ring-4), var(--block-8)' }}>
+              <div style={{ position: 'relative', borderBottom: `4px solid ${INK}`, lineHeight: 0 }}>
+                <img src={asset('wrap_poster.png')} alt="Wrap It Up!: you pushing a gift box towards a heart in a pink gift shop" style={{ width: '350px', height: '200px', imageRendering: 'pixelated' }} />
+                <span class="on-scene-title" style={{ position: 'absolute', left: '14px', top: '8px', fontSize: '30px', lineHeight: '34px', fontWeight: 700 }}>Wrap It Up!</span>
+                <span style={{ position: 'absolute', right: '10px', top: '10px', padding: '2px 8px', background: '#FFD86A', boxShadow: R2, fontSize: '13px', lineHeight: '18px', fontWeight: 700 }}>NEW</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px 14px' }}>
+                <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <b style={{ fontSize: '20px', lineHeight: '24px' }}>Wrap It Up!</b>
+                  <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 500, color: 'var(--ink-2)' }}>Push every gift onto a heart · daily puzzle with friends</span>
+                </div>
+                <button type="button" class="px-btn pink" onClick={onWrap} style={{ height: '44px', padding: '0 20px', fontSize: '18px' }}>Play</button>
+              </div>
+            </div>
+            <div style={{ flex: 'none', display: 'flex', flexDirection: 'column', background: 'var(--cream)', boxShadow: 'var(--ring-4), var(--block-8)' }}>
               <div style={{ borderBottom: `4px solid ${INK}`, lineHeight: 0 }}><GardenPoster /></div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px 14px' }}>
                 <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -120,14 +134,9 @@ export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
                 <button type="button" class="px-btn pink" onClick={onPlay} style={{ height: '44px', padding: '0 20px', fontSize: '18px' }}>Play</button>
               </div>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '14px' }}>
-              {[0, 1].map((i) => (
-                <div key={i} style={{ height: '132px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', background: '#F1E6EE', boxShadow: R2 }}>
-                  <PixelIcon {...ICONS.lock} px={4} />
-                  <b style={{ fontSize: '14px', lineHeight: '18px' }}>New game</b>
-                  <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 600, color: 'var(--ink-2)' }}>Coming soon</span>
-                </div>
-              ))}
+            <div style={{ flex: 'none', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', background: '#F1E6EE', boxShadow: R2 }}>
+              <PixelIcon {...ICONS.lock} px={3} />
+              <b style={{ fontSize: '14px', lineHeight: '18px', color: 'var(--ink-2)' }}>More games coming soon</b>
             </div>
           </div>
         </>

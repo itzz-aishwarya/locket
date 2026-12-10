@@ -211,3 +211,8 @@ button:not([disabled]):active {
 .lk-twinkle { animation: lk-twinkle 1.8s steps(1, end) infinite; }
 @keyframes lk-twinkle { 0%, 60%, 100% { opacity: 0; } 20%, 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .lk-bob, .lk-twinkle { animation: none; } }
+
+/* ---------- Wrap It Up!: gifts and the girl slide a cell at a time; she walks while moving ---------- */
+.wrap-slide { transition: transform 0.11s linear; }
+.wrap-walk { animation: wrap-walk 0.4s steps(4) infinite; }
+@keyframes wrap-walk { to { background-position: -192px 0; } }

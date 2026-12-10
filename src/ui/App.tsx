@@ -13,13 +13,15 @@ import { Entering } from './screens/Entering';
 import { Loading } from './screens/Loading';
 import { Name } from './screens/Name';
 import { Home, type Tab as HomeTab } from './shell/Home';
+import { Wrap } from './wrap/Wrap';
+import { onOpenWrap, type WrapStart } from '../wrap/nav';
 
 // First run: Loading → Name → Avatar creator → "Opening your locket…" → home (decision 32, V2).
 // Returning players: Loading → Tap to start → home. Home has Heartbeat · Chat · Games; the garden is a game (Play opens it,
 // Back returns home). Your avatar (home, or the top bar) opens your profile: the creator in edit mode with a Me tab first.
-type Screen = 'loading' | 'name' | 'creator' | 'entering' | 'home' | 'game' | 'edit';
+type Screen = 'loading' | 'name' | 'creator' | 'entering' | 'home' | 'game' | 'wrap' | 'edit';
 
-/** Development only: open a screen directly with ?screen=name|creator|entering|home|garden (&demo for a garden mid-game). */
+/** Development only: open a screen directly with ?screen=name|creator|entering|home|garden|wrap (&demo for a garden mid-game). */
 function devScreen(): Screen | null {
   if (!import.meta.env.DEV) return null;
   const s = new URLSearchParams(location.search).get('screen');
@@ -38,7 +40,8 @@ function devScreen(): Screen | null {
       ],
     });
   }
-  return s === 'garden' ? 'game' : s === 'name' || s === 'creator' || s === 'entering' || s === 'home' ? s : null;
+  if (s === 'wrap' && !getProfile()) saveProfile({ ...newProfile(), name: 'Mira' });
+  return s === 'garden' ? 'game' : s === 'wrap' ? 'wrap' : s === 'name' || s === 'creator' || s === 'entering' || s === 'home' ? s : null;
 }
 
 const DEV_SCREEN = devScreen(); // once: it may set up a demo garden
@@ -59,6 +62,8 @@ export function App() {
 
   useEffect(() => { void connect(); }, []);
   useEffect(() => { emit('pause', screen !== 'game'); }, [screen]); // the garden only runs while you're in it
+  const [wrapStart, setWrapStart] = useState<WrapStart>({});
+  useEffect(() => onOpenWrap((s) => { setWrapStart(s); setScreen('wrap'); }), []); // a challenge card in Chat opens the game
 
   const finish = () => {
     saveProfile({ name: draft.name.trim(), look: draft.look });
@@ -76,7 +81,8 @@ export function App() {
   };
 
   if (screen === 'game' && profile) return <Garden onExit={() => setScreen('home')} />;
-  if (screen === 'home' && profile) return <Home tab={homeTab} onTab={setHomeTab} onEditLook={startEdit} onPlay={() => setScreen('game')} />;
+  if (screen === 'wrap' && profile) return <Wrap start={wrapStart} onExit={() => setScreen('home')} />;
+  if (screen === 'home' && profile) return <Home tab={homeTab} onTab={setHomeTab} onEditLook={startEdit} onPlay={() => setScreen('game')} onWrap={() => { setWrapStart({}); setScreen('wrap'); }} />;
   return (
     // The meadow sits at the bottom of the upright screen with its sky colour above it.
     <div class="screen" style={{ background: '#c7e3f7' }}>
