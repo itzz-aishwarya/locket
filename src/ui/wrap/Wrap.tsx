@@ -1,5 +1,5 @@
-// Wrap It Up! (decisions 71–73): the game's screens. Home has two tabs, Solo (World 1's levels) and With friends (the
-// Daily gift with the circle's results, the live race (coming next) and challenges friends sent). Playing a level:
+// Wrap It Up! (decisions 71–73): the game's screens. Home has two tabs, Solo (the five worlds' levels) and With friends (the
+// Daily gift with the circle's results, the live race, playing together and challenges friends sent). Playing a level:
 // moves, par and gifts wrapped at the top, the board in the middle (tap to walk there; push by tapping a gift next to you or swiping),
 // Undo and Restart below; arrow buttons are an option (the arrow at the top right).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -9,19 +9,23 @@ import { getCloud, type Member, sendMessage, useCloud } from '../../state/cloud'
 import { useProfile } from '../../state/profile';
 import { type Challenge, dailyBoard, type DailyRow, myChallenges, submitDaily } from '../../wrap/cloud';
 import {
-  best, challengeText, dailyFor, type Dir, isOpen, levelById, load, markChallengeDone, markPosted, move, type Puzzle, record, solved, stars,
-  starsFor, today, totalStars, undo, walkPath, wasPosted, WORLD1, wrapped,
+  ALL_LEVELS, best, challengeText, dailyFor, type Dir, isOpen, levelById, load, markChallengeDone, markPosted, move, type Puzzle, record, solved, stars,
+  starsFor, today, totalStars, undo, walkPath, wasPosted, worldOf, worldOpen, WORLDS, wrapped,
 } from '../../wrap/engine';
 import type { WrapStart } from '../../wrap/nav';
 import { ICONS, Loader, PixelIcon } from '../icons';
 import { Board, boardSize, CELL, PAD } from './Board';
+import { CoopScreen } from './Coop';
+import { LevelPicker, RaceScreen } from './Race';
+import { coopText } from '../../wrap/coop';
+import { inviteText, newRoom, useOpenRaces } from '../../wrap/race';
 
 export const NAME = 'Wrap It Up!';
 const INK = '#5A3A57';
 const R2 = 'var(--ring-2)';
 const RAISED = 'var(--ring-4), 0 6px 0 0 var(--ink)';
 const ink = { X: INK };
-const G = {
+export const G = {
   back: ['...XX', '..XX.', '.XX..', 'XX...', '.XX..', '..XX.', '...XX'],
   undo: ['..X....', '.XX....', 'XXXXXX.', '.XX...X', '..X...X', '......X', '..XXXX.'],
   restart: ['..XXXX.', '.X....X', 'X......', 'X.....X', 'X....XX', '.X..XXX', '..XX...'],
@@ -30,14 +34,14 @@ const G = {
   trophy: ['XXXXXXX', 'XYYCYYX', '.XYYYX.', '..XYX..', '...X...', '..XXX..', '.XXXXX.'],
 };
 const Star = ({ on = true, px = 3 }: { on?: boolean; px?: number }) => <PixelIcon grid={G.star} colours={{ 1: on ? '#F2C46B' : '#E2D2DF', 2: on ? '#FFFFFF' : '#E2D2DF' }} px={px} />;
-const Stars = ({ n, px = 3, gap = 4 }: { n: number; px?: number; gap?: number }) => (
+export const Stars = ({ n, px = 3, gap = 4 }: { n: number; px?: number; gap?: number }) => (
   <span role="img" aria-label={`${n} of 3 stars`} style={{ display: 'flex', gap: `${gap}px` }}>{[0, 1, 2].map((i) => <Star key={i} on={i < n} px={px} />)}</span>
 );
 const Face = ({ look, size }: { look?: Member['look']; size: number }) => (
   <span aria-hidden="true" style={{ flex: 'none', width: `${size}px`, height: `${size}px`, overflow: 'hidden', background: '#FCDCE6', boxShadow: R2 }}>{look && <Avatar look={look} width={size} height={size} viewBox="6 2 22 22" />}</span>
 );
 
-function Header({ title, sub, onBack, right, backLabel = 'Back' }: { title: string; sub?: string; onBack: () => void; right?: preact.ComponentChildren; backLabel?: string }) {
+export function Header({ title, sub, onBack, right, backLabel = 'Back' }: { title: string; sub?: string; onBack: () => void; right?: preact.ComponentChildren; backLabel?: string }) {
   return (
     <div style={{ flex: 'none', height: '64px', display: 'flex', alignItems: 'center', gap: '12px', padding: '0 20px' }}>
       <button type="button" class="px-icon-btn" aria-label={backLabel} onClick={onBack} style={{ width: '44px', height: '44px' }}><PixelIcon grid={G.back} colours={ink} px={3} /></button>
@@ -51,9 +55,11 @@ function Header({ title, sub, onBack, right, backLabel = 'Back' }: { title: stri
 }
 
 type Mode = { kind: 'level' } | { kind: 'daily'; day: string } | { kind: 'challenge'; msg: number; from: string; thread: string; moves: number };
-type View = { v: 'home'; tab: 'solo' | 'friends' } | { v: 'play'; puzzle: Puzzle; mode: Mode };
+type View = { v: 'home'; tab: 'solo' | 'friends' } | { v: 'play'; puzzle: Puzzle; mode: Mode } | { v: 'race' | 'coop'; room: string; level: string; host: boolean };
 
 function startView(s: WrapStart): View {
+  if (s.race) return { v: 'race', room: s.race.room, level: s.race.level, host: false };
+  if (s.coop) return { v: 'coop', room: s.coop.room, level: s.coop.level, host: false };
   const level = s.level ? levelById(s.level) : null;
   if (level && s.challenge) return { v: 'play', puzzle: level, mode: { kind: 'challenge', ...s.challenge } };
   if (level) return { v: 'play', puzzle: level, mode: { kind: 'level' } };
@@ -69,12 +75,18 @@ export function Wrap({ start, onExit }: { start: WrapStart; onExit: () => void }
   return (
     <div class="screen" style={{ background: '#FCEFF3' }}>
       <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0, display: 'flex', flexDirection: 'column', paddingTop: '44px', paddingBottom: '22px', boxSizing: 'border-box' }}>
-        {view.v === 'home'
-          ? <Home tab={view.tab} onTab={(tab) => setView({ v: 'home', tab })} onExit={onExit}
-              onPlay={(puzzle, mode) => setView({ v: 'play', puzzle, mode })} />
-          : <Play key={view.puzzle.id + view.mode.kind} puzzle={view.puzzle} mode={view.mode} say={say}
-              onBack={() => home(view.mode.kind === 'level' ? 'solo' : 'friends')}
-              onNext={(p) => setView({ v: 'play', puzzle: p, mode: { kind: 'level' } })} />}
+        {view.v === 'home' && (
+          <Home tab={view.tab} onTab={(tab) => setView({ v: 'home', tab })} onExit={onExit}
+            onPlay={(puzzle, mode) => setView({ v: 'play', puzzle, mode })}
+            onRace={(room, level, host, coop) => setView({ v: coop ? 'coop' : 'race', room, level, host })} />
+        )}
+        {view.v === 'play' && (
+          <Play key={view.puzzle.id + view.mode.kind} puzzle={view.puzzle} mode={view.mode} say={say}
+            onBack={() => home(view.mode.kind === 'level' ? 'solo' : 'friends')}
+            onNext={(p) => setView({ v: 'play', puzzle: p, mode: { kind: 'level' } })} />
+        )}
+        {view.v === 'race' && <RaceScreen key={view.room} room={view.room} level={view.level} host={view.host} say={say} onExit={() => home('friends')} />}
+        {view.v === 'coop' && <CoopScreen key={view.room} room={view.room} level={view.level} host={view.host} say={say} onExit={() => home('friends')} />}
       </div>
       {toast && <div class="px-toast lk-pop-in" role="status">{toast}</div>}
     </div>
@@ -82,11 +94,12 @@ export function Wrap({ start, onExit }: { start: WrapStart; onExit: () => void }
 }
 
 // ---------- home: Solo · With friends ----------
-function Home({ tab, onTab, onExit, onPlay }: { tab: 'solo' | 'friends'; onTab: (t: 'solo' | 'friends') => void; onExit: () => void; onPlay: (p: Puzzle, m: Mode) => void }) {
+type OnRace = (room: string, level: string, host: boolean, coop?: boolean) => void;
+function Home({ tab, onTab, onExit, onPlay, onRace }: { tab: 'solo' | 'friends'; onTab: (t: 'solo' | 'friends') => void; onExit: () => void; onPlay: (p: Puzzle, m: Mode) => void; onRace: OnRace }) {
   const total = totalStars();
   return (
     <>
-      <Header title={NAME} sub={`${total} of ${WORLD1.length * 3} stars`} onBack={onExit} backLabel="Back to Games"
+      <Header title={NAME} sub={`${total} of ${ALL_LEVELS.length * 3} stars`} onBack={onExit} backLabel="Back to Games"
         right={<span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '16px', fontWeight: 700 }}><Star />{total}</span>} />
       <div role="tablist" aria-label="How to play" style={{ flex: 'none', display: 'flex', gap: '8px', margin: '8px 20px 18px' }}>
         {(['solo', 'friends'] as const).map((t) => (
@@ -96,7 +109,7 @@ function Home({ tab, onTab, onExit, onPlay }: { tab: 'solo' | 'friends'; onTab: 
         ))}
       </div>
       <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '4px 20px 20px' }}>
-        {tab === 'solo' ? <Solo onPlay={onPlay} /> : <Friends onPlay={onPlay} />}
+        {tab === 'solo' ? <Solo onPlay={onPlay} /> : <Friends onPlay={onPlay} onRace={onRace} />}
       </div>
     </>
   );
@@ -108,44 +121,46 @@ const card = { background: 'var(--cream)', boxShadow: `${RAISED}`, padding: '14p
 const note = { fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' } as const;
 
 function Solo({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
-  const done = WORLD1.filter((l) => best(l.id) !== undefined).length;
-  const next = WORLD1.findIndex((l, i) => isOpen(i) && best(l.id) === undefined);
+  const total = totalStars();
+  const next = ALL_LEVELS.find((l) => isOpen(l) && best(l.id) === undefined);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      <div style={card}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '12px' }}>
-          <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>World 1 · Gift shop</h2>
-          <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>{done} / {WORLD1.length}</span>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 56px)', justifyContent: 'space-between', rowGap: '16px' }}>
-          {WORLD1.map((l, i) => {
-            const open = isOpen(i);
-            return open ? (
-              <button key={l.id} type="button" aria-label={`Level ${l.id}, ${l.name}, ${stars(l)} stars`} onClick={() => onPlay(l, { kind: 'level' })}
-                style={{ width: '56px', height: '66px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: 0, border: 0, borderRadius: 0, fontFamily: 'inherit', color: INK, background: i === next ? 'var(--pink)' : 'var(--cream)', boxShadow: RAISED, cursor: 'pointer' }}>
-                <b style={{ fontSize: '22px', lineHeight: '24px' }}>{i + 1}</b><Stars n={stars(l)} px={2} gap={1} />
-              </button>
-            ) : (
-              <span key={l.id} role="img" aria-label={`Level ${l.id} is locked`} style={{ width: '56px', height: '66px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#EFE3EA', boxShadow: R2 }}>
-                <PixelIcon {...ICONS.lock} px={3} />
-              </span>
-            );
-          })}
-        </div>
-        <p style={{ ...note, margin: '14px 0 0' }}>Finish a level to open the next. Stars come from how few moves you use.</p>
-      </div>
-      {([['Bakery', '#FFE6A1'], ['Flower shop', '#C3E8D2'], ['Toy room', '#C7E3F7'], ['Moon garden', '#CBB4EE']] as const).map(([t, bg], i) => (
-        <div key={t} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: bg, boxShadow: R2 }}>
-          <PixelIcon {...ICONS.lock} px={3} />
-          <b style={{ flex: '1 1 auto', fontSize: '16px', lineHeight: '20px' }}>World {i + 2} · {t}</b>
-          <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>Coming soon</span>
-        </div>
-      ))}
+      {WORLDS.map((w) => {
+        if (!worldOpen(w)) return (
+          <div key={w.n} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: w.colour, boxShadow: R2 }}>
+            <PixelIcon {...ICONS.lock} px={3} />
+            <b style={{ flex: '1 1 auto', fontSize: '16px', lineHeight: '20px' }}>World {w.n} · {w.name}</b>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>{total} / {w.need} <Star px={2} /></span>
+          </div>
+        );
+        const done = w.levels.filter((l) => best(l.id) !== undefined).length;
+        return (
+          <div key={w.n} style={{ ...card, background: `linear-gradient(${w.colour} 0 52px, var(--cream) 52px)` }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '16px' }}>
+              <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>World {w.n} · {w.name}</h2>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>{done} / {w.levels.length}</span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 56px)', justifyContent: 'space-between', rowGap: '16px' }}>
+              {w.levels.map((l, i) => isOpen(l) ? (
+                <button key={l.id} type="button" aria-label={`Level ${l.id}, ${l.name}, ${stars(l)} stars`} onClick={() => onPlay(l, { kind: 'level' })}
+                  style={{ width: '56px', height: '66px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: 0, border: 0, borderRadius: 0, fontFamily: 'inherit', color: INK, background: l === next ? 'var(--pink)' : 'var(--cream)', boxShadow: RAISED, cursor: 'pointer' }}>
+                  <b style={{ fontSize: '22px', lineHeight: '24px' }}>{i + 1}</b><Stars n={stars(l)} px={2} gap={1} />
+                </button>
+              ) : (
+                <span key={l.id} role="img" aria-label={`Level ${l.id} is locked`} style={{ width: '56px', height: '66px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#EFE3EA', boxShadow: R2 }}>
+                  <PixelIcon {...ICONS.lock} px={3} />
+                </span>
+              ))}
+            </div>
+            {w.n === 1 && <p style={{ ...note, margin: '14px 0 0' }}>Finish a level to open the next. Stars come from how few moves you use; stars open the next worlds.</p>}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-function Friends({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
+function Friends({ onPlay, onRace }: { onPlay: (p: Puzzle, m: Mode) => void; onRace: OnRace }) {
   const cloud = useCloud(), profile = useProfile();
   const day = today(), daily = useMemo(() => dailyFor(day), [day]);
   const thumb = useMemo(() => load(daily), [daily]);
@@ -157,6 +172,15 @@ function Friends({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
     void myChallenges().then(setChals);
   }, [cloud.circle, day]);
   const mine = best(daily.id);
+  const open = useOpenRaces();
+  const [picking, setPicking] = useState<'race' | 'coop' | null>(null);
+  const host = (p: Puzzle) => {
+    const coop = picking === 'coop';
+    setPicking(null);
+    const room = newRoom();
+    void sendMessage(coop ? coopText(room, p) : inviteText(room, p), 'group');
+    onRace(room, p.id, true, coop);
+  };
   const ranked = rows?.some((r) => r.member.user_id === cloud.me) ? rows : [...(rows ?? []), ...(profile ? [{ member: { user_id: cloud.me ?? 'me', name: profile.name, look: profile.look, joined_at: '' }, moves: mine ?? 0 }] : [])];
   const { w, h } = boardSize(thumb.board), k = Math.min(104 / w, 108 / h);
 
@@ -192,12 +216,30 @@ function Friends({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
       </div>
 
       <div style={card}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <h2 style={{ margin: 0, flex: '1 1 auto', fontSize: '20px', lineHeight: '24px' }}>Live race</h2>
-          <span style={{ padding: '2px 8px', background: '#FFE6A1', boxShadow: R2, fontSize: '13px', fontWeight: 700 }}>Coming next</span>
-        </div>
+        <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Live race</h2>
         <p style={{ ...note, margin: '6px 0 0' }}>2 to 4 of you, the same puzzle at the same time. First to wrap every gift wins.</p>
+        {open.map((r) => {
+          const lv = levelById(r.level);
+          return (
+            <div key={r.room} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '12px', padding: '8px 10px', background: '#FCDCE6', boxShadow: R2 }}>
+              <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                <b style={{ fontSize: '15px', lineHeight: '19px' }}>{r.host}'s race</b>
+                <span style={note}>{lv ? `${lv.id} · ${lv.name}` : r.level} · {r.count} of 4</span>
+              </div>
+              <button type="button" class="px-btn pink" disabled={r.count >= 4} onClick={() => onRace(r.room, r.level, false)} style={{ height: '40px', padding: '0 14px', fontSize: '16px' }}>Join</button>
+            </div>
+          );
+        })}
+        <button type="button" class="px-btn" disabled={!cloud.circle} onClick={() => setPicking('race')} style={{ width: '100%', height: '44px', marginTop: '12px', fontSize: '17px', background: '#FFE6A1' }}>Start a race</button>
+        {!cloud.circle && <p style={{ ...note, margin: '8px 0 0' }}>Join your circle to race your friends.</p>}
       </div>
+
+      <div style={card}>
+        <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Play together</h2>
+        <p style={{ ...note, margin: '6px 0 0' }}>Two of you on one board, each moving your own avatar. You block each other, so plan it together! The Toy room's levels are made for it.</p>
+        <button type="button" class="px-btn" disabled={!cloud.circle} onClick={() => setPicking('coop')} style={{ width: '100%', height: '44px', marginTop: '12px', fontSize: '17px', background: '#C7E3F7' }}>Invite a friend to play</button>
+      </div>
+      {picking && <LevelPicker onClose={() => setPicking(null)} onPick={host} />}
 
       <div style={card}>
         <h2 style={{ margin: 0, fontSize: '18px', lineHeight: '22px' }}>Challenges for you</h2>
@@ -223,10 +265,10 @@ function Friends({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
 
 // ---------- playing ----------
 const DIRS: { d: Dir; label: string; rot: number }[] = [{ d: 'u', label: 'Up', rot: 0 }, { d: 'l', label: 'Left', rot: -90 }, { d: 'd', label: 'Down', rot: 180 }, { d: 'r', label: 'Right', rot: 90 }];
-const KEYS: Record<string, Dir> = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'd', a: 'l', d: 'r' };
+export const KEYS: Record<string, Dir> = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'd', a: 'l', d: 'r' };
 
 /** A big button that repeats while held (arrows), or acts once (Undo/Restart). */
-function PadBtn({ label, onAct, repeat = false, children, w = 60 }: { label: string; onAct: () => void; repeat?: boolean; children: preact.ComponentChildren; w?: number }) {
+export function PadBtn({ label, onAct, repeat = false, children, w = 60 }: { label: string; onAct: () => void; repeat?: boolean; children: preact.ComponentChildren; w?: number }) {
   const t = useRef(0);
   const stop = () => { clearTimeout(t.current); clearInterval(t.current); };
   useEffect(() => stop, []);
@@ -240,7 +282,11 @@ function PadBtn({ label, onAct, repeat = false, children, w = 60 }: { label: str
   );
 }
 
-function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mode; onBack: () => void; onNext: (p: Puzzle) => void; say: (m: string) => void }) {
+/** In a live race the race screen puts its own bar on top, hears about every move and the finish, and keeps the board
+ *  still during the countdown. */
+export type RaceHooks = { top: preact.ComponentChildren; frozen: boolean; onMove: (wrapped: number, moves: number) => void; onSolved: (moves: number) => void };
+
+export function Play({ puzzle, mode, onBack, onNext, say, race }: { puzzle: Puzzle; mode: Mode; onBack: () => void; onNext: (p: Puzzle) => void; say: (m: string) => void; race?: RaceHooks }) {
   const cloud = useCloud();
   const { board, state: start } = useMemo(() => load(puzzle), [puzzle]);
   const [s, setS] = useState(start);
@@ -250,6 +296,7 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
   const total = start.boxes.length;
 
   const finish = (moves: number) => {
+    if (race) { play('win'); race.onSolved(moves); return; }
     const newBest = record(puzzle.id, moves);
     if (mode.kind === 'daily') {
       if (newBest) void submitDaily(mode.day, moves);
@@ -265,6 +312,7 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
     const n = move(board, was, d);
     if (!n) { play('bump'); return false; }
     cur.current = n; setS(n);
+    race?.onMove(wrapped(board, n), n.moves);
     if (wrapped(board, n) > wrapped(board, was)) play('wrap'); else play(n.pushes > was.pushes ? 'push' : 'step');
     if (solved(board, n)) finish(n.moves);
     return true;
@@ -275,7 +323,7 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
   const stopAuto = () => { clearInterval(auto.current); auto.current = 0; };
   useEffect(() => stopAuto, []);
   const step = (d: Dir) => {
-    if (done) return;
+    if (done || race?.frozen) return;
     stopAuto();
     actions.current.push(cur.current.moves);
     if (!stepOnce(d)) actions.current.pop();
@@ -292,7 +340,7 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
   // Tapping only walks (around gifts, never pushing); every push is yours: tap a gift right next to you, or swipe.
   const tap = (cell: number) => {
     const st = cur.current;
-    if (done || solved(board, st)) return;
+    if (done || race?.frozen || solved(board, st)) return;
     const mx = st.me % board.w, my = Math.floor(st.me / board.w), cx = cell % board.w, cy = Math.floor(cell / board.w);
     if (st.boxes.includes(cell)) {
       const next = Math.abs(cx - mx) + Math.abs(cy - my) === 1;
@@ -310,8 +358,13 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
     let u = cur.current;
     while (u.moves > Math.max(0, to)) u = undo(u);
     cur.current = u; setS(u); play('tap');
+    race?.onMove(wrapped(board, u), u.moves);
   };
-  const restart = () => { stopAuto(); actions.current = []; setDone(null); cur.current = start; setS(start); play('tap'); };
+  const restart = () => {
+    if (race?.frozen || (race && solved(board, cur.current))) return;
+    stopAuto(); actions.current = []; setDone(null); cur.current = start; setS(start); play('tap');
+    race?.onMove(0, 0);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -357,10 +410,12 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
   const [arrows, setArrows] = useState(() => { try { return localStorage.getItem('locket.wrap.arrows') === '1'; } catch { return false; } });
   const toggleArrows = () => { const on = !arrows; setArrows(on); try { localStorage.setItem('locket.wrap.arrows', on ? '1' : '0'); } catch { /* ignore */ } };
 
-  const idx = WORLD1.findIndex((l) => l.id === puzzle.id);
-  const next = idx >= 0 ? WORLD1[idx + 1] : undefined;
+  const world = worldOf(puzzle.id);
+  const idx = ALL_LEVELS.findIndex((l) => l.id === puzzle.id);
+  const after = idx >= 0 ? ALL_LEVELS[idx + 1] : undefined;
+  const next = after && isOpen(after) ? after : undefined; // the next level, or the first of the next world once it opens
   const title = mode.kind === 'daily' ? 'Daily gift' : `${puzzle.id} · ${puzzle.name}`;
-  const sub = mode.kind === 'daily' ? 'Same puzzle for the whole circle today' : mode.kind === 'challenge' ? `${mode.from}'s challenge` : 'World 1 · Gift shop';
+  const sub = mode.kind === 'daily' ? 'Same puzzle for the whole circle today' : mode.kind === 'challenge' ? `${mode.from}'s challenge` : `World ${world.n} · ${world.name}`;
   const stat = (k: string, v: string) => (
     <div style={{ flex: '1 1 0', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '6px 0', background: 'var(--cream)', boxShadow: R2 }}>
       <span style={{ fontSize: '12px', lineHeight: '14px', fontWeight: 700, color: 'var(--ink-2)' }}>{k}</span>
@@ -376,18 +431,22 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
 
   return (
     <>
-      <Header title={title} sub={sub} onBack={onBack} backLabel="Back to the levels"
-        right={<button type="button" class="px-icon-btn" aria-label="Arrow buttons" aria-pressed={arrows} onClick={toggleArrows} style={{ width: '44px', height: '44px', background: arrows ? 'var(--pink)' : undefined }}><PixelIcon grid={G.arrow} colours={ink} px={3} /></button>} />
-      <div style={{ flex: 'none', display: 'flex', gap: '8px', margin: '4px 20px 0' }}>
-        {stat('MOVES', String(s.moves))}
-        {mode.kind === 'challenge' ? stat('TO BEAT', String(mode.moves)) : stat('3 STARS AT', String(puzzle.par))}
-        {stat('WRAPPED', `${wrapped(board, s)} / ${total}`)}
-      </div>
+      {race ? race.top : (
+        <>
+        <Header title={title} sub={sub} onBack={onBack} backLabel="Back to the levels"
+          right={<button type="button" class="px-icon-btn" aria-label="Arrow buttons" aria-pressed={arrows} onClick={toggleArrows} style={{ width: '44px', height: '44px', background: arrows ? 'var(--pink)' : undefined }}><PixelIcon grid={G.arrow} colours={ink} px={3} /></button>} />
+        <div style={{ flex: 'none', display: 'flex', gap: '8px', margin: '4px 20px 0' }}>
+          {stat('MOVES', String(s.moves))}
+          {mode.kind === 'challenge' ? stat('TO BEAT', String(mode.moves)) : stat('3 STARS AT', String(puzzle.par))}
+          {stat('WRAPPED', `${wrapped(board, s)} / ${total}`)}
+        </div>
+        </>
+      )}
       <div ref={area} aria-label="The puzzle: tap where to walk; tap a gift next to you or swipe to push it" role="application"
         onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, swiped: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}
         style={{ flex: '1 1 auto', minHeight: 0, margin: '12px 19px', display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'none' }}>
-        <Board board={board} state={s} scale={scale} rootRef={boardEl} />
+        <Board board={board} state={s} scale={scale} world={puzzle.id.startsWith('daily') ? 1 : world.n} rootRef={boardEl} />
       </div>
       <div style={{ flex: 'none', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '8px', margin: '0 20px' }}>
         <div style={{ width: '76px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
@@ -406,7 +465,7 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
           </div>
         ) : (
           <p style={{ ...note, flex: '1 1 auto', margin: 0, alignSelf: 'center', textAlign: 'center' }}>
-            Tap where to walk · tap a gift next to you, or swipe, to push it
+            Tap where to walk · tap a {world.thing} next to you, or swipe, to push it
           </p>
         )}
         <div style={{ width: '76px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>

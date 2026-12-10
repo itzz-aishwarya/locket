@@ -75,6 +75,64 @@ def solve(rows, limit=2_000_000):
         pos = n
     return ''.join(path), pushes
 
+def solve_pushes(rows, limit=3_000_000):
+    """A much faster search for big levels: it only branches on pushes (the walks in between are worked out after),
+    so it finds the fewest pushes; the moves of that solution are an upper bound on the fewest moves.
+    Returns (moves string, pushes) or (None, reason)."""
+    walls, spots, boxes, me = parse(rows)
+    if len(boxes) != len(spots): return None, 'boxes and spots differ'
+    dead = dead_squares(walls, spots, rows)
+    def region(pos, bx):
+        seen, todo = {pos}, [pos]
+        while todo:
+            x, y = todo.pop()
+            for dx, dy in DIRS.values():
+                n = (x + dx, y + dy)
+                if n not in walls and n not in bx and n not in seen: seen.add(n); todo.append(n)
+        return seen
+    def walk(a, b, bx):   # the shortest walk from a to b around the gifts
+        prev, q = {a: None}, deque([a])
+        while q:
+            c = q.popleft()
+            if c == b: break
+            for k, (dx, dy) in DIRS.items():
+                n = (c[0] + dx, c[1] + dy)
+                if n not in walls and n not in bx and n not in prev: prev[n] = (c, k); q.append(n)
+        path = []
+        while prev.get(b): b, k = prev[b]; path.append(k)
+        return ''.join(reversed(path))
+    r0 = region(me, boxes)
+    start = (min(r0), boxes)
+    seen = {start: None}
+    q = deque([(start, me)])
+    while q:
+        (key, bx), pos = q.popleft()
+        if bx == spots: break
+        reach = region(pos, bx)
+        for b in bx:
+            for k, (dx, dy) in DIRS.items():
+                stand, to = (b[0] - dx, b[1] - dy), (b[0] + dx, b[1] + dy)
+                if stand not in reach or to in walls or to in bx or to in dead: continue
+                nb = frozenset((bx - {b}) | {to})
+                nkey = (min(region(b, nb)), nb)
+                if nkey in seen: continue
+                seen[nkey] = ((key, bx), stand, k)
+                q.append((nkey, b))
+                if len(seen) > limit: return None, 'search too large'
+    else:
+        return None, 'unsolvable'
+    pushes, state = [], (key, bx)
+    while seen[state]:
+        prev, stand, k = seen[state]
+        pushes.append((stand, k)); state = prev
+    pushes.reverse()
+    moves, pos, cur = '', me, set(boxes)
+    for stand, k in pushes:
+        moves += walk(pos, stand, cur) + k
+        dx, dy = DIRS[k]; b = (stand[0] + dx, stand[1] + dy)
+        cur.remove(b); cur.add((b[0] + dx, b[1] + dy)); pos = b
+    return moves, len(pushes)
+
 def load(path):
     """levels.txt: blocks separated by blank lines; a block starts with ';' + its name, then the rows."""
     levels, cur = [], None

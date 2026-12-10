@@ -1,4 +1,6 @@
-// Locket "notify" Edge Function: sends a plant-ready notification to each phone whose next crop is ready.
+// Locket "notify" Edge Function. Called two ways:
+//  - every 5 minutes by the cron job (empty body): a plant-ready notification to each phone whose next crop is ready;
+//  - by the new-message trigger (005_chat_alerts.sql) with { message_id }: a chat alert to the friends it's for.
 // Deploy in the Supabase dashboard: Edge Functions → Deploy a new function → Via editor → name it "notify",
 // paste this file, and turn OFF "Verify JWT" (the cron job calls it without a key; it only sends what is due).
 // Secrets (Edge Functions → Secrets): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (from your .env).
@@ -13,9 +15,34 @@ function setup(): string | null {
 }
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
-Deno.serve(async () => {
+// 404/410: the phone unsubscribed or the app was removed. Forget it.
+const gone = (e: unknown) => [404, 410].includes((e as { statusCode?: number }).statusCode ?? 0);
+
+/** A chat alert for one new message: to everyone else in the circle (group chat) or to the one friend (private chat). */
+async function chatAlert(id: number) {
+  const { data: m } = await db.from('messages').select('id, circle_id, user_id, to_user, text, photo, created_at').eq('id', id).maybeSingle();
+  if (!m || Date.now() - Date.parse(m.created_at) > 120_000) return Response.json({ sent: 0 }); // only fresh messages
+  const { data: members } = await db.from('members').select('user_id, name').eq('circle_id', m.circle_id);
+  const from = members?.find((x) => x.user_id === m.user_id)?.name ?? 'A friend';
+  const to = m.to_user ? [m.to_user] : (members ?? []).map((x) => x.user_id).filter((u) => u !== m.user_id);
+  if (!to.length) return Response.json({ sent: 0 });
+  const { data: subs } = await db.from('push_subs').select('user_id, subscription').in('user_id', to);
+  const text = (m.text as string).replace(/\s*\[(wrap|race|coop):[\w-]+:[\w-]+\]\s*$/, '') || (m.photo ? '📷 Sent a photo' : '');
+  const thread = m.to_user ? m.user_id : 'group';
+  const msg = { title: m.to_user ? from : `${from} · Our circle`, body: text, tag: `chat-${thread}`, open: `chat:${thread}` };
+  let sent = 0;
+  for (const s of subs ?? []) {
+    try { await webpush.sendNotification(s.subscription, JSON.stringify(msg)); sent++; }
+    catch (e) { if (gone(e)) await db.from('push_subs').delete().eq('user_id', s.user_id); }
+  }
+  return Response.json({ sent });
+}
+
+Deno.serve(async (req) => {
   const problem = setup();
   if (problem) return new Response(problem, { status: 500 });
+  const body = await req.json().catch(() => ({}));
+  if (body?.message_id) return chatAlert(Number(body.message_id));
   const now = new Date().toISOString();
   const { data: due, error } = await db.from('push_subs').select('user_id, subscription, next_ready, notified_for').lte('next_ready', now);
   if (error) return new Response(error.message, { status: 500 });
@@ -23,11 +50,10 @@ Deno.serve(async () => {
   for (const row of due ?? []) {
     if (row.notified_for === row.next_ready) continue; // already told them about this crop
     try {
-      await webpush.sendNotification(row.subscription, JSON.stringify({ title: 'Locket', body: 'Your plants are ready to harvest 🌷' }));
+      await webpush.sendNotification(row.subscription, JSON.stringify({ title: 'Locket', body: 'Your plants are ready to harvest 🌷', tag: 'plants-ready' }));
       sent++;
     } catch (e) {
-      // 404/410: the phone unsubscribed or the app was removed. Forget it.
-      if ((e as { statusCode?: number }).statusCode === 404 || (e as { statusCode?: number }).statusCode === 410) {
+      if (gone(e)) {
         await db.from('push_subs').delete().eq('user_id', row.user_id);
         continue;
       }

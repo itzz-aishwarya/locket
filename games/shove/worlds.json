@@ -1,0 +1,678 @@
+[
+ {
+  "name": "Bakery",
+  "levels": [
+   {
+    "rows": [
+     "########",
+     "#  # . #",
+     "# $ $  #",
+     "#.     #",
+     "##  ## #",
+     "##  @  #",
+     "#. $ # #",
+     "########"
+    ],
+    "par": 18,
+    "pushes": 6,
+    "solution": "dlluuurululdrrrdru",
+    "name": "Warm oven"
+   },
+   {
+    "rows": [
+     "########",
+     "# . $  #",
+     "# $.   #",
+     "# # ## #",
+     "###   ##",
+     "# .$@ ##",
+     "#      #",
+     "########"
+    ],
+    "par": 19,
+    "pushes": 6,
+    "solution": "luuuulldrurrdrrulll",
+    "name": "Sprinkle path"
+   },
+   {
+    "rows": [
+     "########",
+     "#   #  #",
+     "#.@ $  #",
+     "# $   ##",
+     "#$.    #",
+     "#  .   #",
+     "#  #####",
+     "########"
+    ],
+    "par": 21,
+    "pushes": 7,
+    "solution": "drrruldddllluuruurddd",
+    "name": "Cupcake corner"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "# $#   #",
+     "# $.  .#",
+     "# ##.$@#",
+     "# #    #",
+     "########"
+    ],
+    "par": 23,
+    "pushes": 7,
+    "solution": "luuullllddrrrruullldldr",
+    "name": "Two trays"
+   },
+   {
+    "rows": [
+     "########",
+     "#   .  #",
+     "#  ## .#",
+     "# @#  $#",
+     "# $ #  #",
+     "##. $  #",
+     "#      #",
+     "########"
+    ],
+    "par": 18,
+    "pushes": 8,
+    "solution": "drdrdruuuuruldddru",
+    "name": "Flour dust"
+   },
+   {
+    "rows": [
+     "########",
+     "# .$@ ##",
+     "#  .#  #",
+     "###    #",
+     "# $ $ ##",
+     "#.    ##",
+     "########"
+    ],
+    "par": 20,
+    "pushes": 8,
+    "solution": "lddddllurdruurdrdlll",
+    "name": "Cake stand"
+   },
+   {
+    "rows": [
+     "########",
+     "#   #  #",
+     "# $ $.##",
+     "##   ###",
+     "##     #",
+     "# @$.. #",
+     "# #    #",
+     "########"
+    ],
+    "par": 21,
+    "pushes": 8,
+    "solution": "rruuluulldrurdldrurdd",
+    "name": "Cookie jar"
+   },
+   {
+    "rows": [
+     "########",
+     "###.   #",
+     "##..   #",
+     "# $ $  #",
+     "##@  # #",
+     "### $# #",
+     "#      #",
+     "########"
+    ],
+    "par": 21,
+    "pushes": 8,
+    "solution": "udrruuddlddruuurulrul",
+    "name": "Icing swirl"
+   },
+   {
+    "rows": [
+     "########",
+     "## @$. #",
+     "##   $ #",
+     "#   .  #",
+     "# $ ## #",
+     "#    . #",
+     "########"
+    ],
+    "par": 21,
+    "pushes": 9,
+    "solution": "rddrrulluldldrldldrrr",
+    "name": "Bakers dozen"
+   },
+   {
+    "rows": [
+     "########",
+     "###    #",
+     "##    ##",
+     "#  $  ##",
+     "#     ##",
+     "###  $ #",
+     "#...$@ #",
+     "########"
+    ],
+    "par": 23,
+    "pushes": 10,
+    "solution": "lllruurrdrdllluuluurddd",
+    "name": "Grand gateau"
+   }
+  ]
+ },
+ {
+  "name": "Flower shop",
+  "levels": [
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "## $.  #",
+     "#   . .#",
+     "#   $  #",
+     "# $   @#",
+     "#  #####",
+     "########"
+    ],
+    "par": 24,
+    "pushes": 8,
+    "solution": "llulurrdllllddruulurrlur",
+    "name": "First bloom"
+   },
+   {
+    "rows": [
+     "########",
+     "#   .$ #",
+     "#      #",
+     "# $  # #",
+     "# #  ..#",
+     "#  # #$#",
+     "#  ###@#",
+     "########"
+    ],
+    "par": 26,
+    "pushes": 8,
+    "solution": "uulluullldrrurdldruurrduul",
+    "name": "Tulip row"
+   },
+   {
+    "rows": [
+     "########",
+     "###    #",
+     "# $  . #",
+     "#    $.#",
+     "# $  @##",
+     "#   #  #",
+     "# ##.  #",
+     "########"
+    ],
+    "par": 24,
+    "pushes": 10,
+    "solution": "lulllurrrdllldrrrurddrdl",
+    "name": "Daisy chain"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "#  ##  #",
+     "#      #",
+     "# #. # #",
+     "#$#$$###",
+     "#. @ . #",
+     "########"
+    ],
+    "par": 25,
+    "pushes": 10,
+    "solution": "udlluuuruuldddduurrrddldr",
+    "name": "Petal path"
+   },
+   {
+    "rows": [
+     "########",
+     "##   ###",
+     "##  $  #",
+     "##  $  #",
+     "#.#   ##",
+     "#$#  . #",
+     "#@    .#",
+     "########"
+    ],
+    "par": 26,
+    "pushes": 10,
+    "solution": "udrruuurluurddurddulddldrr",
+    "name": "Watering can"
+   },
+   {
+    "rows": [
+     "########",
+     "##     #",
+     "##$ $  #",
+     "#  ##  #",
+     "#      #",
+     "#  @$. #",
+     "## ..###",
+     "########"
+    ],
+    "par": 30,
+    "pushes": 10,
+    "solution": "urduruuullldddldruuurrurdddlld",
+    "name": "Rose arch"
+   },
+   {
+    "rows": [
+     "########",
+     "#  .   #",
+     "# $    #",
+     "####   #",
+     "#      #",
+     "## $#  #",
+     "#.$@ . #",
+     "########"
+    ],
+    "par": 28,
+    "pushes": 12,
+    "solution": "udluurruuullldrrrdrdduuurull",
+    "name": "Greenhouse"
+   },
+   {
+    "rows": [
+     "########",
+     "# #    #",
+     "#  $   #",
+     "# $  #@#",
+     "#. .   #",
+     "#  $ # #",
+     "#   ##.#",
+     "########"
+    ],
+    "par": 28,
+    "pushes": 12,
+    "solution": "uullldldrdlddruruulurrurdddd",
+    "name": "Bouquet"
+   },
+   {
+    "rows": [
+     "########",
+     "#..$@ ##",
+     "#  #   #",
+     "#.     #",
+     "##$ #  #",
+     "#  $#  #",
+     "#      #",
+     "########"
+    ],
+    "par": 29,
+    "pushes": 13,
+    "solution": "llddrrrdddlluudluurrurrdllllu",
+    "name": "Sunflower maze"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "#      #",
+     "#.   $ #",
+     "#   #  #",
+     "#  $####",
+     "#.# @$.#",
+     "########"
+    ],
+    "par": 29,
+    "pushes": 14,
+    "solution": "rlluuurulluldddduuurrrrrdllll",
+    "name": "Full bloom"
+   }
+  ]
+ },
+ {
+  "name": "Toy room",
+  "levels": [
+   {
+    "rows": [
+     "########",
+     "#  #  ##",
+     "# $#.$@#",
+     "#   # ##",
+     "#   $. #",
+     "# .## ##",
+     "###   ##",
+     "# .$   #",
+     "########"
+    ],
+    "par": 30,
+    "pushes": 10,
+    "solution": "ldddddllurruullulduluurddldrrr",
+    "name": "Toy box"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "#   ## #",
+     "#    $ #",
+     "#.. $ ##",
+     "#@#    #",
+     "#$  $ ##",
+     "#. .  ##",
+     "########"
+    ],
+    "par": 30,
+    "pushes": 10,
+    "solution": "drrurdrdluurulluuurrrddlllluld",
+    "name": "Building blocks"
+   },
+   {
+    "rows": [
+     "########",
+     "###  #.#",
+     "#   ## #",
+     "# #    #",
+     "# $ $  #",
+     "# .$@# #",
+     "#      #",
+     "# .#  ##",
+     "########"
+    ],
+    "par": 31,
+    "pushes": 11,
+    "solution": "udldlluurdduuluurrddrdluurrdruu",
+    "name": "Teddy corner"
+   },
+   {
+    "rows": [
+     "########",
+     "#.$@.. #",
+     "# ## $ #",
+     "# #    #",
+     "## $ $##",
+     "#  #  ##",
+     "#  #   #",
+     "#  .   #",
+     "########"
+    ],
+    "par": 32,
+    "pushes": 11,
+    "solution": "lrrddddddlluuururruddddrdlluuuuu",
+    "name": "Dollhouse"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "# $.## #",
+     "#   .. #",
+     "#  #   #",
+     "# $$ @ #",
+     "#   #$ #",
+     "#  # . #",
+     "########"
+    ],
+    "par": 34,
+    "pushes": 12,
+    "solution": "duuullldlddruuluurldrrrddldluulurr",
+    "name": "Marble run"
+   },
+   {
+    "rows": [
+     "########",
+     "#  @$..#",
+     "# # ## #",
+     "# # ## #",
+     "# $ #  #",
+     "# $ #  #",
+     "#     .#",
+     "###    #",
+     "########"
+    ],
+    "par": 33,
+    "pushes": 13,
+    "solution": "rrlllldddrdldrrrrlluuuuddlluuurrr",
+    "name": "Puzzle mat"
+   },
+   {
+    "rows": [
+     "########",
+     "####.  #",
+     "#   $ ##",
+     "#    $ #",
+     "#@ ##  #",
+     "#$     #",
+     "#. ##$.#",
+     "#. ##  #",
+     "########"
+    ],
+    "par": 34,
+    "pushes": 13,
+    "solution": "ddurrrrrddluruuulludlluldddrrrrurd",
+    "name": "Train track"
+   },
+   {
+    "rows": [
+     "########",
+     "#.$@#  #",
+     "# ..   #",
+     "##  #$ #",
+     "####   #",
+     "#  # $ #",
+     "# $ #  #",
+     "# .    #",
+     "########"
+    ],
+    "par": 44,
+    "pushes": 13,
+    "solution": "ldrrrrddlurulllrrdddrddllllluurdrdrruuuurull",
+    "name": "Jack in the box"
+   },
+   {
+    "rows": [
+     "########",
+     "###    #",
+     "# #    #",
+     "# # $  #",
+     "# @. # #",
+     "# $  # #",
+     "#$. $# #",
+     "#.   #.#",
+     "########"
+    ],
+    "par": 34,
+    "pushes": 15,
+    "solution": "dlduurrurddlddruuuurululddurrrdddd",
+    "name": "Tea party"
+   },
+   {
+    "rows": [
+     "########",
+     "#  $  .#",
+     "#      #",
+     "#   ####",
+     "#    ###",
+     "# #$.$@#",
+     "#  . $.#",
+     "########"
+    ],
+    "par": 33,
+    "pushes": 18,
+    "solution": "lrdllluullddrrrrlluuuluurrrlldddd",
+    "name": "Tidy toys"
+   }
+  ]
+ },
+ {
+  "name": "Moon garden",
+  "levels": [
+   {
+    "rows": [
+     "########",
+     "# @$.. #",
+     "# $ ## #",
+     "#      #",
+     "### .  #",
+     "##   . #",
+     "# $ #$ #",
+     "#   #  #",
+     "########"
+    ],
+    "par": 42,
+    "pushes": 12,
+    "solution": "rrlddlulurrddddrrrddluuruldllddllurdrulurr",
+    "name": "First star"
+   },
+   {
+    "rows": [
+     "########",
+     "#  . # #",
+     "##   . #",
+     "##$    #",
+     "# .   @#",
+     "# $#  $#",
+     "#  ##$.#",
+     "#      #",
+     "########"
+    ],
+    "par": 37,
+    "pushes": 13,
+    "solution": "dulllllddrulurrldddrrruuudluruldluuld",
+    "name": "Moonbeam"
+   },
+   {
+    "rows": [
+     "########",
+     "#.  #  #",
+     "#  .#  #",
+     "#     .#",
+     "#@$ #  #",
+     "#$     #",
+     "#.$##$ #",
+     "#      #",
+     "########"
+    ],
+    "par": 36,
+    "pushes": 14,
+    "solution": "durdrudrrrddluuudddllluuururrllldluu",
+    "name": "Firefly path"
+   },
+   {
+    "rows": [
+     "########",
+     "##    ##",
+     "#     ##",
+     "#.#  $ #",
+     "# #@   #",
+     "#..$ ###",
+     "#$ . $ #",
+     "#      #",
+     "########"
+    ],
+    "par": 39,
+    "pushes": 14,
+    "solution": "dlddluuudddrrudrrrullullrurrrullulddrdl",
+    "name": "Night bloom"
+   },
+   {
+    "rows": [
+     "########",
+     "# .$@. #",
+     "#   #  #",
+     "#     ##",
+     "# $#$ ##",
+     "#  #   #",
+     "#  ##  #",
+     "# $ . .#",
+     "########"
+    ],
+    "par": 41,
+    "pushes": 14,
+    "solution": "lddlddlddrrrruuluruuullddrdruudllldddldrr",
+    "name": "Crescent"
+   },
+   {
+    "rows": [
+     "########",
+     "# $   .#",
+     "# $### #",
+     "#  # . #",
+     "#.$  $ #",
+     "#    @ #",
+     "# ##   #",
+     "####  .#",
+     "########"
+    ],
+    "par": 36,
+    "pushes": 15,
+    "solution": "lllluurduluurrrrlllddlddrruldrrrurdd",
+    "name": "Owl tree"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "#  $   #",
+     "# ## $ #",
+     "#  # . #",
+     "###  $ #",
+     "# .    #",
+     "#..$@ ##",
+     "########"
+    ],
+    "par": 39,
+    "pushes": 15,
+    "solution": "llurururdrdlluuuuulldrurddurdldddlrrdll",
+    "name": "Stardust"
+   },
+   {
+    "rows": [
+     "########",
+     "#   #  #",
+     "#   #  #",
+     "#  ##  #",
+     "#. #   #",
+     "#.  $# #",
+     "#$#$ #$#",
+     "#@.   .#",
+     "########"
+    ],
+    "par": 42,
+    "pushes": 16,
+    "solution": "uuddrrrrruuulldduurrdddlllurullrruruurdddd",
+    "name": "Midnight maze"
+   },
+   {
+    "rows": [
+     "########",
+     "#  .   #",
+     "# $$ # #",
+     "###   ##",
+     "#     ##",
+     "#  $   #",
+     "#  @$. #",
+     "# ## ..#",
+     "########"
+    ],
+    "par": 43,
+    "pushes": 17,
+    "solution": "rurduuuluuldulldrrurdddluudddldrrrllururdrd",
+    "name": "Shooting star"
+   },
+   {
+    "rows": [
+     "########",
+     "##     #",
+     "#.$    #",
+     "#.. #$ #",
+     "# $##  #",
+     "# @#   #",
+     "## ##  #",
+     "##. $  #",
+     "########"
+    ],
+    "par": 41,
+    "pushes": 18,
+    "solution": "uluururrdldlruuldrrrdddrddlllrruuuurullll",
+    "name": "Full moon"
+   }
+  ]
+ }
+]

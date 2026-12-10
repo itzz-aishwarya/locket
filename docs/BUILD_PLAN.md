@@ -97,7 +97,7 @@ Each milestone ends with something you can play on a phone.
 
 # Version 2 — the portrait hideout (approved 2026-12-10)
 
-Status: **V2-M1, V2-M2 and V2-M3 built.** Portrait shell, tabs and garden; any screen size. Chat: list, private chats, photos (switch on once `003_v2.sql` has run; until then the group chat works as before). Next: V2-M4 (Heartbeat polaroids; its tables are already in `003_v2.sql`).
+Status: **V2-M1 to V2-M4 built** (Heartbeat polaroids: `src/state/posts.ts`, `src/ui/shell/Heartbeat.tsx`). Chat alerts: newest chat first, unread counts on each chat, the Chat tab and the app icon, an alert sound, a banner in the app, and notifications on the phone (`005_chat_alerts.sql` + the redeployed `notify` function). Portrait shell, tabs and garden; any screen size. Chat: list, private chats, photos (switch on once `003_v2.sql` has run; until then the group chat works as before). Next: V2-M4 (Heartbeat polaroids; its tables are already in `003_v2.sql`).
 
 Source of truth: `PRODUCT_BRAINSTORM.md` decisions 61–69 and the design canvas page **V2 · Hideout** (prototype + one artboard per screen). Same stack (TypeScript, Vite, Phaser 3, Preact, Supabase, GitHub Pages); same accounts, circle, invite link, avatar and garden game data.
 
@@ -145,6 +145,6 @@ A second game in the Games tab: push every gift onto a heart. Code: `src/wrap/` 
 |---|---|---|
 | W-M1 | **Solo, Daily gift, challenges** | World 1's 10 levels with stars and unlocking; the Daily gift (same puzzle for the circle, results board, posted to the group chat); challenge a friend from a finished level, a card in Chat opens it |
 | W-M2 | **Live race** | 2 to 4 friends race the same level over Supabase realtime: lobby with invites as chat cards, live progress bars, results and rematch |
-| W-M3 | **More worlds** | Bakery, Flower shop, Toy room (co-op), Moon garden, 10 levels each, built and checked the same way |
+| W-M3 | **More worlds, co-op** | Bakery, Flower shop, Toy room, Moon garden, 10 levels each (`gen_worlds.py`, solver-checked, each world in its own colours and opened by stars); Play together: two of you on one board (host-checked moves over realtime) |
 
-Status: **W-M1 built.** Server step for the owner: run `004_wrap.sql` (the Daily gift's results); until then the game plays and keeps your best on the phone.
+Status: **W-M1, W-M2 and W-M3 built.** Server step for the owner: run `004_wrap.sql` (the Daily gift's results); until then the game plays and keeps your best on the phone. The race and co-op need no server changes (realtime channels).

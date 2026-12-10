@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { emit } from '../game/bridge';
 import type { Look } from '../avatar/catalog';
-import { connect, ensureCircle, makeTransferCode, setAlerts, useCloud } from '../state/cloud';
+import { connect, ensureCircle, makeTransferCode, setAlerts, type Thread, useCloud } from '../state/cloud';
 import { getGame, setGame, useGame } from '../state/game';
 import { getOptions, type Options, saveOptions } from '../state/options';
 import { getProfile, newProfile, saveProfile, useProfile } from '../state/profile';
@@ -12,6 +12,7 @@ import { Creator, type CreatorTab } from './screens/Creator';
 import { Entering } from './screens/Entering';
 import { Loading } from './screens/Loading';
 import { Name } from './screens/Name';
+import { ChatBanner } from './shell/ChatBanner';
 import { Home, type Tab as HomeTab } from './shell/Home';
 import { Wrap } from './wrap/Wrap';
 import { onOpenWrap, type WrapStart } from '../wrap/nav';
@@ -64,6 +65,19 @@ export function App() {
   useEffect(() => { emit('pause', screen !== 'game'); }, [screen]); // the garden only runs while you're in it
   const [wrapStart, setWrapStart] = useState<WrapStart>({});
   useEffect(() => onOpenWrap((s) => { setWrapStart(s); setScreen('wrap'); }), []); // a challenge card in Chat opens the game
+  // a chat to open: from the new-message banner, or a tapped notification (?open=chat:<thread>, or a message from the
+  // service worker when the app is already open)
+  const [openThread, setOpenThread] = useState<{ thread: Thread; n: number } | null>(null);
+  const openChat = (thread: Thread) => { setHomeTab('chat'); setOpenThread((o) => ({ thread, n: (o?.n ?? 0) + 1 })); if (getProfile()) setScreen('home'); };
+  useEffect(() => {
+    const from = (where: unknown) => { if (typeof where === 'string' && where.startsWith('chat:')) openChat(where.slice(5)); };
+    const q = new URLSearchParams(location.search).get('open');
+    if (q) { from(q); history.replaceState(null, '', location.pathname); }
+    const onMsg = (e: MessageEvent) => from(e.data?.open);
+    navigator.serviceWorker?.addEventListener('message', onMsg);
+    return () => navigator.serviceWorker?.removeEventListener('message', onMsg);
+  }, []);
+  const banner = <ChatBanner onOpen={openChat} />;
 
   const finish = () => {
     saveProfile({ name: draft.name.trim(), look: draft.look });
@@ -80,9 +94,9 @@ export function App() {
     setScreen('edit');
   };
 
-  if (screen === 'game' && profile) return <Garden onExit={() => setScreen('home')} />;
-  if (screen === 'wrap' && profile) return <Wrap start={wrapStart} onExit={() => setScreen('home')} />;
-  if (screen === 'home' && profile) return <Home tab={homeTab} onTab={setHomeTab} onEditLook={startEdit} onPlay={() => setScreen('game')} onWrap={() => { setWrapStart({}); setScreen('wrap'); }} />;
+  if (screen === 'game' && profile) return <><Garden onExit={() => setScreen('home')} />{banner}</>;
+  if (screen === 'wrap' && profile) return <><Wrap start={wrapStart} onExit={() => setScreen('home')} />{banner}</>;
+  if (screen === 'home' && profile) return <><Home tab={homeTab} onTab={setHomeTab} onEditLook={startEdit} onPlay={() => setScreen('game')} onWrap={() => { setWrapStart({}); setScreen('wrap'); }} openThread={openThread} />{banner}</>;
   return (
     // The meadow sits at the bottom of the upright screen with its sky colour above it.
     <div class="screen" style={{ background: '#c7e3f7' }}>

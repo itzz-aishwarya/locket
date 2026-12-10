@@ -17,11 +17,14 @@ export type Cloud = {
   owner?: boolean;
   invite?: string; // the circle's invite code (shown to the owner)
   members: Member[];
-  latest: Record<string, number>; // per chat ('group' or a friend's id): when someone else last wrote, for unread dots
+  latest: Record<string, number>; // per chat ('group' or a friend's id): when someone else last wrote
+  unread: Record<string, number>; // per chat: how many messages from others I haven't read
+  incoming?: Incoming; // the newest message from someone else (the app shows a banner for it)
   privateChats: boolean; // false until supabase/migrations/003_v2.sql has run (private chats and photos)
 };
 
-let cloud: Cloud = { status: 'offline', members: [], latest: {}, privateChats: true };
+export type Incoming = { thread: Thread; by: string; from: string; text: string; at: number };
+let cloud: Cloud = { status: 'offline', members: [], latest: {}, unread: {}, privateChats: true };
 const listeners = new Set<(c: Cloud) => void>();
 const set = (patch: Partial<Cloud>) => { cloud = { ...cloud, ...patch }; listeners.forEach((l) => l(cloud)); };
 export const getCloud = () => cloud;
@@ -106,21 +109,38 @@ async function loadCircle(circleId: string) {
   watchUnread();
 }
 
-// ---------- unread dots, per chat ----------
+// ---------- unread counts, per chat, and the alert for a new message ----------
 let unreadChannel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
+let viewing: Thread | null = null; // the chat open on screen (its messages are read as they arrive)
+/** The Chat screen says which chat is open (null when none). */
+export const setViewing = (t: Thread | null) => { viewing = t; if (t) markChatSeen(t); };
+/** The red number on the app's icon (Home Screen apps that support it). */
+const iconBadge = (n: number) => {
+  const nav = navigator as Navigator & { setAppBadge?: (n: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+  void (n ? nav.setAppBadge?.(n) : nav.clearAppBadge?.())?.catch(() => {});
+};
+export const unreadTotal = (c: Cloud) => Object.values(c.unread).reduce((a, b) => a + b, 0);
+const setUnread = (unread: Record<string, number>) => { set({ unread }); iconBadge(unreadTotal(cloud)); };
+
 async function watchUnread() {
   if (!supabase || !cloud.circle || unreadChannel) return;
   const threads = await chatThreads();
-  const latest: Record<string, number> = {};
-  for (const [t, v] of Object.entries(threads)) if (v.lastOther) latest[t] = v.lastOther;
+  const latest: Record<string, number> = {}, unread: Record<string, number> = {};
+  for (const [t, v] of Object.entries(threads)) { if (v.lastOther) latest[t] = v.lastOther; if (v.unread) unread[t] = v.unread; }
   set({ latest });
+  setUnread(unread);
   unreadChannel = supabase
     .channel(`unread-${cloud.circle}`)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `circle_id=eq.${cloud.circle}` }, (p) => {
-      const m = p.new as { user_id: string; to_user: string | null; created_at: string };
+      const m = p.new as { user_id: string; to_user: string | null; text: string; photo: string | null; created_at: string };
       if (m.user_id === cloud.me || (m.to_user && m.to_user !== cloud.me)) return;
-      set({ latest: { ...cloud.latest, [threadOf(m)]: Date.parse(m.created_at) } });
+      const t = threadOf(m), at = Date.parse(m.created_at);
+      set({ latest: { ...cloud.latest, [t]: at } });
       play('message');
+      if (viewing === t && !document.hidden) { markChatSeen(t); return; }
+      setUnread({ ...cloud.unread, [t]: (cloud.unread[t] ?? 0) + 1 });
+      const from = cloud.members.find((x) => x.user_id === m.user_id)?.name ?? 'A friend';
+      set({ incoming: { thread: t, by: m.user_id, from, text: m.text.replace(/\s*\[(wrap|race|coop):[\w-]+:[\w-]+\]\s*$/, '') || (m.photo ? 'Sent a photo' : ''), at: Date.now() } });
     })
     .subscribe();
 }
@@ -270,8 +290,8 @@ export async function loadChat(thread: Thread = 'group'): Promise<ChatMessage[]>
 }
 
 /** The newest message in every chat I can see, for the chat list (and when someone else last wrote, for unread dots). */
-export async function chatThreads(): Promise<Record<Thread, { last: Row; lastOther: number }>> {
-  const out: Record<Thread, { last: Row; lastOther: number }> = {};
+export async function chatThreads(): Promise<Record<Thread, { last: Row; lastOther: number; unread: number }>> {
+  const out: Record<Thread, { last: Row; lastOther: number; unread: number }> = {};
   if (!supabase || !cloud.circle) return out;
   let res = await supabase.from('messages').select(V2_COLS).eq('circle_id', cloud.circle).order('created_at', { ascending: false }).limit(300);
   if (noV2(res.error)) {
@@ -280,8 +300,9 @@ export async function chatThreads(): Promise<Record<Thread, { last: Row; lastOth
   }
   for (const m of (res.data ?? []) as Row[]) {
     const t = threadOf({ user_id: m.user_id, to_user: m.to_user ?? null });
-    out[t] ??= { last: { ...m, to_user: m.to_user ?? null, photo: m.photo ?? null }, lastOther: 0 };
+    out[t] ??= { last: { ...m, to_user: m.to_user ?? null, photo: m.photo ?? null }, lastOther: 0, unread: 0 };
     if (m.user_id !== cloud.me && !out[t].lastOther) out[t].lastOther = Date.parse(m.created_at);
+    if (m.user_id !== cloud.me && Date.parse(m.created_at) > chatSeenAt(t)) out[t].unread++;
   }
   return out;
 }
@@ -315,8 +336,11 @@ export async function toggleReaction(m: ChatMessage, kind: Reaction) {
 const SEEN_KEY = 'locket.chatSeen.v2';
 const seenAll = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}'); } catch { return {}; } };
 export const chatSeenAt = (thread: Thread = 'group') => seenAll()[thread] ?? Number((() => { try { return localStorage.getItem('locket.chatSeen') ?? 0; } catch { return 0; } })());
-export const markChatSeen = (thread: Thread = 'group') => { try { localStorage.setItem(SEEN_KEY, JSON.stringify({ ...seenAll(), [thread]: Date.now() })); } catch { /* ignore */ } set({}); };
-export const isUnread = (c: Cloud, thread: Thread) => (c.latest[thread] ?? 0) > chatSeenAt(thread);
+export const markChatSeen = (thread: Thread = 'group') => {
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify({ ...seenAll(), [thread]: Date.now() })); } catch { /* ignore */ }
+  if (cloud.unread[thread]) { const { [thread]: _, ...rest } = cloud.unread; setUnread(rest); } else set({});
+};
+export const isUnread = (c: Cloud, thread: Thread) => (c.unread[thread] ?? 0) > 0 || (c.latest[thread] ?? 0) > chatSeenAt(thread);
 export const anyUnread = (c: Cloud) => Object.keys(c.latest).some((t) => isUnread(c, t));
 
 // ---------- photos (decisions 62, 63): shrunk on the phone, kept in the circle's private bucket ----------

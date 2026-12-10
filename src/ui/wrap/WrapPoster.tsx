@@ -21,9 +21,10 @@ const Heart = ({ left, top, d }: { left: number; top: number; d: number }) => (
 );
 const tile = (i: number) => `url(${asset('wrap_tiles.png')}) ${-i * S}px 0 / ${13 * S}px ${S}px no-repeat`;
 
-export function WrapPoster({ width = 350, height = 200 }: { width?: number; height?: number }) {
+/** `still` shows the finished moment without animating (the small cards in Chat). */
+export function WrapPoster({ width = 350, height = 200, still: fixed = false, title = true }: { width?: number; height?: number; still?: boolean; title?: boolean }) {
   const profile = useProfile();
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = fixed || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [t, setT] = useState(still ? PUSH_TO + 600 : 0);
   useEffect(() => {
     if (still) return;
@@ -66,7 +67,7 @@ export function WrapPoster({ width = 350, height = 200 }: { width?: number; heig
         </span>
       )}
 
-      <span class="on-scene-title" style={{ position: 'absolute', left: '14px', top: '8px', fontSize: '30px', lineHeight: '34px', fontWeight: 700 }}>Wrap It Up!</span>
+      {title && <span class="on-scene-title" style={{ position: 'absolute', left: '14px', top: '8px', fontSize: '30px', lineHeight: '34px', fontWeight: 700 }}>Wrap It Up!</span>}
     </div>
   );
 }

@@ -27,7 +27,7 @@ def room(rnd, w, h):
             for dx, dy in D4:
                 n = (x + dx, y + dy)
                 if n not in walls and n not in seen: seen.add(n); todo.append(n)
-        if len(seen) == len(free) and len(free) >= 26: return walls, free
+        if len(seen) == len(free) and len(free) >= min(26, (w - 2) * (h - 2) - 6): return walls, free   # enough room to move
 
 def make(rnd):
     w, h = 8, rnd.choice((8, 9))
