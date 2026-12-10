@@ -402,15 +402,15 @@ export class GardenScene extends Phaser.Scene {
     };
   }
 
-  /** Walk straight to the nearer side of the plot, face it, and work each row bottom to top. */
+  /** Walk to the path in front of the plot (below it: the portrait plots have no room beside them), turn towards it,
+   *  and work its rows bottom to top from there. */
   care2(i: number, kind: CareKind) {
     if (!this.me || this.care || this.visit) return;
     const g = getGame(), plot = g.plots[i];
     if (!plot) return;
     const p = PLOTS[i];
-    const right = this.me.x > p.x + 56, sx = right ? p.x + 120 : p.x - 8, fc = right ? -1 : 1; // stand in the gap beside the plot
-    const rows = [p.y + 88, p.y + 56, p.y + 24];
-    this.walkTo(sx, rows[0], () => {
+    const right = this.me.x > p.x + 56, sx = right ? p.x + 76 : p.x + 36, fc = right ? -1 : 1; // from whichever side you came
+    this.walkTo(sx, p.y + 128, () => {
       const now = getGame().plots[i];
       if (!now || this.care) return;
       const ok = kind === 'harvest' ? stageAt(now.crop, now.readyAt, Date.now()) >= 3 && !now.need : now.need === kind;
@@ -428,7 +428,7 @@ export class GardenScene extends Phaser.Scene {
         this.time.delayedCall(kind === 'water' ? 1000 : 900, () => {
           this.care!.acting = false;
           if (k === 2) return this.careDone(i, kind);
-          this.tweens.add({ targets: this.me, y: rows[k + 1], duration: 160, ease: 'Linear', onComplete: () => act(k + 1) });
+          this.time.delayedCall(160, () => act(k + 1));
         });
       };
       act(0);
