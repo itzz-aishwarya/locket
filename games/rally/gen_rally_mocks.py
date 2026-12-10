@@ -541,6 +541,10 @@ def screen_poster():
     r.add_kart('teacup', 'Ana', -130, 760, .8)
     r.add(ITEMS['box_0'], -60, 900, 1.0); r.add(ITEMS['box_1'], 90, 920, 1.0)
     art = r.render()
+    # the app draws your own kart (drift_right frame, 2x at (196, 102)) and the speed streaks over this background
+    bg = art.resize((350, 200), Image.NEAREST)
+    petals(bg, 16, 9, (210, 6, 340, 110))
+    bg.save(os.path.join(PUB, 'rally_poster_bg.png'))
     me = kart_frames(dict((k, f) for k, _, f in KARTS)['strawberry'], 1.0, [('drift_right', 1.4, 1)])[0]
     art.alpha_composite(compose(me, back_of_head(AVS['You'])), (98, 100 - 49))
     for (x, y, n) in ((88, 86, 1), (82, 93, 0), (168, 84, 1)):      # speed streaks

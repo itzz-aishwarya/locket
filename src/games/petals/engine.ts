@@ -5,14 +5,14 @@ import { APPLE, BEE, BLOSSOM, DAISY, GOLD, type Grid, LADYBIRD, PETAL, STRAWBERR
 export type Kind = 'petal' | 'blossom' | 'daisy' | 'strawberry' | 'apple' | 'gold' | 'ladybird' | 'bee';
 type Spec = { grid: Grid; pts: number; bug?: boolean; speed: number; sway: number };
 export const KINDS: Record<Kind, Spec> = {
-  petal: { grid: PETAL, pts: 1, speed: 95, sway: 34 },
-  blossom: { grid: BLOSSOM, pts: 1, speed: 115, sway: 16 },
-  daisy: { grid: DAISY, pts: 1, speed: 115, sway: 16 },
-  strawberry: { grid: STRAWBERRY, pts: 2, speed: 150, sway: 0 },
-  apple: { grid: APPLE, pts: 2, speed: 160, sway: 0 },
-  gold: { grid: GOLD, pts: 5, speed: 135, sway: 10 },
-  ladybird: { grid: LADYBIRD, pts: 0, bug: true, speed: 140, sway: 0 },
-  bee: { grid: BEE[0], pts: 0, bug: true, speed: 110, sway: 70 },
+  petal: { grid: PETAL, pts: 1, speed: 70, sway: 34 },
+  blossom: { grid: BLOSSOM, pts: 1, speed: 85, sway: 16 },
+  daisy: { grid: DAISY, pts: 1, speed: 85, sway: 16 },
+  strawberry: { grid: STRAWBERRY, pts: 2, speed: 105, sway: 0 },
+  apple: { grid: APPLE, pts: 2, speed: 110, sway: 0 },
+  gold: { grid: GOLD, pts: 5, speed: 100, sway: 10 },
+  ladybird: { grid: LADYBIRD, pts: 0, bug: true, speed: 90, sway: 0 },
+  bee: { grid: BEE[0], pts: 0, bug: true, speed: 80, sway: 70 },
 };
 /** CSS px per art px for falling things (the avatar is drawn at 2×, the items a touch bigger so they read on a phone). */
 export const Z = 3;
@@ -40,13 +40,14 @@ export function newWorld(w: number, h: number, catchY: number, groundY: number, 
 
 /** The combo multiplier for a streak of catches: ×2 from 5 in a row, ×3 from 12. */
 export const multFor = (streak: number) => (streak >= 12 ? 3 : streak >= 5 ? 2 : 1);
-/** How hard it is after t seconds: fall speed ×, seconds between drops, and the share of bugs. */
-export const pace = (t: number) => ({ speed: Math.min(2.4, 1 + t / 55), gap: Math.max(0.3, 0.95 - t * 0.011), bugs: Math.min(0.3, 0.1 + t * 0.0035) });
+/** How hard it is after t seconds: fall speed ×, seconds between drops, and the share of bugs. It starts gentle (no
+ *  bugs for the first 10 s, so you learn what's what) and builds slowly over about two minutes. */
+export const pace = (t: number) => ({ speed: Math.min(1.9, 1 + t / 90), gap: Math.max(0.42, 1.1 - t * 0.007), bugs: t < 10 ? 0 : Math.min(0.25, 0.06 + (t - 10) * 0.0025) });
 
 function pick(t: number, r: () => number): Kind {
   const { bugs } = pace(t), x = r();
   if (x < 0.03) return 'gold';
-  if (x < 0.03 + bugs) return r() < 0.55 ? 'ladybird' : 'bee';
+  if (x < bugs) return r() < 0.55 ? 'ladybird' : 'bee';
   if (x < 0.25 + bugs) return r() < 0.5 ? 'strawberry' : 'apple';
   const y = r();
   return y < 0.45 ? 'petal' : y < 0.75 ? 'blossom' : 'daisy';
