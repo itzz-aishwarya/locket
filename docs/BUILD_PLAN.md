@@ -136,3 +136,15 @@ Each milestone ships to the live site when it works, like Version 1. Server step
 
 - The chibi RPG sprite style (decision 69) is for future games, not part of Version 2.
 - Private chats are private between two people. The owner can't read them, and nor can anyone else in the circle.
+
+## V2.5 Wrap It Up! (decisions 71–73)
+
+A second game in the Games tab: push every gift onto a heart. Code: `src/wrap/` (rules, puzzles, server) and `src/ui/wrap/` (screens). Levels and art: `games/shove/` (`levels.txt` → `solve.py` checks every level and sets par; `gen_daily.py` makes the Daily gift pool; `gen_art.py` draws the tiles).
+
+| # | Milestone | Done when |
+|---|---|---|
+| W-M1 | **Solo, Daily gift, challenges** | World 1's 10 levels with stars and unlocking; the Daily gift (same puzzle for the circle, results board, posted to the group chat); challenge a friend from a finished level, a card in Chat opens it |
+| W-M2 | **Live race** | 2 to 4 friends race the same level over Supabase realtime: lobby with invites as chat cards, live progress bars, results and rematch |
+| W-M3 | **More worlds** | Bakery, Flower shop, Toy room (co-op), Moon garden, 10 levels each, built and checked the same way |
+
+Status: **W-M1 built.** Server step for the owner: run `004_wrap.sql` (the Daily gift's results); until then the game plays and keeps your best on the phone.

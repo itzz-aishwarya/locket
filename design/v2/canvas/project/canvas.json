@@ -305,6 +305,96 @@
    "title": "V2 · App + game avatar · option C: chibi RPG sprite (2nd pass, walking)",
    "radius": 24,
    "page": "v2"
+  },
+  "SH-01-Games.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Wrap It Up · 01 · Games library",
+   "radius": 24,
+   "page": "shove"
+  },
+  "SH-02-Levels.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Wrap It Up · 02 · Solo · pick a level",
+   "radius": 24,
+   "page": "shove"
+  },
+  "SH-03-Play.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Wrap It Up · 03 · Playing a level",
+   "radius": 24,
+   "page": "shove"
+  },
+  "SH-04-Wrapped.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Wrap It Up · 04 · Level complete (stars)",
+   "radius": 24,
+   "page": "shove"
+  },
+  "SH-05-Friends.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Wrap It Up · 05 · With friends (daily, race, challenges)",
+   "radius": 24,
+   "page": "shove"
+  },
+  "SH-06-RaceLobby.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Wrap It Up · 06 · Race lobby",
+   "radius": 24,
+   "page": "shove"
+  },
+  "SH-07-Racing.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Wrap It Up · 07 · Racing (live progress)",
+   "radius": 24,
+   "page": "shove"
+  },
+  "SH-08-RaceResults.dc.html": {
+   "x": 940,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Wrap It Up · 08 · Race results",
+   "radius": 24,
+   "page": "shove"
+  },
+  "SH-09-ChatCards.dc.html": {
+   "x": 1410,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Wrap It Up · 09 · Invites and challenges in Chat",
+   "radius": 24,
+   "page": "shove"
+  },
+  "SH-10-HowItWorks.dc.html": {
+   "x": 0,
+   "y": 1928,
+   "w": 844,
+   "h": 1100,
+   "title": "Wrap It Up · 10 · Rules, stars and how levels are built",
+   "radius": 16,
+   "page": "shove"
   }
  },
  "createdOnFiles": {
@@ -361,7 +451,17 @@
   "V2-Avatar.dc.html",
   "V2-AvatarQuality.dc.html",
   "V2-AvatarVector.dc.html",
-  "V2-AvatarRPG.dc.html"
+  "V2-AvatarRPG.dc.html",
+  "SH-01-Games.dc.html",
+  "SH-02-Levels.dc.html",
+  "SH-03-Play.dc.html",
+  "SH-04-Wrapped.dc.html",
+  "SH-05-Friends.dc.html",
+  "SH-06-RaceLobby.dc.html",
+  "SH-07-Racing.dc.html",
+  "SH-08-RaceResults.dc.html",
+  "SH-09-ChatCards.dc.html",
+  "SH-10-HowItWorks.dc.html"
  ],
  "pages": [
   {
@@ -371,6 +471,10 @@
   {
    "id": "v2",
    "name": "V2 · Hideout"
+  },
+  {
+   "id": "shove",
+   "name": "Wrap It Up · gift game"
   }
  ],
  "title": "Locket V1 Screens"

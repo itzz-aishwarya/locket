@@ -55,7 +55,7 @@ function note(out: GainNode, f: number, at: number, len: number, type: Oscillato
 
 const N = (semis: number) => 523.25 * 2 ** (semis / 12); // semitones from C5
 
-export type Sfx = 'tap' | 'plant' | 'water' | 'shoo' | 'harvest' | 'coins' | 'unlock' | 'gift' | 'message';
+export type Sfx = 'tap' | 'plant' | 'water' | 'shoo' | 'harvest' | 'coins' | 'unlock' | 'gift' | 'message' | 'step' | 'push' | 'bump' | 'wrap' | 'win';
 const SFX: Record<Sfx, () => void> = {
   tap: () => note(fx, N(7), 0, 0.05, 'square', 0.5),
   plant: () => { note(fx, N(-5), 0, 0.08, 'triangle', 1, N(0)); note(fx, N(4), 0.07, 0.1, 'square', 0.6); },
@@ -66,6 +66,12 @@ const SFX: Record<Sfx, () => void> = {
   unlock: () => [0, 4, 7, 11, 12].forEach((s, i) => note(fx, N(s - 5), i * 0.09, 0.2, 'triangle', 1)),
   gift: () => [12, 7, 4, 7, 12, 16].forEach((s, i) => note(fx, N(s), i * 0.08, 0.14, 'square', 0.5)),
   message: () => { note(fx, N(9), 0, 0.08, 'triangle', 0.8); note(fx, N(16), 0.09, 0.14, 'triangle', 0.8); },
+  // Wrap It Up!: soft steps, a low shove, a blocked bump, a chime when a gift lands on a heart, a fanfare when all are wrapped
+  step: () => note(fx, N(12), 0, 0.03, 'triangle', 0.25),
+  push: () => note(fx, N(-12), 0, 0.07, 'square', 0.35, N(-15)),
+  bump: () => note(fx, N(-17), 0, 0.06, 'triangle', 0.5),
+  wrap: () => { note(fx, N(16), 0, 0.08, 'triangle', 0.8); note(fx, N(23), 0.07, 0.18, 'triangle', 0.8); },
+  win: () => [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => note(fx, N(s), i * 0.08, i === 6 ? 0.4 : 0.12, 'square', 0.5)),
 };
 
 /** For checks: is audio running, and is the music loop on? */

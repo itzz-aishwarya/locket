@@ -27,7 +27,7 @@ export function ChatList({ onOpen }: { onOpen: (t: Thread) => void }) {
     const last = threads?.[t]?.last;
     if (!last) return t === 'group' ? 'Say hi to your circle' : 'Start a private chat';
     const who = last.user_id === cloud.me ? 'You: ' : t === 'group' ? `${byId.get(last.user_id)?.name ?? 'Friend'}: ` : '';
-    return who + (last.text || 'Sent a photo');
+    return who + (last.text.replace(/\s*\[wrap:[\w-]+:\d+\]\s*$/, '') || 'Sent a photo');
   };
   const row = (t: Thread, title: string, face: preact.JSX.Element, hint?: string) => {
     const last = threads?.[t]?.last, unread = isUnread(cloud, t);

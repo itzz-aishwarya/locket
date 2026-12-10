@@ -1,0 +1,145 @@
+[
+ {
+  "name": "First push",
+  "rows": [
+   "######",
+   "#@ $.#",
+   "######"
+  ],
+  "par": 2,
+  "pushes": 1,
+  "solution": "rr"
+ },
+ {
+  "name": "Around the corner",
+  "rows": [
+   "#####",
+   "#@  #",
+   "# $ #",
+   "#   #",
+   "## .#",
+   " ####"
+  ],
+  "par": 6,
+  "pushes": 3,
+  "solution": "drurdd"
+ },
+ {
+  "name": "Two gifts",
+  "rows": [
+   "#######",
+   "#     #",
+   "# $$  #",
+   "#@  ..#",
+   "#######"
+  ],
+  "par": 15,
+  "pushes": 6,
+  "solution": "uurdldrrlurrurd"
+ },
+ {
+  "name": "No pulling",
+  "rows": [
+   "#######",
+   "#.    #",
+   "#  $  #",
+   "#   @ #",
+   "#######"
+  ],
+  "par": 6,
+  "pushes": 3,
+  "solution": "ulldlu"
+ },
+ {
+  "name": "Step around",
+  "rows": [
+   " #####",
+   " #  .#",
+   "##$# #",
+   "#  @ #",
+   "#    #",
+   "######"
+  ],
+  "par": 22,
+  "pushes": 5,
+  "solution": "ruulldurrdddlllurrdruu"
+ },
+ {
+  "name": "Tidy row",
+  "rows": [
+   "########",
+   "#      #",
+   "# $ $$ #",
+   "#@     #",
+   "#  ... #",
+   "########"
+  ],
+  "par": 16,
+  "pushes": 7,
+  "solution": "ururdduurdduurdd"
+ },
+ {
+  "name": "Mind the corners",
+  "rows": [
+   "#######",
+   "#  .  #",
+   "# #$# #",
+   "#  @  #",
+   "# $#$ #",
+   "#.   .#",
+   "#######"
+  ],
+  "par": 25,
+  "pushes": 5,
+  "solution": "udldurrrddllluurrdullddrr"
+ },
+ {
+  "name": "Ribbon hall",
+  "rows": [
+   "  #####",
+   "###   #",
+   "#.@$  #",
+   "### $.#",
+   "#.##$ #",
+   "# # . ##",
+   "#$ *$$.#",
+   "#   .  #",
+   "########"
+  ],
+  "par": 34,
+  "pushes": 12,
+  "solution": "rurrddddldruuuulllrdrdrddlldlluudr"
+ },
+ {
+  "name": "Bakery queue",
+  "rows": [
+   "########",
+   "#   #  #",
+   "# $    #",
+   "#. $#. #",
+   "#  @ $ #",
+   "# .#   #",
+   "#      #",
+   "########"
+  ],
+  "par": 23,
+  "pushes": 6,
+  "solution": "luluurdrdurrdrddlulluld"
+ },
+ {
+  "name": "Big tidy-up",
+  "rows": [
+   "########",
+   "#  .   #",
+   "# $ #$ #",
+   "#. #@  #",
+   "#  $ $.#",
+   "# $. # #",
+   "#     .#",
+   "########"
+  ],
+  "par": 34,
+  "pushes": 12,
+  "solution": "drurdduuuulddldrlllrddlluudruuulur"
+ }
+]
