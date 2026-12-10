@@ -7,15 +7,16 @@ import { Avatar } from '../../avatar/Avatar';
 import { play } from '../../lib/sound';
 import { getCloud, type Member, sendMessage, useCloud } from '../../state/cloud';
 import { useProfile } from '../../state/profile';
-import { type Challenge, dailyBoard, type DailyRow, myChallenges, submitDaily } from '../../wrap/cloud';
+import { type Challenge, dailyBoard, type DailyRow, myChallenges, submitDaily, submitProgress } from '../../wrap/cloud';
 import {
-  ALL_LEVELS, best, challengeText, dailyFor, type Dir, isOpen, levelById, load, markChallengeDone, markPosted, move, type Puzzle, record, solved, stars,
+  ALL_LEVELS, best, challengeText, levelsDone, dailyFor, type Dir, isOpen, levelById, load, markChallengeDone, markPosted, move, type Puzzle, record, solved, stars,
   starsFor, today, totalStars, undo, walkPath, wasPosted, worldOf, worldOpen, WORLDS, wrapped,
 } from '../../wrap/engine';
 import type { WrapStart } from '../../wrap/nav';
 import { ICONS, Loader, PixelIcon } from '../icons';
 import { Board, boardSize, CELL, PAD } from './Board';
 import { CoopScreen } from './Coop';
+import { Leaderboard } from './Leaderboard';
 import { LevelPicker, RaceScreen } from './Race';
 import { coopText } from '../../wrap/coop';
 import { inviteText, newRoom, useOpenRaces } from '../../wrap/race';
@@ -55,7 +56,7 @@ export function Header({ title, sub, onBack, right, backLabel = 'Back' }: { titl
 }
 
 type Mode = { kind: 'level' } | { kind: 'daily'; day: string } | { kind: 'challenge'; msg: number; from: string; thread: string; moves: number };
-type View = { v: 'home'; tab: 'solo' | 'friends' } | { v: 'play'; puzzle: Puzzle; mode: Mode } | { v: 'race' | 'coop'; room: string; level: string; host: boolean };
+type View = { v: 'home'; tab: 'solo' | 'friends' } | { v: 'play'; puzzle: Puzzle; mode: Mode } | { v: 'race' | 'coop'; room: string; level: string; host: boolean } | { v: 'board' };
 
 function startView(s: WrapStart): View {
   if (s.race) return { v: 'race', room: s.race.room, level: s.race.level, host: false };
@@ -78,7 +79,8 @@ export function Wrap({ start, onExit }: { start: WrapStart; onExit: () => void }
         {view.v === 'home' && (
           <Home tab={view.tab} onTab={(tab) => setView({ v: 'home', tab })} onExit={onExit}
             onPlay={(puzzle, mode) => setView({ v: 'play', puzzle, mode })}
-            onRace={(room, level, host, coop) => setView({ v: coop ? 'coop' : 'race', room, level, host })} />
+            onRace={(room, level, host, coop) => setView({ v: coop ? 'coop' : 'race', room, level, host })}
+            onBoard={() => setView({ v: 'board' })} />
         )}
         {view.v === 'play' && (
           <Play key={view.puzzle.id + view.mode.kind} puzzle={view.puzzle} mode={view.mode} say={say}
@@ -86,6 +88,7 @@ export function Wrap({ start, onExit }: { start: WrapStart; onExit: () => void }
             onNext={(p) => setView({ v: 'play', puzzle: p, mode: { kind: 'level' } })} />
         )}
         {view.v === 'race' && <RaceScreen key={view.room} room={view.room} level={view.level} host={view.host} say={say} onExit={() => home('friends')} />}
+        {view.v === 'board' && <Leaderboard onBack={() => home()} />}
         {view.v === 'coop' && <CoopScreen key={view.room} room={view.room} level={view.level} host={view.host} say={say} onExit={() => home('friends')} />}
       </div>
       {toast && <div class="px-toast lk-pop-in" role="status">{toast}</div>}
@@ -95,12 +98,17 @@ export function Wrap({ start, onExit }: { start: WrapStart; onExit: () => void }
 
 // ---------- home: Solo · With friends ----------
 type OnRace = (room: string, level: string, host: boolean, coop?: boolean) => void;
-function Home({ tab, onTab, onExit, onPlay, onRace }: { tab: 'solo' | 'friends'; onTab: (t: 'solo' | 'friends') => void; onExit: () => void; onPlay: (p: Puzzle, m: Mode) => void; onRace: OnRace }) {
+function Home({ tab, onTab, onExit, onPlay, onRace, onBoard }: { tab: 'solo' | 'friends'; onTab: (t: 'solo' | 'friends') => void; onExit: () => void; onPlay: (p: Puzzle, m: Mode) => void; onRace: OnRace; onBoard: () => void }) {
   const total = totalStars();
   return (
     <>
       <Header title={NAME} sub={`${total} of ${ALL_LEVELS.length * 3} stars`} onBack={onExit} backLabel="Back to Games"
-        right={<span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '16px', fontWeight: 700 }}><Star />{total}</span>} />
+        right={
+          <span style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '16px', fontWeight: 700 }}><Star />{total}</span>
+            <button type="button" class="px-icon-btn" aria-label="Leaderboard" onClick={onBoard} style={{ width: '44px', height: '44px', background: '#FFE6A1' }}><PixelIcon grid={G.trophy} colours={{ X: INK, Y: '#FFD86A', C: '#FFFBF6' }} px={4} /></button>
+          </span>
+        } />
       <div role="tablist" aria-label="How to play" style={{ flex: 'none', display: 'flex', gap: '8px', margin: '8px 20px 18px' }}>
         {(['solo', 'friends'] as const).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => onTab(t)} style={{ flex: '1 1 0', height: '44px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '17px', fontWeight: 700, color: INK, background: tab === t ? 'var(--pink)' : 'var(--cream)', boxShadow: 'var(--ring-4)', cursor: 'pointer' }}>
@@ -297,6 +305,7 @@ export function Play({ puzzle, mode, onBack, onNext, say, race }: { puzzle: Puzz
   const finish = (moves: number) => {
     if (race) { play('win'); race.onSolved(moves); return; }
     const newBest = record(puzzle.id, moves);
+    if (newBest && mode.kind !== 'daily') void submitProgress(totalStars(), levelsDone()); // the circle's leaderboard
     if (mode.kind === 'daily') {
       if (newBest) void submitDaily(mode.day, moves);
       if (getCloud().circle && !wasPosted(mode.day)) { markPosted(mode.day); void sendMessage(`🎁 I wrapped today's Daily gift in ${moves} moves! Can you beat it?`, 'group'); }

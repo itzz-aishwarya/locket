@@ -39,3 +39,44 @@ export async function myChallenges(): Promise<Challenge[]> {
     return ch && from && !challengeDone(m.id) && Date.parse(m.created_at) > since ? [{ msg: m.id, from, thread: t, level: ch.level, moves: ch.moves }] : [];
   }).sort((a, b) => b.msg - a.msg);
 }
+
+// ---------- the leaderboard (decision 77) ----------
+/** Shares my total stars and levels finished with the circle (after a new best, and when the board opens). */
+export async function submitProgress(stars: number, levels: number) {
+  const c = getCloud();
+  if (!supabase || !c.circle || !c.me) return;
+  await supabase.from('wrap_progress').upsert({ user_id: c.me, circle_id: c.circle, stars, levels, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+}
+
+export type StarRow = { member: Member; stars: number; levels: number };
+/** The circle by total stars (then levels); null when the server has no table for it yet (006_wrap_board.sql). */
+export async function starsBoard(): Promise<StarRow[] | null> {
+  const c = getCloud();
+  if (!supabase || !c.circle) return [];
+  const { data, error } = await supabase.from('wrap_progress').select('user_id, stars, levels').eq('circle_id', c.circle);
+  if (error) return null;
+  const byId = new Map(c.members.map((m) => [m.user_id, m]));
+  return (data ?? []).flatMap((r) => { const member = byId.get(r.user_id); return member ? [{ member, stars: r.stars, levels: r.levels }] : []; })
+    .sort((a, b) => b.stars - a.stars || b.levels - a.levels);
+}
+
+export type WinRow = { member: Member; wins: number; played: number };
+/** This week's Daily gifts: who had the fewest moves each day (the earlier finish breaks a tie). */
+export async function dailyWins(monday: string): Promise<WinRow[] | null> {
+  const c = getCloud();
+  if (!supabase || !c.circle) return [];
+  const { data, error } = await supabase.from('wrap_daily').select('user_id, day, moves, updated_at').eq('circle_id', c.circle).gte('day', monday);
+  if (error) return null;
+  const best = new Map<string, { user_id: string; moves: number; at: number }>();
+  const played = new Map<string, number>();
+  for (const r of data ?? []) {
+    played.set(r.user_id, (played.get(r.user_id) ?? 0) + 1);
+    const b = best.get(r.day), at = Date.parse(r.updated_at);
+    if (!b || r.moves < b.moves || (r.moves === b.moves && at < b.at)) best.set(r.day, { user_id: r.user_id, moves: r.moves, at });
+  }
+  const wins = new Map<string, number>();
+  for (const b of best.values()) wins.set(b.user_id, (wins.get(b.user_id) ?? 0) + 1);
+  const byId = new Map(c.members.map((m) => [m.user_id, m]));
+  return [...played.keys()].flatMap((id) => { const member = byId.get(id); return member ? [{ member, wins: wins.get(id) ?? 0, played: played.get(id) ?? 0 }] : []; })
+    .sort((a, b) => b.wins - a.wins || b.played - a.played);
+}
