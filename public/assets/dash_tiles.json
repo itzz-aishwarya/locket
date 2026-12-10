@@ -1,0 +1,350 @@
+{
+ "tile": 16,
+ "columns": 8,
+ "rows": 8,
+ "worlds": [
+  "candy",
+  "berry",
+  "tea",
+  "moon"
+ ],
+ "names": {
+  "candy": "Candy Clouds",
+  "berry": "Strawberry Fields",
+  "tea": "Teacup Town",
+  "moon": "Moonlit Garden"
+ },
+ "layout": {
+  "ground": {
+   "cells": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     7,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     7,
+     1
+    ]
+   ],
+   "note": "index = open sides: 1 up + 2 right + 4 down + 8 left; index 0 is the solid middle"
+  },
+  "ground_inner": {
+   "cells": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "note": "solid tile whose diagonal tl / tr / bl / br is open"
+  },
+  "ground_alt": {
+   "cells": [
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     2
+    ]
+   ],
+   "note": "middle (index 0) variants with a buried treat, to break repeats"
+  },
+  "block": {
+   "cells": [
+    [
+     6,
+     2
+    ]
+   ],
+   "note": "solid block"
+  },
+  "gift_empty": {
+   "cells": [
+    [
+     7,
+     2
+    ]
+   ],
+   "note": "gift block after it was bumped (solid)"
+  },
+  "float": {
+   "cells": [
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "note": "floating platform left, middle, right, single; solid; art fills the top 10-13 px"
+  },
+  "oneway": {
+   "cells": [
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ]
+   ],
+   "note": "jump-through platform left, middle, right, single; collide with the top 6 px only from above"
+  },
+  "gift": {
+   "cells": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   "note": "gift block, 2-frame twinkle (hold frame 0, flash frame 1 for ~150 ms every ~1.5 s)"
+  },
+  "hazard": {
+   "cells": [
+    [
+     2,
+     4
+    ]
+   ],
+   "note": "hurts on touch; hitbox x 2-14, y 5-16"
+  },
+  "liquid_top": {
+   "cells": [
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "note": "jam / syrup / tea / pond surface, 2-frame wave (~400 ms); hurts below y 6"
+  },
+  "liquid": {
+   "cells": [
+    [
+     5,
+     4
+    ]
+   ],
+   "note": "liquid body"
+  },
+  "tuft": {
+   "cells": [
+    [
+     6,
+     4
+    ]
+   ],
+   "note": "decor"
+  },
+  "flower": {
+   "cells": [
+    [
+     7,
+     4
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ]
+   ],
+   "note": "decor: small flowers"
+  },
+  "decor": {
+   "cells": [
+    [
+     0,
+     5
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "note": "small decor (16 x 16), stands on the cell bottom"
+  },
+  "decor_tall": {
+   "cells": [
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     6
+    ]
+   ],
+   "size": [
+    16,
+    32
+   ],
+   "note": "tall decor (16 x 32): cells (x, 6)-(x, 7)"
+  },
+  "decor_big": {
+   "cells": [
+    [
+     4,
+     6
+    ]
+   ],
+   "size": [
+    32,
+    32
+   ],
+   "note": "big decor (32 x 32): cells (4, 6)-(5, 7)"
+  },
+  "signpost": {
+   "cells": [
+    [
+     6,
+     6
+    ]
+   ],
+   "size": [
+    16,
+    32
+   ],
+   "note": "heart signpost, 16 x 32"
+  },
+  "fence": {
+   "cells": [
+    [
+     7,
+     6
+    ]
+   ],
+   "note": "decor"
+  },
+  "bush": {
+   "cells": [
+    [
+     7,
+     7
+    ]
+   ],
+   "note": "decor"
+  }
+ }
+}

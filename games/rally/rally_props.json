@@ -1,0 +1,275 @@
+{
+ "sakura": {
+  "image": "rally_props_sakura.png",
+  "sprites": {
+   "cherry_tree": {
+    "rect": [
+     0,
+     0,
+     64,
+     88
+    ],
+    "kind": "side"
+   },
+   "cherry_tree_small": {
+    "rect": [
+     66,
+     0,
+     48,
+     64
+    ],
+    "kind": "side"
+   },
+   "heart_lamp": {
+    "rect": [
+     116,
+     0,
+     28,
+     72
+    ],
+    "kind": "side"
+   },
+   "blossom_bush": {
+    "rect": [
+     146,
+     0,
+     44,
+     28
+    ],
+    "kind": "side"
+   },
+   "sign_left": {
+    "rect": [
+     192,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   },
+   "sign_right": {
+    "rect": [
+     234,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   },
+   "gate": {
+    "rect": [
+     276,
+     0,
+     192,
+     96
+    ],
+    "kind": "overhead"
+   }
+  }
+ },
+ "macaron": {
+  "image": "rally_props_macaron.png",
+  "sprites": {
+   "palm": {
+    "rect": [
+     0,
+     0,
+     64,
+     96
+    ],
+    "kind": "side"
+   },
+   "beach_hut": {
+    "rect": [
+     66,
+     0,
+     56,
+     66
+    ],
+    "kind": "side"
+   },
+   "parasol": {
+    "rect": [
+     124,
+     0,
+     48,
+     56
+    ],
+    "kind": "side"
+   },
+   "lighthouse": {
+    "rect": [
+     174,
+     0,
+     40,
+     96
+    ],
+    "kind": "side"
+   },
+   "macaron_tower": {
+    "rect": [
+     216,
+     0,
+     40,
+     64
+    ],
+    "kind": "side"
+   },
+   "sign_left": {
+    "rect": [
+     258,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   },
+   "sign_right": {
+    "rect": [
+     300,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   }
+  }
+ },
+ "rainbow": {
+  "image": "rally_props_rainbow.png",
+  "sprites": {
+   "rainbow_arch": {
+    "rect": [
+     0,
+     0,
+     64,
+     40
+    ],
+    "kind": "side"
+   },
+   "cloud": {
+    "rect": [
+     66,
+     0,
+     56,
+     32
+    ],
+    "kind": "side"
+   },
+   "heart_balloons": {
+    "rect": [
+     124,
+     0,
+     36,
+     66
+    ],
+    "kind": "side"
+   },
+   "star_post": {
+    "rect": [
+     162,
+     0,
+     30,
+     66
+    ],
+    "kind": "side"
+   },
+   "sign_left": {
+    "rect": [
+     194,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   },
+   "sign_right": {
+    "rect": [
+     236,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   },
+   "rainbow_gate": {
+    "rect": [
+     278,
+     0,
+     192,
+     100
+    ],
+    "kind": "overhead"
+   }
+  }
+ },
+ "starry": {
+  "image": "rally_props_starry.png",
+  "sprites": {
+   "lantern_post": {
+    "rect": [
+     0,
+     0,
+     40,
+     80
+    ],
+    "kind": "side"
+   },
+   "moon_lamp": {
+    "rect": [
+     42,
+     0,
+     34,
+     76
+    ],
+    "kind": "side"
+   },
+   "fairy_tree": {
+    "rect": [
+     78,
+     0,
+     52,
+     76
+    ],
+    "kind": "side"
+   },
+   "star_post": {
+    "rect": [
+     132,
+     0,
+     30,
+     66
+    ],
+    "kind": "side"
+   },
+   "sky_lantern": {
+    "rect": [
+     164,
+     0,
+     22,
+     30
+    ],
+    "kind": "float"
+   },
+   "sign_left": {
+    "rect": [
+     188,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   },
+   "sign_right": {
+    "rect": [
+     230,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   }
+  }
+ },
+ "_note": "rect = [x, y, w, h] in art px; every sprite is anchored at its bottom centre. side: stands beside the road. overhead: spans the road, scale its width to about 1.25 x the road width at that distance. float: drifts in the air above the roadside."
+}

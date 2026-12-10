@@ -1,0 +1,150 @@
+{
+ "sheet": "dash_sprites.png",
+ "note": "frames sit side by side from (x, y), each w x h; all art faces left / front",
+ "sprites": {
+  "boss_big": {
+   "x": 0,
+   "y": 0,
+   "w": 80,
+   "h": 67,
+   "frames": 3,
+   "note": "the same boss drawn bigger for the arena (same frames)"
+  },
+  "goal": {
+   "x": 241,
+   "y": 0,
+   "w": 32,
+   "h": 48,
+   "frames": 2,
+   "note": "ribbon goal flag, 2-frame wave ~250 ms; pole at x 6-8, base on the ground"
+  },
+  "boss": {
+   "x": 0,
+   "y": 68,
+   "w": 48,
+   "h": 40,
+   "frames": 3,
+   "note": "storm-cloud boss: 0-1 idle with rain (~300 ms), 2 hurt"
+  },
+  "checkpoint": {
+   "x": 145,
+   "y": 68,
+   "w": 16,
+   "h": 32,
+   "frames": 2,
+   "note": "checkpoint bow: 0 not reached, 1 reached"
+  },
+  "umbrella_open": {
+   "x": 178,
+   "y": 68,
+   "w": 36,
+   "h": 22,
+   "frames": 1,
+   "note": "held over the hero while floating; handle bottom (18, 21) sits on top of her hair, hands there"
+  },
+  "locket": {
+   "x": 215,
+   "y": 68,
+   "w": 16,
+   "h": 16,
+   "frames": 4,
+   "note": "golden locket: hold 0, then 1-2-3 shine every ~1.2 s"
+  },
+  "locket_empty": {
+   "x": 280,
+   "y": 68,
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "note": "HUD slot for a locket not found yet"
+  },
+  "bee": {
+   "x": 0,
+   "y": 109,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "grumpy bee, faces left, wings 2 frames ~80 ms"
+  },
+  "lemon": {
+   "x": 33,
+   "y": 109,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "sour lemon, faces left, walk 2 frames ~200 ms"
+  },
+  "frog": {
+   "x": 66,
+   "y": 109,
+   "w": 16,
+   "h": 16,
+   "frames": 3,
+   "note": "puddle frog: 0 sit, 1 crouch, 2 hop"
+  },
+  "puff": {
+   "x": 115,
+   "y": 109,
+   "w": 16,
+   "h": 16,
+   "frames": 3,
+   "note": "stomped enemy turns into a flower puff, 3 frames ~90 ms"
+  },
+  "wand": {
+   "x": 164,
+   "y": 109,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "fairy wand power-up (double jump), 2-frame twinkle"
+  },
+  "umbrella": {
+   "x": 197,
+   "y": 109,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "umbrella power-up (float), 2-frame bob"
+  },
+  "bolt": {
+   "x": 230,
+   "y": 109,
+   "w": 10,
+   "h": 16,
+   "frames": 1,
+   "note": "boss lightning"
+  },
+  "heart": {
+   "x": 241,
+   "y": 109,
+   "w": 12,
+   "h": 12,
+   "frames": 4,
+   "note": "spin, ~100 ms/frame; frame 3 is the back"
+  },
+  "sparkle": {
+   "x": 0,
+   "y": 126,
+   "w": 8,
+   "h": 8,
+   "frames": 4,
+   "note": "sparkle, 4 frames ~70 ms"
+  },
+  "dust": {
+   "x": 33,
+   "y": 126,
+   "w": 8,
+   "h": 8,
+   "frames": 3,
+   "note": "dust puff on landing / turning, 3 frames ~60 ms"
+  },
+  "raindrop": {
+   "x": 58,
+   "y": 126,
+   "w": 6,
+   "h": 8,
+   "frames": 1,
+   "note": "boss projectile"
+  }
+ }
+}

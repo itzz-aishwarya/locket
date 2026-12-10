@@ -1,0 +1,130 @@
+{
+ "_note": "Colours per track for the pseudo-3D road. road / ground / rumble swap colour every `stripe` road segments (rumble cycles its whole list; on Rainbow Bridge the road itself cycles the rainbow). Road half-width at the camera = 1.0; rumble = 0.12 of it outside the road edge; lane marks are 0.035 wide at +-1/3, drawn on every other stripe. ground_dots: little flecks scattered on the ground. The sky image sits with its bottom edge on the horizon and scrolls sideways with the curve.",
+ "stripe": 3,
+ "segment_length": 200,
+ "rumble_width": 0.12,
+ "lane_width": 0.035,
+ "lanes": [
+  -0.3333333333333333,
+  0.3333333333333333
+ ],
+ "sakura": {
+  "title": "Sakura Boulevard",
+  "sky": "rally_sky_sakura.png",
+  "props": "rally_props_sakura.png",
+  "road": [
+   "#DCCFE3",
+   "#D5C7DD"
+  ],
+  "rumble": [
+   "#F7B9CB",
+   "#FFFBF6"
+  ],
+  "lane": "#FFFBF6",
+  "ground": [
+   "#C3E8B5",
+   "#B7E0A8"
+  ],
+  "ground_dots": "#F7B9CB",
+  "roadside": [
+   "cherry_tree",
+   "cherry_tree_small",
+   "heart_lamp",
+   "blossom_bush",
+   "sign_left",
+   "sign_right",
+   "gate"
+  ]
+ },
+ "macaron": {
+  "title": "Macaron Coast",
+  "sky": "rally_sky_macaron.png",
+  "props": "rally_props_macaron.png",
+  "road": [
+   "#E2D5DA",
+   "#DACCD2"
+  ],
+  "rumble": [
+   "#F7B9CB",
+   "#C3E8D2",
+   "#FFE6A1",
+   "#CBB4EE"
+  ],
+  "lane": "#FFFBF6",
+  "ground": [
+   "#FFEBCB",
+   "#FCE2BC"
+  ],
+  "ground_dots": "#FFFBF6",
+  "roadside": [
+   "palm",
+   "beach_hut",
+   "parasol",
+   "lighthouse",
+   "macaron_tower",
+   "sign_left",
+   "sign_right"
+  ]
+ },
+ "rainbow": {
+  "title": "Rainbow Bridge",
+  "sky": "rally_sky_rainbow.png",
+  "props": "rally_props_rainbow.png",
+  "road": [
+   "#F7B9CB",
+   "#FFC9A8",
+   "#FFE6A1",
+   "#C3E8D2",
+   "#BFDDF5",
+   "#CBB4EE"
+  ],
+  "road_cycles": true,
+  "rumble": [
+   "#FFFFFF",
+   "#F7B9CB"
+  ],
+  "lane": "#FFFFFF",
+  "ground": [
+   "#E4D7F6",
+   "#DCCEF2"
+  ],
+  "ground_dots": "#FFFFFF",
+  "roadside": [
+   "rainbow_arch",
+   "cloud",
+   "heart_balloons",
+   "star_post",
+   "sign_left",
+   "sign_right",
+   "rainbow_gate"
+  ]
+ },
+ "starry": {
+  "title": "Starry Skyway",
+  "sky": "rally_sky_starry.png",
+  "props": "rally_props_starry.png",
+  "road": [
+   "#4B4F88",
+   "#454980"
+  ],
+  "rumble": [
+   "#FFE6A1",
+   "#9A89C8"
+  ],
+  "lane": "#FFF1B8",
+  "ground": [
+   "#3E3672",
+   "#393069"
+  ],
+  "ground_dots": "#FFF1B8",
+  "roadside": [
+   "lantern_post",
+   "moon_lamp",
+   "fairy_tree",
+   "star_post",
+   "sky_lantern",
+   "sign_left",
+   "sign_right"
+  ]
+ }
+}
