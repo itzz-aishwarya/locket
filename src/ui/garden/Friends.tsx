@@ -1,9 +1,9 @@
 // Friends (M6): the locket with your circle, visiting look-only, the weekly leaderboard, group chat and the owner's invite.
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import {
-  type ChatMessage, claimTransfer, type Cloud, inviteLink, refreshMembers, loadChat, markChatSeen, type Member, type Reaction, sendMessage, type Standing, standings,
-  toggleReaction, useCloud, watchChat,
+  type ChatMessage, claimTransfer, type Cloud, inviteLink, refreshMembers, loadChat, markChatSeen, type Member, photoUrl, type Reaction, sendMessage, type Standing, standings,
+  type Thread, toggleReaction, uploadPhoto, useCloud, watchChat,
 } from '../../state/cloud';
 import { useProfile } from '../../state/profile';
 import { Coin, Digits } from '../Digits';
@@ -192,20 +192,43 @@ const ReactIcon = ({ k, size }: { k: Reaction; size: number }) => {
 };
 const hhmm = (iso: string) => { const d = new Date(iso); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
-/** The group chat. In the app it fills the Chat tab (embedded); elsewhere it opens as a sheet. */
-export function Chat({ onClose, embedded = false }: { onClose?: () => void; embedded?: boolean }) {
+/** A photo in a chat bubble, fetched with a short-lived private link. */
+function ChatPhoto({ path }: { path: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => { let on = true; void photoUrl(path).then((u) => on && setUrl(u)); return () => { on = false; }; }, [path]);
+  return (
+    <span style={{ display: 'block', width: '180px', height: '180px', padding: '5px', boxSizing: 'content-box', background: '#FFFFFF', boxShadow: 'var(--ring-2)' }}>
+      {url ? <img src={url} alt="Photo" style={{ width: '180px', height: '180px', objectFit: 'cover', display: 'block' }} /> : <span style={{ display: 'block', width: '180px', height: '180px', background: '#F1E6EE' }} />}
+    </span>
+  );
+}
+
+/** A chat: the group chat ('group') or a private chat with one friend. In the app it fills the Chat tab (embedded),
+ *  with Back to the chat list; elsewhere it opens as a sheet. */
+export function Chat({ onClose, embedded = false, thread = 'group', onBack }: { onClose?: () => void; embedded?: boolean; thread?: Thread; onBack?: () => void }) {
   useEffect(() => { void refreshMembers(); }, []); // pick up friends' latest looks
   const cloud = useCloud(), profile = useProfile();
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [picking, setPicking] = useState<number | null>(null);
   useEffect(() => {
-    const load = () => loadChat().then((m) => { setMsgs(m); markChatSeen(); });
+    const load = () => loadChat(thread).then((m) => { setMsgs(m); markChatSeen(thread); });
     load();
     return watchChat(load);
-  }, [cloud.circle]);
+  }, [cloud.circle, thread]);
+  const friend = thread === 'group' ? null : cloud.members.find((m) => m.user_id === thread) ?? null;
+  const file = useRef<HTMLInputElement>(null);
+  const [sending, setSending] = useState('');
+  const sendPhoto = async (f: File | undefined) => {
+    if (!f) return;
+    setSending('Sending your photo…');
+    const up = await uploadPhoto(f, thread);
+    if (up.path) await sendMessage('', thread, up.path);
+    setSending(up.error ?? '');
+    if (up.error) setTimeout(() => setSending(''), 3000);
+  };
   const byId = new Map(cloud.members.map((m) => [m.user_id, m]));
-  const send = async () => { const t = draft.trim(); if (!t) return; setDraft(''); await sendMessage(t); };
+  const send = async () => { const t = draft.trim(); if (!t) return; setDraft(''); await sendMessage(t, thread); };
 
   return (
     <>
@@ -214,17 +237,20 @@ export function Chat({ onClose, embedded = false }: { onClose?: () => void; embe
         ? { position: 'absolute', left: 0, top: '104px', width: '390px', bottom: '84px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px', padding: '4px 16px 12px' }
         : { height: '700px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <Svg html={chatSvg} />
-          <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Our circle</h2>
-          <div role="img" aria-label={cloud.members.map((m) => m.name).join(', ')} style={{ display: 'flex', gap: '6px', marginLeft: '4px' }}>
-            {cloud.members.map((m) => <span key={m.user_id} style={{ width: '24px', height: '24px', overflow: 'hidden', background: m.user_id === cloud.me ? '#FCDCE6' : '#FFF3E8', boxShadow: 'var(--ring-2)' }}><Avatar look={m.look} width={24} height={24} viewBox="6 2 22 22" /></span>)}
-          </div>
+          {onBack ? <button type="button" class="px-icon-btn" aria-label="Back to chats" onClick={onBack} style={{ width: '40px', height: '40px' }}><Svg html={arrowLSvg} /></button> : <Svg html={chatSvg} />}
+          {friend && <span style={{ width: '32px', height: '32px', overflow: 'hidden', background: '#FFF3E8', boxShadow: 'var(--ring-2)' }}><Avatar look={friend.look} width={32} height={32} viewBox="6 2 22 22" /></span>}
+          <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{friend ? friend.name : 'Our circle'}</h2>
+          {!friend && (
+            <div role="img" aria-label={cloud.members.map((m) => m.name).join(', ')} style={{ display: 'flex', gap: '4px', marginLeft: '2px', overflow: 'hidden' }}>
+              {cloud.members.slice(0, 6).map((m) => <span key={m.user_id} style={{ flex: 'none', width: '22px', height: '22px', overflow: 'hidden', background: m.user_id === cloud.me ? '#FCDCE6' : '#FFF3E8', boxShadow: 'var(--ring-2)' }}><Avatar look={m.look} width={22} height={22} viewBox="6 2 22 22" /></span>)}
+            </div>
+          )}
           <span style={{ flex: '1 1 auto' }} />
           {onClose && <Close onClick={onClose} label="Close chat" />}
         </div>
         <div role="log" aria-label="Messages" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column-reverse', gap: '10px', padding: '10px 12px', background: '#FCEFF3', boxShadow: 'var(--ring-2)' }}>
           {!cloud.circle && <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)' }}>{waiting(cloud)}</p>}
-          {cloud.circle && msgs.length === 0 && <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)' }}>Say hi to your circle!</p>}
+          {cloud.circle && msgs.length === 0 && <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)', textAlign: 'center' }}>{friend ? `Say hi to ${friend.name}! Only the two of you can see this chat.` : 'Say hi to your circle!'}</p>}
           {msgs.slice().reverse().map((m) => {
             const mine = m.user_id === cloud.me, who = byId.get(m.user_id);
             const look = mine ? profile?.look : who?.look;
@@ -234,7 +260,8 @@ export function Chat({ onClose, embedded = false }: { onClose?: () => void; embe
                 <span aria-hidden="true" style={{ flex: 'none', width: '32px', height: '32px', overflow: 'hidden', background: mine ? '#FCDCE6' : '#FFF3E8', boxShadow: 'var(--ring-2)' }}>{look && <Avatar look={look} width={32} height={32} viewBox="6 2 22 22" />}</span>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: mine ? 'flex-end' : 'flex-start', gap: '4px', maxWidth: '260px' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: 'var(--ink-2)' }}>{mine ? 'You' : who?.name ?? 'Friend'}<Digits value={hhmm(m.created_at)} z={2} /></span>
-                  <button type="button" onClick={() => setPicking(picking === m.id ? null : m.id)} aria-label={`${mine ? 'You' : who?.name}: ${m.text}. Tap to react`} style={{ textAlign: 'left', padding: '6px 10px', border: 0, borderRadius: 0, background: mine ? 'var(--pink)' : 'var(--cream)', boxShadow: `var(--ring-2), 0 4px 0 0 ${INK}`, fontSize: '16px', lineHeight: '20px', fontWeight: 500, color: INK, cursor: 'pointer', wordBreak: 'break-word' }}>{m.text}</button>
+                  {m.photo && <button type="button" onClick={() => setPicking(picking === m.id ? null : m.id)} aria-label={`${mine ? 'You' : who?.name} sent a photo. Tap to react`} style={{ padding: 0, border: 0, background: 'transparent', cursor: 'pointer' }}><ChatPhoto path={m.photo} /></button>}
+                  {m.text && <button type="button" onClick={() => setPicking(picking === m.id ? null : m.id)} aria-label={`${mine ? 'You' : who?.name}: ${m.text}. Tap to react`} style={{ textAlign: 'left', padding: '6px 10px', border: 0, borderRadius: 0, background: mine ? 'var(--pink)' : 'var(--cream)', boxShadow: `var(--ring-2), 0 4px 0 0 ${INK}`, fontSize: '16px', lineHeight: '20px', fontWeight: 500, color: INK, cursor: 'pointer', wordBreak: 'break-word' }}>{m.text}</button>}
                   {counts.length > 0 && (
                     <div style={{ display: 'flex', gap: '8px', paddingTop: '2px' }}>
                       {counts.map((r) => <button key={r.k} type="button" aria-pressed={r.me} onClick={() => toggleReaction(m, r.k)} style={{ height: '22px', display: 'flex', alignItems: 'center', gap: '4px', padding: '0 6px', border: 0, borderRadius: 0, background: r.me ? '#FCDCE6' : 'var(--cream)', boxShadow: 'var(--ring-2)', color: INK, cursor: 'pointer' }}><ReactIcon k={r.k} size={14} /><Digits value={r.n} z={2} /></button>)}
@@ -250,9 +277,18 @@ export function Chat({ onClose, embedded = false }: { onClose?: () => void; embe
             );
           })}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <label class="px-field" style={{ flex: '1 1 auto', height: '44px' }}>
-            <input type="text" maxLength={80} placeholder="Say something to your circle…" value={draft} enterKeyHint="send" onInput={(e) => setDraft((e.target as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === 'Enter') void send(); }} />
+        {sending && <p role="status" style={{ margin: 0, fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink-2)' }}>{sending}</p>}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {cloud.privateChats && (
+            <>
+              <button type="button" class="px-icon-btn" aria-label="Send a photo" disabled={!cloud.circle || !!sending} onClick={() => file.current?.click()} style={{ flex: 'none', width: '44px', height: '44px' }}>
+                <svg width="27" height="21" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><path fill={INK} d="M0 0h9v1H0zM0 6h9v1H0zM0 1h1v5H0zM8 1h1v5H8zM1 4h1v1H1zM1 5h3v1H1zM2 3h1v1H2zM3 4h1v1H3zM4 3h2v1H4zM3 2h1v1H3z" /><path fill="#E98AA8" d="M5 1h2v2H5z" /></svg>
+              </button>
+              <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; (e.target as HTMLInputElement).value = ''; void sendPhoto(f); }} />
+            </>
+          )}
+          <label class="px-field" style={{ flex: '1 1 auto', minWidth: 0, height: '44px' }}>
+            <input type="text" maxLength={300} placeholder={friend ? `Message ${friend.name}…` : 'Say something to your circle…'} value={draft} enterKeyHint="send" onInput={(e) => setDraft((e.target as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === 'Enter') void send(); }} />
           </label>
           <button type="button" class="px-btn pink" disabled={!draft.trim() || !cloud.circle} onPointerDown={(e) => e.preventDefault()} onClick={send} style={{ height: '44px', padding: '0 16px', fontSize: '16px' }}>Send</button>
         </div>

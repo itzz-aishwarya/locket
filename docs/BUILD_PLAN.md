@@ -97,7 +97,7 @@ Each milestone ends with something you can play on a phone.
 
 # Version 2 — the portrait hideout (approved 2026-12-10)
 
-Status: **V2-M1 and V2-M2 built** (portrait shell, tabs, garden in portrait; shipped together so nothing the circle uses breaks). Next: V2-M3 (Chat: private chats and photos).
+Status: **V2-M1, V2-M2 and V2-M3 built.** Portrait shell, tabs and garden; any screen size. Chat: list, private chats, photos (switch on once `003_v2.sql` has run; until then the group chat works as before). Next: V2-M4 (Heartbeat polaroids; its tables are already in `003_v2.sql`).
 
 Source of truth: `PRODUCT_BRAINSTORM.md` decisions 61–69 and the design canvas page **V2 · Hideout** (prototype + one artboard per screen). Same stack (TypeScript, Vite, Phaser 3, Preact, Supabase, GitHub Pages); same accounts, circle, invite link, avatar and garden game data.
 
