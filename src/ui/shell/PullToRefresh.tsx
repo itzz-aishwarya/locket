@@ -1,12 +1,11 @@
-// Pull to refresh (the app has no browser reload button on a Home Screen phone): pull down from the top of a home
-// screen and let go. Locket saves your garden, then reloads: the newest version of the app and fresh data.
+// Pull to refresh: pull down from the top of a home screen and let go to fetch that section again (your circle, the
+// chats) without restarting the app.
 import { useRef, useState } from 'preact/hooks';
-import { pushGarden } from '../../state/cloud';
 
 const PULL = 80; // screen px to pull before it refreshes
 
 /** Wraps a home screen. `enabled` is off where pulling down should scroll instead (an open conversation). */
-export function PullToRefresh({ enabled = true, children }: { enabled?: boolean; children: preact.ComponentChildren }) {
+export function PullToRefresh({ enabled = true, onRefresh, children }: { enabled?: boolean; onRefresh: () => Promise<void>; children: preact.ComponentChildren }) {
   const start = useRef<number | null>(null);
   const [pull, setPull] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -23,7 +22,7 @@ export function PullToRefresh({ enabled = true, children }: { enabled?: boolean;
     start.current = null;
     if (!go) { setPull(0); return; }
     setBusy(true);
-    try { await Promise.race([pushGarden(), new Promise((r) => setTimeout(r, 2500))]); } finally { location.reload(); }
+    try { await Promise.all([onRefresh(), new Promise((r) => setTimeout(r, 500))]); } finally { setBusy(false); setPull(0); }
   };
 
   const shown = busy ? 1 : Math.min(1, pull / PULL);
