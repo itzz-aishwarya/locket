@@ -32,27 +32,32 @@ export function LocketOverlay({ here, onClose, onPick }: { here: string | null; 
     const others = cloud.members.filter((m) => m.user_id !== cloud.me);
     return [{ user_id: cloud.me ?? 'me', name: profile?.name ?? 'You', look: profile!.look, joined_at: '', you: true }, ...others.map((m) => ({ ...m, you: false }))].slice(0, 6);
   }, [cloud.members, profile]);
-  const spot = (i: number) => ({ left: 25 + (i % 3) * 120, top: 230 + Math.floor(i / 3) * 190 }); // 3 per row
+  // Two per row in the middle of the open locket; an odd one out sits centred.
+  const spot = (i: number) => {
+    const lone = i === people.length - 1 && people.length % 2 === 1;
+    return { left: lone ? 145 : 75 + (i % 2) * 140, top: 196 + Math.floor(i / 2) * 156 };
+  };
+  const label = { padding: '4px 12px', background: 'var(--cream)', boxShadow: 'var(--ring-2), 0 4px 0 0 var(--ink)', color: 'var(--ink)' };
 
   return (
     <>
-      <div class="lk-dim" onClick={onClose} />
-      <button type="button" class="lk-in px-btn" aria-label="Close the locket" onClick={onClose} style={{ position: 'absolute', left: '12px', top: '52px', height: '40px', padding: '0 14px 0 10px', fontSize: '16px' }}>
+      <div class="lk-dim" onClick={onClose} style={{ background: 'rgba(40, 20, 36, 0.72)' }} />
+      <button type="button" class="lk-in px-btn" aria-label="Close the locket" onClick={onClose} style={{ position: 'absolute', left: '12px', top: 'calc(var(--top-shift, 0px) + 50px)', height: '44px', padding: '0 14px 0 10px', fontSize: '16px' }}>
         <Svg html={arrowLSvg} /><span>Back</span>
       </button>
       {!open && (
         <>
-          <div aria-hidden="true" style={{ position: 'absolute', left: '189px', top: '100px', width: '12px', height: '124px', background: `url(${asset('chain.png')}) 0 0 / 12px 16px repeat-y`, imageRendering: 'pixelated' }} />
-          <button type="button" aria-label="Open your locket" onClick={crack} class={shake ? 'lk-shake' : ''} style={{ position: 'absolute', left: '115px', top: '220px', width: '160px', height: '176px', padding: 0, border: 0, background: 'transparent', cursor: 'pointer' }}>
-            <img src={asset('locket_closed.png')} alt="" style={{ width: '160px', height: '176px', imageRendering: 'pixelated', display: 'block' }} />
+          <div aria-hidden="true" style={{ position: 'absolute', left: '189px', top: 'calc(var(--top-shift, 0px) + 104px)', width: '12px', height: 'calc(196px - var(--top-shift, 0px))', background: `url(${asset('chain.png')}) 0 0 / 12px 16px repeat-y`, imageRendering: 'pixelated' }} />
+          <button type="button" aria-label="Open your locket" onClick={crack} class={shake ? 'lk-shake' : ''} style={{ position: 'absolute', left: '85px', top: '290px', width: '220px', height: '242px', padding: 0, border: 0, background: 'transparent', cursor: 'pointer' }}>
+            <img src={asset('locket_closed.png')} alt="" style={{ width: '220px', height: '242px', imageRendering: 'pixelated', display: 'block' }} />
           </button>
-          <p class="lk-tap on-scene-ink" style={{ position: 'absolute', left: 0, top: '420px', width: '390px', margin: 0, textAlign: 'center', fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Tap to open your locket</p>
+          <p class="lk-tap" style={{ position: 'absolute', left: '40px', top: '566px', width: '310px', boxSizing: 'border-box', margin: 0, ...label, textAlign: 'center', fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Tap to open your locket</p>
         </>
       )}
       {open && (
         <>
-          <img class="lk-hl" src={asset('locket_half_l.png')} alt="" aria-hidden="true" style={{ position: 'absolute', left: '-40px', top: '120px', width: '84px', height: '152px', imageRendering: 'pixelated' }} />
-          <img class="lk-hr" src={asset('locket_half_r.png')} alt="" aria-hidden="true" style={{ position: 'absolute', left: '342px', top: '120px', width: '88px', height: '152px', imageRendering: 'pixelated' }} />
+          <img class="lk-hl" src={asset('locket_half_l.png')} alt="" aria-hidden="true" style={{ position: 'absolute', left: '-6px', top: '250px', width: '84px', height: '152px', imageRendering: 'pixelated' }} />
+          <img class="lk-hr" src={asset('locket_half_r.png')} alt="" aria-hidden="true" style={{ position: 'absolute', left: '310px', top: '250px', width: '88px', height: '152px', imageRendering: 'pixelated' }} />
           {people.map((m, i) => {
             const isHere = m.you ? here === null : here === m.user_id;
             const frame = isHere ? '#E98AA8' : '#C4873E';
@@ -66,16 +71,16 @@ export function LocketOverlay({ here, onClose, onPick }: { here: string | null; 
                   )}
                   {m.you && <span style={{ position: 'absolute', left: '4px', top: '4px', padding: '2px 6px', background: 'var(--pink)', fontSize: '12px', lineHeight: '16px', fontWeight: 700 }}>Home</span>}
                 </span>
-                <span class="on-scene-ink" style={{ fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>{m.name}</span>
+                <span style={{ ...label, padding: '1px 10px', fontSize: '15px', lineHeight: '20px', fontWeight: 700, maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</span>
               </button>
             );
           })}
           {people.length === 1 && (
-            <p class="on-scene-ink" style={{ position: 'absolute', left: '24px', top: '420px', width: '342px', margin: 0, textAlign: 'center', fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>
+            <p style={{ position: 'absolute', left: '40px', top: '372px', width: '310px', boxSizing: 'border-box', margin: 0, textAlign: 'center', ...label, fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>
               {cloud.owner ? 'Your circle is empty for now · send your invite link to friends' : 'Your friends will appear here'}
             </p>
           )}
-          <p class="lk-tap on-scene-ink" style={{ position: 'absolute', left: '24px', top: '640px', width: '342px', margin: 0, textAlign: 'center', fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>Tap a friend to visit their garden. Tap yourself to go home.</p>
+          <p class="lk-tap" style={{ position: 'absolute', left: '40px', top: '680px', width: '310px', boxSizing: 'border-box', margin: 0, textAlign: 'center', ...label, fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>Tap a friend to visit their garden. Tap yourself to go home.</p>
         </>
       )}
     </>

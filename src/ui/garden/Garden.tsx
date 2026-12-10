@@ -84,7 +84,7 @@ export function Garden({ onExit }: { onExit: () => void }) {
         {panel === 'board' && <Leaderboard onClose={() => setPanel(null)} />}
         {gift && !visiting && <GiftDialog onClaimed={(n, label) => { setGift(false); if (n > 0) coins(n); else say(`You got ${label}!`); }} />}
       </div>
-      {!busy && <Joystick />}
+      {!busy && !panel && !shop && unlock === null && <Joystick />}
       <CropFlies flies={flies} />
       {bursts.map((b) => <CoinBurst key={b.id} amount={b.amount} />)}
       {toast && <div class="px-toast lk-pop-in" role="status" style={{ pointerEvents: 'none' }}>{toast}</div>}
