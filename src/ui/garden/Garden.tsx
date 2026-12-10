@@ -2,24 +2,25 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { emit, on } from '../../game/bridge';
 import { friendGarden, type Member } from '../../state/cloud';
 import { bagCount, type Game, getGame, giftWaiting } from '../../state/game';
+import { SeedPicker } from './SeedPicker';
 import { GiftDialog, UnlockDialog } from './Dialogs';
 import { CoinBurst, CropFlies, type Fly } from './Effects';
 import { Leaderboard, LocketOverlay, VisitHud } from './Friends';
-import { Hud, Joystick } from './Hud';
+import { Hud } from './Hud';
 import { Shop } from './Shop';
 
 type ShopTab = 'sell' | 'seeds' | 'decor';
 type Panel = 'locket' | 'board' | null;
 
-/** Everything drawn over the garden (a game in the Games tab): top bar, joystick, gift, unlock, shop, locket visits,
+/** Everything drawn over the garden (a game in the Games tab): top bar, gift, unlock, shop, locket visits,
  *  leaderboard, toasts and animations. Back returns to Locket. */
 export function Garden({ onExit }: { onExit: () => void }) {
   const [gift, setGift] = useState(() => giftWaiting(getGame()));
   const [unlock, setUnlock] = useState<number | null>(null);
+  const [seedPlot, setSeedPlot] = useState<number | null>(null);
   const [shop, setShop] = useState<ShopTab | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [visiting, setVisiting] = useState<Member | null>(null);
-  const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState('');
   const [bursts, setBursts] = useState<{ id: number; amount: number }[]>([]);
   const [flies, setFlies] = useState<Fly[]>([]);
@@ -55,7 +56,7 @@ export function Garden({ onExit }: { onExit: () => void }) {
       on('toast', say),
       on('unlockAsk', (i) => setUnlock(i)),
       on('openShop', (tab) => setShop(tab)),
-      on('busy', setBusy),
+      on('pickSeed', (i) => setSeedPlot(i)),
       on('cropFly', (f) => {
         const id = ++ids.current;
         setFlies((fs) => [...fs, { id, ...f, crop: f.crop as Fly['crop'] }]);
@@ -79,12 +80,12 @@ export function Garden({ onExit }: { onExit: () => void }) {
       </div>
       <div class="stage-mid">
         {unlock !== null && <UnlockDialog plot={unlock} onClose={() => setUnlock(null)} onUnlocked={() => { setUnlock(null); say('Plot unlocked! 9 new spots to grow'); }} />}
+        {seedPlot !== null && <SeedPicker plot={seedPlot} onClose={() => setSeedPlot(null)} toast={say} onShop={() => { setSeedPlot(null); setShop('seeds'); }} />}
         {shop && <Shop initial={shop} onClose={() => setShop(null)} onCoins={coins} toast={say} />}
         {panel === 'locket' && <LocketOverlay here={visiting?.user_id ?? null} onClose={() => setPanel(null)} onPick={go} />}
         {panel === 'board' && <Leaderboard onClose={() => setPanel(null)} />}
         {gift && !visiting && <GiftDialog onClaimed={(n, label) => { setGift(false); if (n > 0) coins(n); else say(`You got ${label}!`); }} />}
       </div>
-      {!busy && !panel && !shop && unlock === null && <Joystick />}
       <CropFlies flies={flies} />
       {bursts.map((b) => <CoinBurst key={b.id} amount={b.amount} />)}
       {toast && <div class="px-toast lk-pop-in" role="status" style={{ pointerEvents: 'none' }}>{toast}</div>}
