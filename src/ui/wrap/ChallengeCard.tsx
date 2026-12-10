@@ -5,6 +5,8 @@ import { readCoop } from '../../wrap/coop';
 import { readInvite } from '../../wrap/race';
 import { openWrap } from '../../wrap/nav';
 import { WrapPoster } from './WrapPoster';
+import { miniGame } from '../../games/registry';
+import { openGameRoom, readGameInvite } from '../../games/invite';
 
 /** The poster's finished moment (with your own avatar), shrunk to a strip across the card. */
 const Banner = () => (
@@ -13,10 +15,27 @@ const Banner = () => (
   </div>
 );
 
-export const isGameCard = (text: string) => !!(readChallenge(text) || readInvite(text) || readCoop(text));
+export const isGameCard = (text: string) => !!(readChallenge(text) || readInvite(text) || readCoop(text) || readGameInvite(text));
 
 /** Null when the message isn't a challenge or a race invite (the chat shows it as text). */
 export function ChallengeCard({ text, msg, mine, from, thread }: { text: string; msg: number; mine: boolean; from: string; thread: string }) {
+  // a small game's live room (Sweet Rally, Memory Locket…): Join opens the game straight into it
+  const gi = readGameInvite(text), g = gi && miniGame(gi.game);
+  if (gi && g) {
+    const { Poster, META } = g;
+    return (
+      <div style={{ width: '240px', background: 'var(--cream)', boxShadow: 'var(--ring-4), 0 6px 0 0 var(--ink)' }}>
+        <div aria-hidden="true" style={{ height: '64px', overflow: 'hidden', background: '#FCDCE6' }}>
+          <div style={{ width: '350px', height: '200px', transform: 'translateY(-58px) scale(0.6857)', transformOrigin: '0 0' }}><Poster /></div>
+        </div>
+        <div style={{ padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <b style={{ fontSize: '16px', lineHeight: '20px' }}>{mine ? 'Your' : `${from}'s`} {META.name} room</b>
+          <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' }}>{text.replace(/\s*\[join:\w+:\w+\]\s*$/, '')}</span>
+          <button type="button" class="px-btn pink" onClick={() => openGameRoom(gi.game, gi.room)} style={{ height: '40px', fontSize: '16px' }}>{mine ? 'Back to the room' : 'Join'}</button>
+        </div>
+      </div>
+    );
+  }
   const co = readCoop(text), clv = co && levelById(co.level);
   if (co && clv) return (
     <div style={{ width: '240px', background: 'var(--cream)', boxShadow: 'var(--ring-4), 0 6px 0 0 var(--ink)' }}>

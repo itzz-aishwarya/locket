@@ -29,7 +29,7 @@ async function chatAlert(id: number) {
   const to = m.to_user ? [m.to_user] : (members ?? []).map((x) => x.user_id).filter((u) => u !== m.user_id);
   if (!to.length) return Response.json({ sent: 0 });
   const { data: subs } = await db.from('push_subs').select('user_id, subscription').in('user_id', to);
-  const text = (m.text as string).replace(/\s*\[(wrap|race|coop):[\w-]+:[\w-]+\]\s*$/, '') || (m.photo ? '📷 Sent a photo' : '');
+  const text = (m.text as string).replace(/\s*\[(wrap|race|coop|join):[\w-]+:[\w-]+\]\s*$/, '') || (m.photo ? '📷 Sent a photo' : '');
   const thread = m.to_user ? m.user_id : 'group';
   const msg = { title: m.to_user ? from : `${from} · Our circle`, body: text, tag: `chat-${thread}`, open: `chat:${thread}` };
   let sent = 0;

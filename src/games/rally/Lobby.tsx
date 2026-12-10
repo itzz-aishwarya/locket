@@ -21,7 +21,7 @@ export function LiveScreen({ room, host, kart, track, look, onExit, say }: { roo
   useEffect(() => {
     const a = joinRoom(room, host, kart, track, setSt);
     api.current = a;
-    if (host) void sendMessage(inviteText(TRACKS[track].title), 'group').then((ok) => say(ok ? 'Invite sent to the group chat!' : "Couldn't post the invite, but friends can still join from Games."));
+    if (host) void sendMessage(inviteText(TRACKS[track].title, room), 'group').then((ok) => say(ok ? 'Invite sent to the group chat!' : "Couldn't post the invite, but friends can still join from Games."));
     return () => a.leave();
   }, [room]);
   const me = cloud.me ?? 'me';
@@ -152,7 +152,7 @@ export function LobbyView({ st, api, host, me, lookOf, onExit, say }: { st: Room
             <button key={label} type="button" class="px-icon-btn" aria-label={`Send ${label}`} onClick={() => { play('tap'); api.react(k); }} style={{ width: '54px', height: '40px', boxShadow: 'var(--ring-2), 0 4px 0 0 var(--ink)' }}><Icon g={g} px={3} c={c} /></button>
           ))}
         </div>
-        {host && <button type="button" onClick={() => void sendMessage(inviteText(TRACKS[st.track].title), 'group').then((ok) => say(ok ? 'Invite sent again!' : "Couldn't send the invite."))}
+        {host && <button type="button" onClick={() => void sendMessage(inviteText(TRACKS[st.track].title, st.room), 'group').then((ok) => say(ok ? 'Invite sent again!' : "Couldn't send the invite."))}
           style={{ alignSelf: 'center', padding: '4px', border: 0, background: 'none', fontFamily: 'inherit', fontWeight: 700, fontSize: '15px', color: '#C94E7C', textDecoration: 'underline', cursor: 'pointer' }}>Invite the group again</button>}
       </div>
       <div style={{ flex: 'none', padding: '10px 16px 12px' }}>

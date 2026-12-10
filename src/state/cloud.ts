@@ -179,7 +179,7 @@ async function watchUnread() {
       if (viewing === t && !document.hidden) { markChatSeen(t); return; }
       setUnread({ ...cloud.unread, [t]: (cloud.unread[t] ?? 0) + 1 });
       const from = cloud.members.find((x) => x.user_id === m.user_id)?.name ?? 'A friend';
-      set({ incoming: { thread: t, by: m.user_id, from, text: m.text.replace(/\s*\[(wrap|race|coop):[\w-]+:[\w-]+\]\s*$/, '') || (m.photo ? 'Sent a photo' : ''), at: Date.now() } });
+      set({ incoming: { thread: t, by: m.user_id, from, text: m.text.replace(/\s*\[(wrap|race|coop|join):[\w-]+:[\w-]+\]\s*$/, '') || (m.photo ? 'Sent a photo' : ''), at: Date.now() } });
     })
     .subscribe();
 }

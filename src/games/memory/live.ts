@@ -4,6 +4,7 @@
 // show the same thing. A circle-wide channel lists the duels waiting for a second player.
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { useEffect, useState } from 'preact/hooks';
+import { inviteTag } from '../invite';
 import { supabase } from '../../lib/supabase';
 import { getCloud } from '../../state/cloud';
 import { deal, isSize, type SizeId } from './engine';
@@ -39,7 +40,7 @@ const CODE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 /** A short room code that reads well in the chat (no 0/O or 1/I). */
 export const newRoom = () => Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join('');
 export const cleanRoom = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-export const inviteText = (room: string) => `🎴 Duel me in Memory Locket! Open Games › Memory Locket › Join, room ${room}`;
+export const inviteText = (room: string) => `🎴 Duel me in Memory Locket! Room ${room} ${inviteTag('memory', room)}`;
 
 const emptyBoard = (size: SizeId): Board => ({ round: 0, phase: 'lobby', size, deck: [], up: [], owner: [], turn: 0, scores: [0, 0], guest: '', seq: 0 });
 
