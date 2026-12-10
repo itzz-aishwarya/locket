@@ -2,7 +2,8 @@
 // even longer. When the app opens or comes back to the front, ask for the latest page and reload if it changed.
 const current = () => document.querySelector<HTMLScriptElement>('script[type="module"][src*="/assets/index-"]')?.src.split('/').pop();
 
-async function check() {
+/** Looks for a newer version of the app and reloads into it (also when you pull to refresh). */
+export async function check() {
   try {
     // 'reload' also refreshes the phone's saved copy of the page, so the reload below gets the new one, not the old
     await fetch(import.meta.env.BASE_URL, { cache: 'reload' }).catch(() => null);
