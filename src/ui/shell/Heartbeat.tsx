@@ -204,29 +204,24 @@ export function NewPolaroid({ onClose, onPosted }: { onClose: () => void; onPost
           <h2 id="new-polaroid-title" style={{ margin: 0, flex: '1 1 auto', fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>New polaroid</h2>
           <button type="button" class="px-icon-btn" aria-label="Close" disabled={busy} onClick={close} style={{ width: '40px', height: '40px' }}><Cross /></button>
         </div>
-        {/* The polaroid as it will look on the board */}
-        <button type="button" onClick={() => gallery.current?.click()} disabled={busy} aria-label={preview ? 'Your photo. Tap to choose another' : 'Choose a photo'}
-          style={{ width: '200px', display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 10px 14px', border: 0, borderRadius: 0, background: '#FFFFFF', boxShadow: 'var(--ring-2), 0 6px 0 0 rgba(90,58,87,.35)', transform: 'rotate(-2deg)', fontFamily: 'inherit', color: INK, textAlign: 'left', cursor: busy ? 'default' : 'pointer' }}>
+        {/* The polaroid as it will look on the board; you write the caption right on it */}
+        <div style={{ width: '200px', display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 10px 8px', background: '#FFFFFF', boxShadow: 'var(--ring-2), 0 6px 0 0 rgba(90,58,87,.35)', transform: 'rotate(-2deg)', boxSizing: 'border-box' }}>
           {preview
-            ? <img src={preview} alt="" style={{ width: '180px', height: '180px', display: 'block', objectFit: 'cover' }} />
-            : <span style={{ width: '180px', height: '180px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px', background: '#F1E6EE' }}><PixelIcon {...ICONS.camera} px={4} /><b style={{ fontSize: '13px', lineHeight: '16px', color: 'var(--ink-2)' }}>Pick a photo</b></span>}
-          <span style={{ minHeight: '34px', fontSize: '13px', lineHeight: '17px', fontWeight: 600, wordBreak: 'break-word', color: caption ? INK : 'var(--ink-2)' }}>{caption || 'Your caption'}</span>
-        </button>
+            ? <img src={preview} alt="Your photo" style={{ width: '180px', height: '180px', display: 'block', objectFit: 'cover' }} />
+            : <span style={{ width: '180px', height: '180px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px', background: '#F1E6EE' }}><PixelIcon {...ICONS.camera} px={4} /><b style={{ fontSize: '13px', lineHeight: '16px', color: 'var(--ink-2)', textAlign: 'center' }}>Take or choose a photo below</b></span>}
+          {/* 16 px text: smaller makes iPhones zoom the page in when you start typing */}
+          <textarea aria-label="Caption" rows={2} maxLength={CAPTION_MAX} placeholder="Write a caption…" value={caption} disabled={busy} enterkeyhint="done"
+            onInput={(e) => setCaption((e.target as HTMLTextAreaElement).value.replace(/\n/g, ' ').slice(0, CAPTION_MAX))}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }}
+            style={{ width: '100%', height: '42px', margin: 0, padding: '2px 0', border: 0, borderBottom: '2px dashed #E2D2DF', borderRadius: 0, outline: 'none', resize: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: '16px', lineHeight: '19px', fontWeight: 600, color: INK, boxSizing: 'border-box' }} />
+          <span style={{ alignSelf: 'flex-end', display: 'flex' }} aria-label={`${caption.length} of ${CAPTION_MAX} characters`}><Digits value={`${caption.length}/${CAPTION_MAX}`} z={2} /></span>
+        </div>
         <div style={{ alignSelf: 'stretch', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '14px' }}>
           <button type="button" class="px-btn" disabled={busy} onClick={() => camera.current?.click()} style={small}><PixelIcon {...ICONS.camera} px={2} /><span>Take photo</span></button>
           <button type="button" class="px-btn" disabled={busy} onClick={() => gallery.current?.click()} style={small}><Gallery /><span>Choose photo</span></button>
         </div>
         <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={pick} />
         <input ref={gallery} type="file" accept="image/*" hidden onChange={pick} />
-        <div style={{ alignSelf: 'stretch', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <label class="px-field" style={{ height: '44px' }}>
-            <input type="text" aria-label="Caption" maxLength={CAPTION_MAX} placeholder="Add a caption…" value={caption} disabled={busy} enterKeyHint="done"
-              onInput={(e) => setCaption((e.target as HTMLInputElement).value.slice(0, CAPTION_MAX))} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
-          </label>
-          <span style={{ alignSelf: 'flex-end', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink-2)' }} aria-label={`${caption.length} of ${CAPTION_MAX} characters`}>
-            <Digits value={`${caption.length}/${CAPTION_MAX}`} z={2} />
-          </span>
-        </div>
         {error && <p role="alert" style={{ margin: 0, fontSize: '14px', lineHeight: '18px', fontWeight: 700, color: 'var(--pink-dark)', textAlign: 'center' }}>{error}</p>}
         {!cloud.circle && <p role="status" style={{ margin: 0, ...note, textAlign: 'center' }}>Can’t reach your circle right now.</p>}
         <button type="button" class="px-btn pink" disabled={!file || busy || !cloud.circle} onClick={share} style={{ alignSelf: 'stretch', height: '48px', fontSize: '18px', justifyContent: 'center' }}>
