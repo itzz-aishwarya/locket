@@ -107,6 +107,7 @@ export function record(id: string, moves: number) {
 }
 export const stars = (p: Puzzle) => { const m = best(p.id); return m === undefined ? 0 : starsFor(m, p.par); };
 export const totalStars = () => ALL_LEVELS.reduce((n, l) => n + stars(l), 0);
+export const levelsDone = () => ALL_LEVELS.filter((l) => best(l.id) !== undefined).length;
 /** A world opens once every level of the world before it is finished (stars don't matter). */
 export const worldOpen = (w: World) => w.n === 1 || WORLDS[w.n - 2].levels.every((l) => best(l.id) !== undefined);
 /** A level opens when its world is open and the level before it is solved. */
