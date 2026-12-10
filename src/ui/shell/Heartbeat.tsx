@@ -1,6 +1,7 @@
 // Heartbeat (V2-M4, decisions 62–63): the circle's polaroid board on the home tab, posting a new polaroid,
 // and one polaroid opened large with its reactions. The board lives inside Home's scrolling section; the
 // sheets are drawn by Home above everything else (so they don't scroll with the board).
+import { play } from '../../lib/sound';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import type { Look } from '../../avatar/catalog';
@@ -69,7 +70,7 @@ function PostPhoto({ path, size }: { path: string; size: number }) {
 }
 
 // ---------- the board's data ----------
-export type Board = { posts: Post[]; loaded: boolean; error?: string; reload: () => void };
+export type Board = { posts: Post[]; loaded: boolean; error?: string; reload: () => void; react: (p: Post, k: Reaction) => Promise<string | null> };
 
 /** The circle's polaroids, kept live while the Heartbeat tab is showing. `fresh` (pull to refresh) loads them again. */
 export function useBoard(active: boolean, fresh: number): Board {
@@ -89,7 +90,21 @@ export function useBoard(active: boolean, fresh: number): Board {
     const every = setInterval(() => tick((n) => n + 1), 60_000); // "now" becomes "1m"
     return () => { on = false; clearTimeout(timer); clearInterval(every); stop(); };
   }, [active, cloud.circle, fresh]);
-  return { posts, loaded, error, reload: () => load.current() };
+  // A reaction shows the moment you tap; it's saved in the background and put back if saving fails.
+  const react = async (p: Post, k: Reaction) => {
+    const me = cloud.me;
+    if (!me) return 'Can’t reach your circle right now.';
+    const mine = p.reactions.some((r) => r.user_id === me && r.kind === k);
+    const flip = (list: Post[]) => list.map((x) => (x.id !== p.id ? x : {
+      ...x, reactions: mine ? x.reactions.filter((r) => !(r.user_id === me && r.kind === k)) : [...x.reactions, { user_id: me, kind: k }],
+    }));
+    setPosts(flip);
+    play('tap');
+    const err = await togglePostReaction(p, k, mine);
+    if (err) load.current();
+    return err;
+  };
+  return { posts, loaded, error, reload: () => load.current(), react };
 }
 
 // ---------- the board ----------
@@ -133,7 +148,7 @@ export function PolaroidBoard({ board, onOpen, onNew }: { board: Board; onOpen: 
   return (
     <div class="lk-in" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', alignItems: 'start', gap: '22px 14px', padding: '4px 22px 0' }}>
       {board.posts.map((p, i) => {
-        const w = who(p.user_id), n = p.reactions.length, mine = p.reactions.some((r) => r.user_id === cloud.me);
+        const w = who(p.user_id), n = p.reactions.length;
         // Scattered: the right-hand column sits a little lower, and every polaroid leans its own way.
         return (
           <button key={p.id} type="button" onClick={() => onOpen(p.id)} aria-label={`${w.me ? 'Your' : `${w.name}’s`} polaroid${p.caption ? `: ${p.caption}` : ''}, ${ago(p.created_at)}. Open`}
@@ -143,8 +158,19 @@ export function PolaroidBoard({ board, onOpen, onNew }: { board: Board; onOpen: 
             <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Face look={w.look} size={20} />
               <span style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '11px', lineHeight: '14px', fontWeight: 700, color: 'var(--ink-2)' }}>{w.name} · {ago(p.created_at)}</span>
-              {n > 0 && <span style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: '3px', padding: '1px 4px', background: mine ? '#FCDCE6' : 'var(--cream)', boxShadow: 'var(--ring-2)' }}><ReactIcon k="heart" size={10} /><Digits value={n} z={1} /></span>}
             </span>
+            {n > 0 && (
+              <span aria-label={`${n} reaction${n > 1 ? 's' : ''}`} style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                {KINDS.filter((k) => p.reactions.some((r) => r.kind === k)).map((k) => {
+                  const by = p.reactions.filter((r) => r.kind === k);
+                  return (
+                    <span key={k} style={{ display: 'flex', alignItems: 'center', gap: '3px', padding: '2px 4px', background: by.some((r) => r.user_id === cloud.me) ? '#FCDCE6' : 'var(--cream)', boxShadow: 'var(--ring-2)' }}>
+                      <ReactIcon k={k} size={12} /><Digits value={by.length} z={1} />
+                    </span>
+                  );
+                })}
+              </span>
+            )}
           </button>
         );
       })}
@@ -234,7 +260,7 @@ export function NewPolaroid({ onClose, onPosted }: { onClose: () => void; onPost
 
 // ---------- one polaroid, opened ----------
 /** A polaroid large: the photo, caption, who and when, reactions to toggle, and Delete on your own. */
-export function PolaroidView({ post, onClose, onChanged, toast }: { post: Post; onClose: () => void; onChanged: () => void; toast: (m: string) => void }) {
+export function PolaroidView({ post, onClose, onChanged, onReact, toast }: { post: Post; onClose: () => void; onChanged: () => void; onReact: (k: Reaction) => Promise<string | null>; toast: (m: string) => void }) {
   const cloud = useCloud(), who = usePeople();
   const w = who(post.user_id);
   const [sure, setSure] = useState(false);
@@ -242,7 +268,7 @@ export function PolaroidView({ post, onClose, onChanged, toast }: { post: Post; 
   useEscape(onClose);
   useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 3000); return () => clearTimeout(t); }, [sure]);
 
-  const react = async (k: Reaction) => { await togglePostReaction(post, k); onChanged(); };
+  const react = async (k: Reaction) => { const err = await onReact(k); if (err) toast(`Couldn’t save that reaction: ${err}`); };
   const remove = async () => {
     if (!sure) { setSure(true); return; }
     setBusy(true);

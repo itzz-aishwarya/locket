@@ -57,13 +57,14 @@ export async function deletePost(p: Post): Promise<string | null> {
   return null;
 }
 
-/** Adds my reaction to a polaroid, or takes it back. */
-export async function togglePostReaction(p: Post, kind: Reaction) {
+/** Adds my reaction to a polaroid, or takes it back (`mine`: whether I had it before the tap). An error message, or null. */
+export async function togglePostReaction(p: Post, kind: Reaction, mine: boolean): Promise<string | null> {
   const { circle, me } = getCloud();
-  if (!supabase || !circle || !me) return;
-  const mine = p.reactions.some((r) => r.user_id === me && r.kind === kind);
-  if (mine) await supabase.from('post_reactions').delete().match({ post_id: p.id, user_id: me, kind });
-  else await supabase.from('post_reactions').insert({ post_id: p.id, user_id: me, kind, circle_id: circle });
+  if (!supabase || !circle || !me) return 'Can’t reach your circle right now.';
+  const { error } = mine
+    ? await supabase.from('post_reactions').delete().match({ post_id: p.id, user_id: me, kind })
+    : await supabase.from('post_reactions').insert({ post_id: p.id, user_id: me, kind, circle_id: circle });
+  return error && error.code !== '23505' ? error.message : null; // 23505: it was already there
 }
 
 /** How long ago, in a polaroid's few characters: now, 5m, 2h, 3d, then the date. */

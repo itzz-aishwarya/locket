@@ -171,7 +171,7 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, openThread }: Pro
       </nav>}
 
       {tab === 'heartbeat' && polaroid === 'new' && <NewPolaroid onClose={() => setPolaroid(null)} onPosted={() => { setPolaroid(null); board.reload(); say('Shared with your circle'); }} />}
-      {tab === 'heartbeat' && viewing && <PolaroidView post={viewing} onClose={() => setPolaroid(null)} onChanged={board.reload} toast={say} />}
+      {tab === 'heartbeat' && viewing && <PolaroidView post={viewing} onClose={() => setPolaroid(null)} onChanged={board.reload} onReact={(k) => board.react(viewing, k)} toast={say} />}
       {panel === 'invite' && <InviteDialog onClose={() => setPanel(null)} toast={say} />}
       {panel === 'code' && <CodeDialog onClose={() => setPanel(null)} onDone={() => { setPanel(null); say(`Welcome back, ${profile?.name ?? 'friend'}!`); }} />}
       {cloud.status === 'needs-invite' && !inviteNoteSeen && !panel && <NeedsInvite onClose={() => setInviteNoteSeen(true)} onCode={() => { setInviteNoteSeen(true); setPanel('code'); }} />}
