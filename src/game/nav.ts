@@ -3,15 +3,18 @@
 import { PLOTS, WORLD_H, WORLD_W } from '../constants';
 
 const C = 8;
-const GW = WORLD_W / C;
-const GH = WORLD_H / C;
+// whole cells: the portrait garden (390 × 844) isn't a multiple of 8, and a fractional width skews every row of the grid
+const GW = Math.ceil(WORLD_W / C);
+const GH = Math.ceil(WORLD_H / C);
 
 export type Rect = [number, number, number, number];
 /** Trees (frames of trees_portrait.png): world x of the trunk, world y where it meets the ground, the frame's trunk row (art px). */
 export const TREES: [number, number, number, number][] = [[0, 34, 766, 28], [1, 356, 752, 30], [2, 334, 842, 30], [3, 14, 846, 32]];
 const rects: Rect[] = [
   [0, 0, WORLD_W, 204], // the cottage, the pond and the area under the top bar
-  [0, 0, 4, WORLD_H], [WORLD_W - 4, 0, WORLD_W, WORLD_H], [0, WORLD_H - 14, WORLD_W, WORLD_H], // edges
+  [24, 0, 176, 220], // the cottage and its flower pot reach a little lower
+  // edges: wide enough that all of you stays on screen (you're about 34 px wide, standing on your feet)
+  [0, 0, 20, WORLD_H], [WORLD_W - 20, 0, WORLD_W, WORLD_H], [0, WORLD_H - 14, WORLD_W, WORLD_H],
   ...PLOTS.map((p): Rect => [p.x + 2, p.y + 2, p.x + 110, p.y + 110]),
   ...TREES.map(([, x, y]): Rect => [x - 10, y - 12, x + 10, y + 4]), // trunks
 ];
