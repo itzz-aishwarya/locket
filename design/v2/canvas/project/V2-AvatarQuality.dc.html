@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Detailed avatar sample</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 844px; height: 560px; box-sizing: border-box; padding: 28px 32px; display: flex; flex-direction: column; gap: 18px; background: #FCEFF3; font-family: 'Pixelify Sans', sans-serif; color: #5A3A57;">
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700;">Detailed app avatar · sample</h1>
+<p style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 500; color: #765473;">Your default look (pink pigtails, sparkly brown eyes, mint frock), drawn at 4× the pixels for the home screen, profile and polaroids.</p>
+</div>
+<div style="flex: 1 1 auto; display: flex; gap: 20px;">
+<div style="width: 236px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 8px 0 0 #5A3A57;">
+<div style="height: 300px; display: flex; align-items: flex-end;"><dc-import name="V2-Avatar" who="Mira" vb="0 0 34 50" w="204" h="300" hint-size="204px,300px"></dc-import></div>
+<b style="font-size: 16px; line-height: 20px;">Now · 32 × 48</b>
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #765473; text-align: center;">Stays inside the garden game</span>
+</div>
+<div style="width: 236px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 8px 0 0 #E98AA8;">
+<div style="height: 300px; display: flex; align-items: flex-end;"><img src="/_blob/0eb302ed854f2988973005e60771d37a" alt="Detailed avatar" style="width: 192px; height: 288px; display: block; image-rendering: pixelated;"></div>
+<b style="font-size: 16px; line-height: 20px;">Detailed · 64 × 96</b>
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #765473; text-align: center;">Home, profile, polaroids, chat</span>
+</div>
+<div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px;">
+<b style="font-size: 18px; line-height: 22px;">What's new</b>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 18px; font-weight: 500;">
+<span>· Round shading lit from the top left: warm highlights, soft purple shadows</span>
+<span>· Coloured inner outlines, ink only around the figure</span>
+<span>· Hair strands, a shine band and bows on the pigtails</span>
+<span>· Bigger eyes: lash line, dark-to-light iris, pupil, two highlights</span>
+<span>· Blush, a small smile, a shadow under the bangs</span>
+<span>· Puffed sleeves, collar, bow and buttons, skirt folds, lace hem, Mary Janes</span>
+</div>
+<b style="font-size: 14px; line-height: 18px; margin-top: 6px;">As a profile picture</b>
+<div style="display: flex; gap: 16px; align-items: center;">
+<div style="width: 72px; height: 72px; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><dc-import name="V2-Avatar" who="Mira" vb="6 3 22 22" w="72" h="72" hint-size="72px,72px"></dc-import></div>
+<div style="position: relative; width: 72px; height: 72px; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><img src="/_blob/0eb302ed854f2988973005e60771d37a" alt="" style="position: absolute; left: -24px; top: -15px; width: 120px; height: 180px; image-rendering: pixelated;"></div>
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #765473;">Now · Detailed</span>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":844,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

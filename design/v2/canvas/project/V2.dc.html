@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Locket V2 · prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #FCEFF3; font-family: 'Pixelify Sans', sans-serif; color: #5A3A57;">
+
+<sc-if value="{{shell}}" hint-placeholder-val="{{ true }}">
+
+<sc-if value="{{isHeartbeat}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 300px; background: linear-gradient(#C7E3F7 0%, #E8DDF4 70%, #FCEFF3 100%);"></div>
+<div style="position: absolute; left: 34px; top: 120px; width: 44px; height: 14px; background: #FFFFFF; box-shadow: 8px -6px 0 0 #FFFFFF, 18px 0 0 0 #FFFFFF;"></div>
+<div style="position: absolute; left: 290px; top: 98px; width: 36px; height: 12px; background: #FFFFFF; box-shadow: 8px -6px 0 0 #FFFFFF, 14px 0 0 0 #FFFFFF;"></div>
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; box-sizing: border-box; font-size: 14px; font-weight: 700; color: #5A3A57;"><span>9:41</span><span style="display: flex; gap: 6px; align-items: center;"><span style="width: 18px; height: 10px; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"></span><span style="width: 4px; height: 6px; background: #5A3A57;"></span></span></div>
+<div style="position: absolute; left: 0; top: 44px; width: 390px; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 20px; box-sizing: border-box;">
+<img src="{{locketSrc}}" alt="" style="width: 32px; height: 32px; image-rendering: pixelated;">
+<h1 style="margin: 0; flex: 1 1 auto; font-size: 26px; line-height: 32px; font-weight: 700;">Locket</h1>
+<button type="button" aria-label="Invite a friend" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 6px 0 0 #5A3A57; cursor: pointer;"><svg width="21" height="18" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M0 0h1v1H0zM1 0h1v1H1zM2 0h1v1H2zM3 0h1v1H3zM4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM0 1h1v1H0zM3 1h1v1H3zM6 1h1v1H6zM0 2h1v1H0zM1 2h1v1H1zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM5 2h1v1H5zM6 2h1v1H6zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5zM1 4h1v1H1zM3 4h1v1H3zM5 4h1v1H5zM1 5h1v1H1zM2 5h1v1H2zM3 5h1v1H3zM4 5h1v1H4zM5 5h1v1H5z"></path><path fill="#E98AA8" d="M1 1h1v1H1zM2 1h1v1H2zM4 1h1v1H4zM5 1h1v1H5z"></path><path fill="#FFFBF6" d="M2 3h1v1H2zM4 3h1v1H4zM2 4h1v1H2zM4 4h1v1H4z"></path></svg></button>
+</div>
+<div style="position: absolute; left: 30px; top: 252px; width: 112px; height: 12px; background: rgba(90,58,87,.18);"></div>
+<button type="button" aria-label="Edit your look" onClick="{{openEdit}}" style="position: absolute; left: 36px; top: 108px; padding: 0; border: 0; background: transparent; cursor: pointer;"><dc-import name="V2-Avatar" who="Mira" vb="0 0 34 50" w="102" h="150" hint-size="102px,150px"></dc-import></button>
+<div style="position: absolute; left: 160px; top: 116px; width: 210px; display: flex; flex-direction: column; gap: 10px;">
+<div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 14px; line-height: 18px; font-weight: 600; color: #765473;">Welcome home</span><span style="font-size: 24px; line-height: 28px; font-weight: 700;">Hi, Mira!</span></div>
+<button type="button" onClick="{{openEdit}}" style="align-self: flex-start; height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 6px 0 0 #5A3A57; font-family: inherit; font-size: 14px; font-weight: 700; color: #5A3A57; cursor: pointer;"><svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#E98AA8" d="M5 0h1v1H5zM4 1h1v1H4zM5 1h1v1H5zM3 2h1v1H3zM4 2h1v1H4zM2 3h1v1H2zM3 3h1v1H3zM1 4h1v1H1zM2 4h1v1H2zM1 5h1v1H1z"></path><path fill="#5A3A57" d="M6 0h1v1H6zM6 1h1v1H6zM0 5h1v1H0zM0 6h1v1H0zM1 6h1v1H1z"></path></svg><span>Edit look</span></button>
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<span style="font-size: 12px; line-height: 16px; font-weight: 700; color: #765473;">Your circle · 6</span>
+<div style="display: flex; gap: 6px;"><div style="width: 28px; height: 28px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><dc-import name="V2-Avatar" who="Ana" vb="6 3 22 22" w="28" h="28" hint-size="28px,28px"></dc-import></div><div style="width: 28px; height: 28px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><dc-import name="V2-Avatar" who="Bea" vb="6 3 22 22" w="28" h="28" hint-size="28px,28px"></dc-import></div><div style="width: 28px; height: 28px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><dc-import name="V2-Avatar" who="Cleo" vb="6 3 22 22" w="28" h="28" hint-size="28px,28px"></dc-import></div><div style="width: 28px; height: 28px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><dc-import name="V2-Avatar" who="Dani" vb="6 3 22 22" w="28" h="28" hint-size="28px,28px"></dc-import></div><div style="width: 28px; height: 28px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><dc-import name="V2-Avatar" who="Esha" vb="6 3 22 22" w="28" h="28" hint-size="28px,28px"></dc-import></div></div>
+</div>
+</div>
+<div style="position: absolute; left: 20px; top: 300px; width: 350px; display: flex; align-items: center; gap: 10px;">
+<svg width="21" height="18" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M1 0h1v1H1zM2 0h1v1H2zM4 0h1v1H4zM5 0h1v1H5zM0 1h1v1H0zM3 1h1v1H3zM6 1h1v1H6zM0 2h1v1H0zM6 2h1v1H6zM1 3h1v1H1zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM3 5h1v1H3z"></path><path fill="#E98AA8" d="M1 1h1v1H1zM2 1h1v1H2zM4 1h1v1H4zM5 1h1v1H5zM1 2h1v1H1zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM5 2h1v1H5zM2 3h1v1H2zM3 3h1v1H3zM4 3h1v1H4zM3 4h1v1H3z"></path></svg>
+<h2 style="margin: 0; flex: 1 1 auto; font-size: 20px; line-height: 24px; font-weight: 700;">Heartbeat</h2>
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #765473;">Shared with your circle</span>
+</div>
+<div style="position: absolute; left: 0; top: 336px; width: 390px; height: 424px; overflow-y: auto; scrollbar-width: none;">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; padding: 10px 22px 96px;">
+<sc-for list="{{posts}}" as="p" hint-placeholder-count="4">
+<button type="button" onClick="{{p.open}}" style="display: flex; flex-direction: column; gap: 6px; padding: 8px 8px 10px; border: 0; background: #FFFFFF; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57, 0 6px 0 0 rgba(90,58,87,.35); transform: {{p.rot}}; font-family: inherit; color: #5A3A57; text-align: left; cursor: pointer;">
+<img src="{{p.src}}" alt="" style="width: 100%; aspect-ratio: 1 / 1; display: block; image-rendering: pixelated; box-shadow: 0 0 0 2px #EFE4EC;">
+<span style="font-size: 12px; line-height: 15px; font-weight: 600; min-height: 30px;">{{p.cap}}</span>
+<span style="display: flex; align-items: center; gap: 6px;">
+<span style="width: 20px; height: 20px; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><dc-import name="V2-Avatar" who="{{p.who}}" vb="6 3 22 22" w="20" h="20" hint-size="20px,20px"></dc-import></span>
+<span style="flex: 1 1 auto; font-size: 11px; line-height: 14px; font-weight: 700; color: #765473;">{{p.name}} · {{p.when}}</span>
+<span style="display: flex; align-items: center; gap: 3px; padding: 1px 4px; background: {{p.heartBg}}; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57; font-size: 11px; font-weight: 700;"><svg width="7" height="7" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#E98AA8" d="M1 0h1v1H1zM2 0h1v1H2zM4 0h1v1H4zM5 0h1v1H5zM0 1h1v1H0zM1 1h1v1H1zM2 1h1v1H2zM3 1h1v1H3zM4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM0 2h1v1H0zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM5 2h1v1H5zM6 2h1v1H6zM1 3h1v1H1zM2 3h1v1H2zM3 3h1v1H3zM4 3h1v1H4zM5 3h1v1H5zM2 4h1v1H2zM3 4h1v1H3zM4 4h1v1H4zM3 5h1v1H3z"></path><path fill="#FFFFFF" d="M1 2h1v1H1z"></path></svg>{{p.hearts}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+</div>
+<button type="button" aria-label="New polaroid" onClick="{{openPost}}" style="position: absolute; right: 22px; bottom: 104px; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: #F7B9CB; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 8px 0 0 #5A3A57, inset 0 4px 0 0 #FCDCE6, inset 0 -4px 0 0 #E98AA8; cursor: pointer;"><svg width="36" height="32" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M3 0h1v1H3zM4 0h1v1H4zM5 0h1v1H5zM0 1h1v1H0zM1 1h1v1H1zM2 1h1v1H2zM3 1h1v1H3zM4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM0 2h1v1H0zM8 2h1v1H8zM0 3h1v1H0zM3 3h1v1H3zM4 3h1v1H4zM5 3h1v1H5zM8 3h1v1H8zM0 4h1v1H0zM2 4h1v1H2zM6 4h1v1H6zM8 4h1v1H8zM0 5h1v1H0zM3 5h1v1H3zM4 5h1v1H4zM5 5h1v1H5zM8 5h1v1H8zM0 6h1v1H0zM8 6h1v1H8zM0 7h1v1H0zM1 7h1v1H1zM2 7h1v1H2zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8z"></path><path fill="#FFFBF6" d="M1 2h1v1H1zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM5 2h1v1H5zM6 2h1v1H6zM7 2h1v1H7zM1 3h1v1H1zM2 3h1v1H2zM6 3h1v1H6zM7 3h1v1H7zM1 4h1v1H1zM7 4h1v1H7zM1 5h1v1H1zM2 5h1v1H2zM6 5h1v1H6zM7 5h1v1H7zM1 6h1v1H1zM2 6h1v1H2zM3 6h1v1H3zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7z"></path><path fill="#E98AA8" d="M3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5z"></path></svg></button>
+</sc-if>
+
+<sc-if value="{{isChat}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; box-sizing: border-box; font-size: 14px; font-weight: 700; color: #5A3A57;"><span>9:41</span><span style="display: flex; gap: 6px; align-items: center;"><span style="width: 18px; height: 10px; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"></span><span style="width: 4px; height: 6px; background: #5A3A57;"></span></span></div>
+<div style="position: absolute; left: 0; top: 44px; width: 390px; height: 60px; display: flex; align-items: center; gap: 12px; padding: 0 20px; box-sizing: border-box;">
+<button type="button" aria-label="Your profile: edit your look" onClick="{{openEdit}}" style="padding: 0; border: 0; background: transparent; cursor: pointer;"><div style="width: 40px; height: 40px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 6px 0 0 #5A3A57;"><dc-import name="V2-Avatar" who="Mira" vb="6 3 22 22" w="40" h="40" hint-size="40px,40px"></dc-import></div></button>
+<h1 style="margin: 0; flex: 1 1 auto; font-size: 26px; line-height: 32px; font-weight: 700;">Chats</h1>
+<button type="button" aria-label="Invite a friend" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 6px 0 0 #5A3A57; cursor: pointer;"><svg width="21" height="18" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M0 0h1v1H0zM1 0h1v1H1zM2 0h1v1H2zM3 0h1v1H3zM4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM0 1h1v1H0zM3 1h1v1H3zM6 1h1v1H6zM0 2h1v1H0zM1 2h1v1H1zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM5 2h1v1H5zM6 2h1v1H6zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5zM1 4h1v1H1zM3 4h1v1H3zM5 4h1v1H5zM1 5h1v1H1zM2 5h1v1H2zM3 5h1v1H3zM4 5h1v1H4zM5 5h1v1H5z"></path><path fill="#E98AA8" d="M1 1h1v1H1zM2 1h1v1H2zM4 1h1v1H4zM5 1h1v1H5z"></path><path fill="#FFFBF6" d="M2 3h1v1H2zM4 3h1v1H4zM2 4h1v1H2zM4 4h1v1H4z"></path></svg></button>
+</div>
+<div style="position: absolute; left: 0; top: 112px; width: 390px; height: 648px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 6px 20px 20px; box-sizing: border-box;">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<button type="button" onClick="{{r.open}}" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; background: #FFFBF6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57, 0 4px 0 0 #5A3A57; font-family: inherit; color: #5A3A57; text-align: left; cursor: pointer;">
+<sc-if value="{{r.isGroup}}" hint-placeholder-val="{{ false }}"><span style="position: relative; width: 48px; height: 48px; flex: none;"><div style="width: 30px; height: 30px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57; position: absolute; left: 0; top: 0;"><dc-import name="V2-Avatar" who="Ana" vb="6 3 22 22" w="30" h="30" hint-size="30px,30px"></dc-import></div><div style="width: 30px; height: 30px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57; position: absolute; right: 0; bottom: 0;"><dc-import name="V2-Avatar" who="Esha" vb="6 3 22 22" w="30" h="30" hint-size="30px,30px"></dc-import></div></span></sc-if>
+<sc-if value="{{r.single}}" hint-placeholder-val="{{ true }}"><span style="width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center;"><div style="width: 44px; height: 44px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><dc-import name="V2-Avatar" who="{{r.who}}" vb="6 3 22 22" w="44" h="44" hint-size="44px,44px"></dc-import></div></span></sc-if>
+<span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px;">
+<span style="display: flex; justify-content: space-between; gap: 8px;"><b style="font-size: 16px; line-height: 20px;">{{r.title}}</b><span style="font-size: 12px; line-height: 20px; font-weight: 600; color: #765473;">{{r.t}}</span></span>
+<span style="display: flex; align-items: center; gap: 8px;"><span style="flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 17px; font-weight: 500; color: #765473; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{r.last}}</span>
+<sc-if value="{{r.unread}}" hint-placeholder-val="{{ false }}"><span style="min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #E98AA8; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57; font-size: 12px; font-weight: 700; color: #FFFBF6;">{{r.n}}</span></sc-if></span>
+</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isGames}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; box-sizing: border-box; font-size: 14px; font-weight: 700; color: #5A3A57;"><span>9:41</span><span style="display: flex; gap: 6px; align-items: center;"><span style="width: 18px; height: 10px; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"></span><span style="width: 4px; height: 6px; background: #5A3A57;"></span></span></div>
+<div style="position: absolute; left: 0; top: 44px; width: 390px; height: 60px; display: flex; align-items: center; gap: 12px; padding: 0 20px; box-sizing: border-box;">
+<button type="button" aria-label="Your profile: edit your look" onClick="{{openEdit}}" style="padding: 0; border: 0; background: transparent; cursor: pointer;"><div style="width: 40px; height: 40px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 6px 0 0 #5A3A57;"><dc-import name="V2-Avatar" who="Mira" vb="6 3 22 22" w="40" h="40" hint-size="40px,40px"></dc-import></div></button>
+<h1 style="margin: 0; flex: 1 1 auto; font-size: 26px; line-height: 32px; font-weight: 700;">Games</h1>
+<button type="button" aria-label="Invite a friend" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 6px 0 0 #5A3A57; cursor: pointer;"><svg width="21" height="18" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M0 0h1v1H0zM1 0h1v1H1zM2 0h1v1H2zM3 0h1v1H3zM4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM0 1h1v1H0zM3 1h1v1H3zM6 1h1v1H6zM0 2h1v1H0zM1 2h1v1H1zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM5 2h1v1H5zM6 2h1v1H6zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5zM1 4h1v1H1zM3 4h1v1H3zM5 4h1v1H5zM1 5h1v1H1zM2 5h1v1H2zM3 5h1v1H3zM4 5h1v1H4zM5 5h1v1H5z"></path><path fill="#E98AA8" d="M1 1h1v1H1zM2 1h1v1H2zM4 1h1v1H4zM5 1h1v1H5z"></path><path fill="#FFFBF6" d="M2 3h1v1H2zM4 3h1v1H4zM2 4h1v1H2zM4 4h1v1H4z"></path></svg></button>
+</div>
+<div style="position: absolute; left: 20px; top: 112px; width: 350px; display: flex; flex-direction: column; gap: 18px;">
+<span style="font-size: 14px; line-height: 18px; font-weight: 600; color: #765473;">Play together in your hideout</span>
+<div style="display: flex; flex-direction: column; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 8px 0 0 #5A3A57;">
+<img src="{{gardenSrc}}" alt="Your garden" style="width: 350px; height: 162px; display: block; object-fit: cover; image-rendering: pixelated; border-bottom: 4px solid #5A3A57;">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px 14px;">
+<div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px;"><b style="font-size: 20px; line-height: 24px;">Garden</b><span style="font-size: 13px; line-height: 17px; font-weight: 500; color: #765473;">Grow, sell and visit friends' gardens</span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 700; color: #765473;"><svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M2 0h1v1H2zM3 0h1v1H3zM4 0h1v1H4zM5 0h1v1H5zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v1H0zM0 3h1v1H0zM6 3h1v1H6zM0 4h1v1H0zM5 4h1v1H5zM6 4h1v1H6zM1 5h1v1H1zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM2 6h1v1H2zM3 6h1v1H3z"></path></svg>Turns sideways to play</span></div>
+<button type="button" onClick="{{playGarden}}" style="height: 44px; padding: 0 20px; border: 0; background: #F7B9CB; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 6px 0 0 #5A3A57, inset 0 4px 0 0 #FCDCE6, inset 0 -4px 0 0 #E98AA8; font-family: inherit; font-size: 18px; font-weight: 700; color: #5A3A57; cursor: pointer;">Play</button>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+<div style="height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #F1E6EE; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><svg width="28" height="28" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M2 0h1v1H2zM3 0h1v1H3zM4 0h1v1H4zM1 1h1v1H1zM5 1h1v1H5zM1 2h1v1H1zM5 2h1v1H5zM0 3h1v1H0zM1 3h1v1H1zM2 3h1v1H2zM3 3h1v1H3zM4 3h1v1H4zM5 3h1v1H5zM6 3h1v1H6zM0 4h1v1H0zM3 4h1v1H3zM6 4h1v1H6zM0 5h1v1H0zM3 5h1v1H3zM6 5h1v1H6zM0 6h1v1H0zM1 6h1v1H1zM2 6h1v1H2zM3 6h1v1H3zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6z"></path><path fill="#FFFBF6" d="M1 4h1v1H1zM2 4h1v1H2zM4 4h1v1H4zM5 4h1v1H5zM1 5h1v1H1zM2 5h1v1H2zM4 5h1v1H4zM5 5h1v1H5z"></path></svg><b style="font-size: 14px; line-height: 18px;">New game</b><span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #765473;">Coming soon</span></div>
+<div style="height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #F1E6EE; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><svg width="28" height="28" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M2 0h1v1H2zM3 0h1v1H3zM4 0h1v1H4zM1 1h1v1H1zM5 1h1v1H5zM1 2h1v1H1zM5 2h1v1H5zM0 3h1v1H0zM1 3h1v1H1zM2 3h1v1H2zM3 3h1v1H3zM4 3h1v1H4zM5 3h1v1H5zM6 3h1v1H6zM0 4h1v1H0zM3 4h1v1H3zM6 4h1v1H6zM0 5h1v1H0zM3 5h1v1H3zM6 5h1v1H6zM0 6h1v1H0zM1 6h1v1H1zM2 6h1v1H2zM3 6h1v1H3zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6z"></path><path fill="#FFFBF6" d="M1 4h1v1H1zM2 4h1v1H2zM4 4h1v1H4zM5 4h1v1H5zM1 5h1v1H1zM2 5h1v1H2zM4 5h1v1H4zM5 5h1v1H5z"></path></svg><b style="font-size: 14px; line-height: 18px;">New game</b><span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #765473;">Coming soon</span></div>
+</div>
+</div>
+</sc-if>
+
+<nav aria-label="Sections" style="position: absolute; left: 0; bottom: 0; width: 390px; height: 84px; display: flex; gap: 10px; padding: 10px 16px 22px; box-sizing: border-box; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57;">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{t.pressed}}" onClick="{{t.pick}}" style="position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; background: {{t.bg}}; box-shadow: {{t.shadow}}; font-family: inherit; font-size: 13px; line-height: 16px; font-weight: {{t.fw}}; color: #5A3A57; cursor: pointer;">
+<sc-if value="{{t.isHeart}}" hint-placeholder-val="{{ true }}"><svg width="21" height="18" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M1 0h1v1H1zM2 0h1v1H2zM4 0h1v1H4zM5 0h1v1H5zM0 1h1v1H0zM3 1h1v1H3zM6 1h1v1H6zM0 2h1v1H0zM6 2h1v1H6zM1 3h1v1H1zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM3 5h1v1H3z"></path><path fill="#E98AA8" d="M1 1h1v1H1zM2 1h1v1H2zM4 1h1v1H4zM5 1h1v1H5zM1 2h1v1H1zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM5 2h1v1H5zM2 3h1v1H2zM3 3h1v1H3zM4 3h1v1H4zM3 4h1v1H3z"></path></svg></sc-if>
+<sc-if value="{{t.isChat}}" hint-placeholder-val="{{ false }}"><svg width="24" height="21" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M0 0h1v1H0zM1 0h1v1H1zM2 0h1v1H2zM3 0h1v1H3zM4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM0 1h1v1H0zM7 1h1v1H7zM0 2h1v1H0zM2 2h1v1H2zM4 2h1v1H4zM7 2h1v1H7zM0 3h1v1H0zM7 3h1v1H7zM0 4h1v1H0zM1 4h1v1H1zM2 4h1v1H2zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM1 5h1v1H1zM2 5h1v1H2zM1 6h1v1H1z"></path><path fill="#FFFBF6" d="M1 1h1v1H1zM2 1h1v1H2zM3 1h1v1H3zM4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM1 2h1v1H1zM3 2h1v1H3zM5 2h1v1H5zM6 2h1v1H6zM1 3h1v1H1zM2 3h1v1H2zM3 3h1v1H3zM4 3h1v1H4zM5 3h1v1H5zM6 3h1v1H6z"></path></svg></sc-if>
+<sc-if value="{{t.isGames}}" hint-placeholder-val="{{ false }}"><svg width="30" height="21" viewBox="0 0 10 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M1 0h1v1H1zM2 0h1v1H2zM3 0h1v1H3zM4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM0 1h1v1H0zM9 1h1v1H9zM0 2h1v1H0zM2 2h1v1H2zM9 2h1v1H9zM0 3h1v1H0zM1 3h1v1H1zM2 3h1v1H2zM3 3h1v1H3zM9 3h1v1H9zM0 4h1v1H0zM2 4h1v1H2zM9 4h1v1H9zM0 5h1v1H0zM4 5h1v1H4zM5 5h1v1H5zM9 5h1v1H9zM1 6h1v1H1zM2 6h1v1H2zM3 6h1v1H3zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8z"></path><path fill="#FFFBF6" d="M1 1h1v1H1zM2 1h1v1H2zM3 1h1v1H3zM4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM1 2h1v1H1zM3 2h1v1H3zM4 2h1v1H4zM5 2h1v1H5zM6 2h1v1H6zM8 2h1v1H8zM4 3h1v1H4zM5 3h1v1H5zM7 3h1v1H7zM1 4h1v1H1zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM8 4h1v1H8zM1 5h1v1H1zM2 5h1v1H2zM3 5h1v1H3zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8z"></path><path fill="#E98AA8" d="M7 2h1v1H7zM6 3h1v1H6zM8 3h1v1H8zM7 4h1v1H7z"></path></svg></sc-if>
+<span>{{t.label}}</span>
+<sc-if value="{{t.badge}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -6px; right: 22px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #E98AA8; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57; font-size: 11px; font-weight: 700; color: #FFFBF6;">{{t.count}}</span></sc-if>
+</button>
+</sc-for>
+</nav>
+<div style="position: absolute; left: 128px; bottom: 8px; width: 134px; height: 5px; background: #5A3A57; opacity: .7;"></div>
+</sc-if>
+
+<sc-if value="{{inConvo}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; box-sizing: border-box; font-size: 14px; font-weight: 700; color: #5A3A57;"><span>9:41</span><span style="display: flex; gap: 6px; align-items: center;"><span style="width: 18px; height: 10px; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"></span><span style="width: 4px; height: 6px; background: #5A3A57;"></span></span></div>
+<div style="position: absolute; left: 0; top: 44px; width: 390px; height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 16px; box-sizing: border-box; background: #FFFBF6; box-shadow: 0 4px 0 0 #5A3A57;">
+<button type="button" aria-label="Back to chats" onClick="{{backFromChat}}" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; cursor: pointer;"><svg width="15" height="21" viewBox="0 0 5 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M3 0h1v1H3zM4 0h1v1H4zM2 1h1v1H2zM3 1h1v1H3zM1 2h1v1H1zM2 2h1v1H2zM0 3h1v1H0zM1 3h1v1H1zM1 4h1v1H1zM2 4h1v1H2zM2 5h1v1H2zM3 5h1v1H3zM3 6h1v1H3zM4 6h1v1H4z"></path></svg></button>
+<sc-if value="{{isGroup}}" hint-placeholder-val="{{ true }}"><span style="position: relative; width: 44px; height: 44px; flex: none;"><div style="width: 28px; height: 28px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57; position: absolute; left: 0; top: 0;"><dc-import name="V2-Avatar" who="Ana" vb="6 3 22 22" w="28" h="28" hint-size="28px,28px"></dc-import></div><div style="width: 28px; height: 28px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57; position: absolute; right: 0; bottom: 0;"><dc-import name="V2-Avatar" who="Esha" vb="6 3 22 22" w="28" h="28" hint-size="28px,28px"></dc-import></div></span></sc-if>
+<sc-if value="{{isDirect}}" hint-placeholder-val="{{ false }}"><div style="width: 40px; height: 40px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><dc-import name="V2-Avatar" who="{{chatWho}}" vb="6 3 22 22" w="40" h="40" hint-size="40px,40px"></dc-import></div></sc-if>
+<span style="flex: 1 1 auto; display: flex; flex-direction: column;"><b style="font-size: 18px; line-height: 22px;">{{chatTitle}}</b><span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #765473;">{{chatSub}}</span></span>
+</div>
+<div style="position: absolute; left: 0; top: 112px; width: 390px; height: 640px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 20px; box-sizing: border-box; background: #FCEFF3;">
+<span style="align-self: center; padding: 2px 10px; background: #F1E6EE; font-size: 11px; line-height: 16px; font-weight: 700; color: #765473;">Today</span>
+<sc-for list="{{convo}}" as="m" hint-placeholder-count="5">
+<div style="display: flex; gap: 8px; align-items: flex-end; justify-content: {{m.align}};">
+<sc-if value="{{m.theirs}}" hint-placeholder-val="{{ true }}"><span style="width: 30px; height: 30px; flex: none; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><dc-import name="V2-Avatar" who="{{m.who}}" vb="6 3 22 22" w="30" h="30" hint-size="30px,30px"></dc-import></span></sc-if>
+<div style="max-width: 250px; display: flex; flex-direction: column; gap: 4px; align-items: {{m.align}};">
+<sc-if value="{{m.showName}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; line-height: 14px; font-weight: 700; color: #765473;">{{m.who}}</span></sc-if>
+<sc-if value="{{m.hasPhoto}}" hint-placeholder-val="{{ false }}"><img src="{{m.src}}" alt="Photo" style="width: 160px; height: 160px; display: block; image-rendering: pixelated; border: 6px solid #FFFFFF; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"></sc-if>
+<sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span style="padding: 8px 12px; background: {{m.bubbleBg}}; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57, 0 4px 0 0 #5A3A57; font-size: 15px; line-height: 19px; font-weight: 500; word-break: break-word;">{{m.text}}</span></sc-if>
+<span style="font-size: 10px; line-height: 12px; font-weight: 600; color: #765473;">{{m.t}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="position: absolute; left: 0; bottom: 0; width: 390px; height: 92px; display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px 0; box-sizing: border-box; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57;">
+<button type="button" aria-label="Send a photo" style="width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: #FFFBF6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57, 0 4px 0 0 #5A3A57; cursor: pointer;"><svg width="27" height="21" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M0 0h1v1H0zM1 0h1v1H1zM2 0h1v1H2zM3 0h1v1H3zM4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM0 1h1v1H0zM8 1h1v1H8zM0 2h1v1H0zM8 2h1v1H8zM0 3h1v1H0zM2 3h1v1H2zM8 3h1v1H8zM0 4h1v1H0zM1 4h1v1H1zM2 4h1v1H2zM3 4h1v1H3zM8 4h1v1H8zM0 5h1v1H0zM1 5h1v1H1zM2 5h1v1H2zM3 5h1v1H3zM4 5h1v1H4zM5 5h1v1H5zM8 5h1v1H8zM0 6h1v1H0zM1 6h1v1H1zM2 6h1v1H2zM3 6h1v1H3zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8z"></path><path fill="#FFFBF6" d="M1 1h1v1H1zM2 1h1v1H2zM3 1h1v1H3zM4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM1 2h1v1H1zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM7 2h1v1H7zM1 3h1v1H1zM3 3h1v1H3zM4 3h1v1H4zM7 3h1v1H7zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM6 5h1v1H6zM7 5h1v1H7z"></path><path fill="#E98AA8" d="M5 2h1v1H5zM6 2h1v1H6zM5 3h1v1H5zM6 3h1v1H6z"></path></svg></button>
+<input type="text" aria-label="Message" placeholder="Say something nice…" value="{{draft}}" onChange="{{onDraft}}" style="flex: 1 1 auto; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; outline: none; background: #FFF4EA; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57; font-family: inherit; font-size: 15px; font-weight: 500; color: #5A3A57;">
+<button type="button" aria-label="Send" onClick="{{send}}" style="width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: {{sendBg}}; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57, 0 4px 0 0 #5A3A57; cursor: pointer;"><svg width="21" height="21" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M0 0h1v1H0zM0 1h1v1H0zM1 1h1v1H1zM2 1h1v1H2zM0 2h1v1H0zM1 2h1v1H1zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM0 3h1v1H0zM1 3h1v1H1zM2 3h1v1H2zM3 3h1v1H3zM4 3h1v1H4zM5 3h1v1H5zM6 3h1v1H6zM0 4h1v1H0zM1 4h1v1H1zM2 4h1v1H2zM3 4h1v1H3zM4 4h1v1H4zM0 5h1v1H0zM1 5h1v1H1zM2 5h1v1H2zM0 6h1v1H0z"></path></svg></button>
+</div>
+<div style="position: absolute; left: 128px; bottom: 8px; width: 134px; height: 5px; background: #5A3A57; opacity: .7;"></div>
+</sc-if>
+
+<sc-if value="{{postOpen}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{closePost}}" style="position: absolute; inset: 0; background: rgba(59,31,53,.45);"></div>
+<div role="dialog" aria-label="New polaroid" style="position: absolute; left: 0; bottom: 0; width: 390px; height: 560px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 14px 24px 34px; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57;">
+<span style="width: 48px; height: 5px; background: #E2D2DF;"></span>
+<div style="width: 100%; display: flex; align-items: center; justify-content: space-between;"><b style="font-size: 20px; line-height: 24px;">New polaroid</b><button type="button" aria-label="Close" onClick="{{closePost}}" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; cursor: pointer;"><svg width="15" height="15" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M0 0h1v1H0zM4 0h1v1H4zM1 1h1v1H1zM3 1h1v1H3zM2 2h1v1H2zM1 3h1v1H1zM3 3h1v1H3zM0 4h1v1H0zM4 4h1v1H4z"></path></svg></button></div>
+<div style="width: 200px; display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 14px; background: #FFFFFF; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57, 0 6px 0 0 rgba(90,58,87,.35); transform: rotate(-2deg);">
+<img src="{{pickSrc}}" alt="Your photo" style="width: 180px; height: 180px; display: block; image-rendering: pixelated;">
+<span style="min-height: 18px; font-size: 13px; line-height: 17px; font-weight: 600;">{{caption}}</span>
+</div>
+<div style="width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+<button type="button" onClick="{{nextPhoto}}" style="height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0; border: 0; background: #FFFBF6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57, 0 4px 0 0 #5A3A57; font-family: inherit; font-size: 14px; font-weight: 700; color: #5A3A57; cursor: pointer;"><svg width="18" height="16" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M3 0h1v1H3zM4 0h1v1H4zM5 0h1v1H5zM0 1h1v1H0zM1 1h1v1H1zM2 1h1v1H2zM3 1h1v1H3zM4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM0 2h1v1H0zM8 2h1v1H8zM0 3h1v1H0zM3 3h1v1H3zM4 3h1v1H4zM5 3h1v1H5zM8 3h1v1H8zM0 4h1v1H0zM2 4h1v1H2zM6 4h1v1H6zM8 4h1v1H8zM0 5h1v1H0zM3 5h1v1H3zM4 5h1v1H4zM5 5h1v1H5zM8 5h1v1H8zM0 6h1v1H0zM8 6h1v1H8zM0 7h1v1H0zM1 7h1v1H1zM2 7h1v1H2zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8z"></path><path fill="#FFFBF6" d="M1 2h1v1H1zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM5 2h1v1H5zM6 2h1v1H6zM7 2h1v1H7zM1 3h1v1H1zM2 3h1v1H2zM6 3h1v1H6zM7 3h1v1H7zM1 4h1v1H1zM7 4h1v1H7zM1 5h1v1H1zM2 5h1v1H2zM6 5h1v1H6zM7 5h1v1H7zM1 6h1v1H1zM2 6h1v1H2zM3 6h1v1H3zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7z"></path><path fill="#E98AA8" d="M3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5z"></path></svg>Take photo</button>
+<button type="button" onClick="{{nextPhoto}}" style="height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0; border: 0; background: #FFFBF6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57, 0 4px 0 0 #5A3A57; font-family: inherit; font-size: 14px; font-weight: 700; color: #5A3A57; cursor: pointer;"><svg width="18" height="14" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M0 0h1v1H0zM1 0h1v1H1zM2 0h1v1H2zM3 0h1v1H3zM4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM0 1h1v1H0zM8 1h1v1H8zM0 2h1v1H0zM8 2h1v1H8zM0 3h1v1H0zM2 3h1v1H2zM8 3h1v1H8zM0 4h1v1H0zM1 4h1v1H1zM2 4h1v1H2zM3 4h1v1H3zM8 4h1v1H8zM0 5h1v1H0zM1 5h1v1H1zM2 5h1v1H2zM3 5h1v1H3zM4 5h1v1H4zM5 5h1v1H5zM8 5h1v1H8zM0 6h1v1H0zM1 6h1v1H1zM2 6h1v1H2zM3 6h1v1H3zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8z"></path><path fill="#FFFBF6" d="M1 1h1v1H1zM2 1h1v1H2zM3 1h1v1H3zM4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM1 2h1v1H1zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM7 2h1v1H7zM1 3h1v1H1zM3 3h1v1H3zM4 3h1v1H4zM7 3h1v1H7zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM6 5h1v1H6zM7 5h1v1H7z"></path><path fill="#E98AA8" d="M5 2h1v1H5zM6 2h1v1H6zM5 3h1v1H5zM6 3h1v1H6z"></path></svg>Choose photo</button>
+</div>
+<input type="text" aria-label="Caption" placeholder="Add a caption…" value="{{caption}}" onChange="{{onCaption}}" style="width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; outline: none; background: #FFF4EA; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57; font-family: inherit; font-size: 15px; font-weight: 500; color: #5A3A57;">
+<button type="button" onClick="{{share}}" style="width: 100%; height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0; border: 0; background: #F7B9CB; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 8px 0 0 #5A3A57, inset 0 4px 0 0 #FCDCE6, inset 0 -4px 0 0 #E98AA8; font-family: inherit; font-size: 18px; font-weight: 700; color: #5A3A57; cursor: pointer;"><svg width="14" height="12" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M1 0h1v1H1zM2 0h1v1H2zM4 0h1v1H4zM5 0h1v1H5zM0 1h1v1H0zM3 1h1v1H3zM6 1h1v1H6zM0 2h1v1H0zM6 2h1v1H6zM1 3h1v1H1zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM3 5h1v1H3z"></path><path fill="#E98AA8" d="M1 1h1v1H1zM2 1h1v1H2zM4 1h1v1H4zM5 1h1v1H5zM1 2h1v1H1zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM5 2h1v1H5zM2 3h1v1H2zM3 3h1v1H3zM4 3h1v1H4zM3 4h1v1H3z"></path></svg>Share with your circle</button>
+</div>
+</sc-if>
+
+<sc-if value="{{photoOpen}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{closePhoto}}" style="position: absolute; inset: 0; background: rgba(59,31,53,.55);"></div>
+<div role="dialog" aria-label="Polaroid" style="position: absolute; left: 35px; top: 130px; width: 320px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 16px; background: #FFFFFF; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 10px 0 0 rgba(59,31,53,.5);">
+<img src="{{openP.src}}" alt="" style="width: 296px; height: 296px; display: block; image-rendering: pixelated;">
+<span style="font-size: 17px; line-height: 21px; font-weight: 600;">{{openP.cap}}</span>
+<span style="display: flex; align-items: center; gap: 8px;">
+<span style="width: 28px; height: 28px; overflow: hidden; background: #FCDCE6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"><dc-import name="V2-Avatar" who="{{openP.who}}" vb="6 3 22 22" w="28" h="28" hint-size="28px,28px"></dc-import></span>
+<span style="flex: 1 1 auto; font-size: 13px; line-height: 16px; font-weight: 700; color: #765473;">{{openP.name}} · {{openP.ago}}</span>
+</span>
+<div style="display: flex; gap: 10px;">
+<sc-for list="{{reacts}}" as="r" hint-placeholder-count="4">
+<button type="button" onClick="{{r.pick}}" style="flex: 1 1 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0; border: 0; background: {{r.bg}}; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57, 0 4px 0 0 #5A3A57; font-family: inherit; font-size: 14px; font-weight: 700; color: #5A3A57; cursor: pointer;">
+<sc-if value="{{r.isHeart}}" hint-placeholder-val="{{ true }}"><svg width="21" height="21" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#E98AA8" d="M1 0h1v1H1zM2 0h1v1H2zM4 0h1v1H4zM5 0h1v1H5zM0 1h1v1H0zM1 1h1v1H1zM2 1h1v1H2zM3 1h1v1H3zM4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM0 2h1v1H0zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM5 2h1v1H5zM6 2h1v1H6zM1 3h1v1H1zM2 3h1v1H2zM3 3h1v1H3zM4 3h1v1H4zM5 3h1v1H5zM2 4h1v1H2zM3 4h1v1H3zM4 4h1v1H4zM3 5h1v1H3z"></path><path fill="#FFFFFF" d="M1 2h1v1H1z"></path></svg></sc-if>
+<sc-if value="{{r.isStar}}" hint-placeholder-val="{{ false }}"><svg width="21" height="21" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#F2C46B" d="M3 0h1v1H3zM2 1h1v1H2zM3 1h1v1H3zM4 1h1v1H4zM0 2h1v1H0zM1 2h1v1H1zM2 2h1v1H2zM3 2h1v1H3zM4 2h1v1H4zM5 2h1v1H5zM6 2h1v1H6zM1 3h1v1H1zM2 3h1v1H2zM4 3h1v1H4zM5 3h1v1H5zM1 4h1v1H1zM2 4h1v1H2zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM1 5h1v1H1zM2 5h1v1H2zM4 5h1v1H4zM5 5h1v1H5zM1 6h1v1H1zM5 6h1v1H5z"></path><path fill="#FFFFFF" d="M3 3h1v1H3z"></path></svg></sc-if>
+<sc-if value="{{r.isLaugh}}" hint-placeholder-val="{{ false }}"><svg width="21" height="21" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#FFD86A" d="M1 0h1v1H1zM2 0h1v1H2zM3 0h1v1H3zM4 0h1v1H4zM5 0h1v1H5zM0 1h1v1H0zM1 1h1v1H1zM2 1h1v1H2zM3 1h1v1H3zM4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM0 2h1v1H0zM2 2h1v1H2zM4 2h1v1H4zM6 2h1v1H6zM0 3h1v1H0zM1 3h1v1H1zM2 3h1v1H2zM3 3h1v1H3zM4 3h1v1H4zM5 3h1v1H5zM6 3h1v1H6zM0 4h1v1H0zM6 4h1v1H6zM0 5h1v1H0zM1 5h1v1H1zM5 5h1v1H5zM6 5h1v1H6zM1 6h1v1H1zM2 6h1v1H2zM3 6h1v1H3zM4 6h1v1H4zM5 6h1v1H5z"></path><path fill="#5A3A57" d="M1 2h1v1H1zM3 2h1v1H3zM5 2h1v1H5zM1 4h1v1H1zM5 4h1v1H5zM2 5h1v1H2zM4 5h1v1H4z"></path><path fill="#E98AA8" d="M2 4h1v1H2zM3 4h1v1H3zM4 4h1v1H4zM3 5h1v1H3z"></path></svg></sc-if>
+<sc-if value="{{r.isFlower}}" hint-placeholder-val="{{ false }}"><svg width="21" height="21" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#F49AB8" d="M2 0h1v1H2zM4 0h1v1H4zM1 1h1v1H1zM2 1h1v1H2zM3 1h1v1H3zM4 1h1v1H4zM5 1h1v1H5zM0 2h1v1H0zM1 2h1v1H1zM2 2h1v1H2zM4 2h1v1H4zM5 2h1v1H5zM6 2h1v1H6zM1 3h1v1H1zM2 3h1v1H2zM3 3h1v1H3zM4 3h1v1H4zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4z"></path><path fill="#FFD86A" d="M3 2h1v1H3z"></path><path fill="#8ED07A" d="M3 4h1v1H3zM3 5h1v1H3zM2 6h1v1H2zM3 6h1v1H3z"></path></svg></sc-if>
+{{r.n}}</button>
+</sc-for>
+</div>
+</div>
+<button type="button" aria-label="Close" onClick="{{closePhoto}}" style="position: absolute; left: 167px; top: 620px; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 6px 0 0 #5A3A57; cursor: pointer;"><svg width="20" height="20" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M0 0h1v1H0zM4 0h1v1H4zM1 1h1v1H1zM3 1h1v1H3zM2 2h1v1H2zM1 3h1v1H1zM3 3h1v1H3zM0 4h1v1H0zM4 4h1v1H4z"></path></svg></button>
+</sc-if>
+
+<sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 400px; background: linear-gradient(#C7E3F7 0%, #E8DDF4 75%, #FCEFF3 100%);"></div>
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; box-sizing: border-box; font-size: 14px; font-weight: 700; color: #5A3A57;"><span>9:41</span><span style="display: flex; gap: 6px; align-items: center;"><span style="width: 18px; height: 10px; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"></span><span style="width: 4px; height: 6px; background: #5A3A57;"></span></span></div>
+<div style="position: absolute; left: 0; top: 44px; width: 390px; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; box-sizing: border-box;">
+<button type="button" onClick="{{closeEdit}}" style="height: 40px; padding: 0 16px; border: 0; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 6px 0 0 #5A3A57; font-family: inherit; font-size: 16px; font-weight: 700; color: #5A3A57; cursor: pointer;">Cancel</button>
+<b style="font-size: 20px; line-height: 24px;">Your profile</b>
+<button type="button" onClick="{{closeEdit}}" style="height: 40px; padding: 0 16px; border: 0; background: #F7B9CB; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 6px 0 0 #5A3A57, inset 0 4px 0 0 #FCDCE6, inset 0 -4px 0 0 #E98AA8; font-family: inherit; font-size: 16px; font-weight: 700; color: #5A3A57; cursor: pointer;">Save</button>
+</div>
+<div style="position: absolute; left: 127px; top: 330px; width: 136px; height: 14px; background: rgba(90,58,87,.18);"></div>
+<div style="position: absolute; left: 127px; top: 120px;"><dc-import name="V2-Avatar" who="Mira" vb="0 0 34 50" w="136" h="200" hint-size="136px,200px"></dc-import></div>
+<div role="tablist" aria-label="Profile sections" style="position: absolute; left: 16px; top: 352px; width: 358px; height: 44px; display: flex; align-items: flex-end; gap: 8px;">
+<sc-for list="{{editTabs}}" as="t" hint-placeholder-count="5">
+<button type="button" role="tab" onClick="{{t.pick}}" style="flex: 1 1 0; height: {{t.h}}; padding: 0; border: 0; background: {{t.bg}}; box-shadow: 0 -4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57; font-family: inherit; font-size: 14px; font-weight: {{t.fw}}; color: #5A3A57; cursor: pointer;">{{t.label}}</button>
+</sc-for>
+</div>
+<div style="position: absolute; left: 16px; top: 400px; width: 358px; height: 410px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 14px 16px; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 8px 0 0 #5A3A57;">
+<span style="font-size: 13px; line-height: 16px; font-weight: 600; color: #765473;">{{editHint}}</span>
+<sc-if value="{{isMeTab}}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 16px; line-height: 16px; font-weight: 700;">Your name <span style="font-size: 12px; font-weight: 500; color: #765473;">· shown to your circle</span></span>
+<span style="height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #FFFBF6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57, inset 0 4px 0 0 #F1E6EE;"><span style="flex: 1 1 auto; font-size: 16px; font-weight: 600;">Mira</span><svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#E98AA8" d="M5 0h1v1H5zM4 1h1v1H4zM5 1h1v1H5zM3 2h1v1H3zM4 2h1v1H4zM2 3h1v1H2zM3 3h1v1H3zM1 4h1v1H1zM2 4h1v1H2zM1 5h1v1H1z"></path><path fill="#5A3A57" d="M6 0h1v1H6zM6 1h1v1H6zM0 5h1v1H0zM0 6h1v1H0zM1 6h1v1H1z"></path></svg></span></label>
+<div style="display: flex; flex-direction: column; gap: 10px;"><b style="font-size: 16px; line-height: 16px;">Options</b>
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 26px;"><span style="font-size: 15px; line-height: 19px; font-weight: 500;">{{o.label}}</span>
+<button type="button" role="switch" aria-label="{{o.label}}" onClick="{{o.pick}}" style="position: relative; width: 44px; height: 22px; padding: 0; border: 0; background: {{o.track}}; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57; cursor: pointer;"><span style="position: absolute; left: {{o.knob}}; top: 3px; width: 16px; height: 16px; background: #FFFBF6; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"></span></button></div>
+</sc-for></div>
+<span style="margin-top: auto; font-size: 12px; line-height: 16px; font-weight: 700; color: #765473;">Harvests 24 · Plots 3/9 · Days in the circle 12</span>
+</sc-if>
+<sc-if value="{{hasStyles}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;">
+<sc-for list="{{styles}}" as="st" hint-placeholder-count="8">
+<button type="button" aria-label="{{st.label}}" onClick="{{st.pick}}" style="height: 64px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: {{st.bg}}; box-shadow: {{st.shadow}}; cursor: pointer;"><dc-import name="V2-Avatar" who="{{st.who}}" vb="{{st.vb}}" w="54" h="52" hint-size="54px,52px"></dc-import></button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isLookTab}}" hint-placeholder-val="{{ true }}">
+<b style="font-size: 16px; line-height: 16px;">Colour</b>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px;">
+<sc-for list="{{swatches}}" as="c" hint-placeholder-count="12">
+<button type="button" onClick="{{c.pick}}" style="height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; box-shadow: 0 0 0 3px {{c.ring}}; cursor: pointer;"><span style="width: 26px; height: 26px; background: {{c.hex}}; box-shadow: 0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57;"></span></button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<div style="position: absolute; left: 128px; bottom: 8px; width: 134px; height: 5px; background: #5A3A57; opacity: .7;"></div>
+</sc-if>
+
+<sc-if value="{{game}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: #1E1420;"></div>
+<div style="position: absolute; left: -227px; top: 227px; width: 844px; height: 390px; transform: rotate(90deg);">
+<img src="{{gardenSrc}}" alt="The garden, turned sideways" style="width: 844px; height: 390px; display: block; image-rendering: pixelated;">
+<button type="button" onClick="{{quitGame}}" style="position: absolute; right: 20px; bottom: 16px; height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; background: #FFFBF6; box-shadow: 0 -4px 0 0 #5A3A57, 0 4px 0 0 #5A3A57, -4px 0 0 0 #5A3A57, 4px 0 0 0 #5A3A57, 0 6px 0 0 #5A3A57; font-family: inherit; font-size: 16px; font-weight: 700; color: #5A3A57; cursor: pointer;"><svg width="10" height="14" viewBox="0 0 5 7" shape-rendering="crispEdges" aria-hidden="true" style="display: block; flex: none;"><path fill="#5A3A57" d="M3 0h1v1H3zM4 0h1v1H4zM2 1h1v1H2zM3 1h1v1H3zM1 2h1v1H1zM2 2h1v1H2zM0 3h1v1H0zM1 3h1v1H1zM1 4h1v1H1zM2 4h1v1H2zM2 5h1v1H2zM3 5h1v1H3zM3 6h1v1H3zM4 6h1v1H4z"></path></svg>Back to Locket</button>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["heartbeat","post","photo","chats","group","direct","games","garden","edit","me"],"default":"heartbeat"},"$preview":{"width":390,"height":844}}'>
+
+var BLOB = {"sunset": "/_blob/81df6eb30e28e32a78ddd429fa7b45a2", "latte": "/_blob/cff93d657a812ef4023101254e40b222", "kitty": "/_blob/2ca257481984e7545b094c78e9b3c7a9", "cake": "/_blob/1d798251934f69e61b7cdb3a7db57357", "night": "/_blob/03875f44ae47da970cde8fe87139ad32", "garden": "/_blob/eda6ed9147b618ee3150b7c5c0a26688", "locket": "/_blob/55cb8899ee7cd8c6094d764c9ab8c415"}, COL = {"skin": ["#FFF0E6", "#FDE3D0", "#F7D3B8", "#EDBE9C", "#E0A781", "#CF9068", "#B97A52", "#9E6442", "#835036", "#6A3F2B", "#523022", "#3D241A"], "hair": ["#2E2226", "#5C3B2E", "#8A5A44", "#E0875A", "#F2D08A", "#FFC9A8", "#F7B9CB", "#E98AA8", "#DCCBF2", "#C3E8D2", "#C7E3F7", "#FFF0D6"], "eyes": ["#6B4632", "#3E2A22", "#9A7B3E", "#5E9C6A", "#5C86C4", "#7D8592", "#8E6CC4", "#D9799B", "#2E2226", "#C98A2E", "#3E9A9A", "#B85C7A"], "outfit": ["#F7B9CB", "#E98AA8", "#FFC9A8", "#FFE6A1", "#C3E8D2", "#A9CBA0", "#C7E3F7", "#7FA3D1", "#DCCBF2", "#B9A0E0", "#FFF0D6", "#A07862"]}, ITEMS = {"hair": ["Long", "Pigtails", "Curls", "Space buns", "Side pony", "Bob", "Braids", "Flower crown"], "eyes": ["Round", "Sparkly", "Sleepy", "Happy", "Dot", "Lashes"], "outfit": ["Frock", "Berry frock", "Petal dress", "Sailor", "Princess gown", "Apron dress", "Tutu", "Gingham"]}, THUMB_VB = {"hair": "1 0 32 31", "eyes": "8 13 18 10", "outfit": "4 24 26 24"};
+var POSTS = [
+  { who: 'Ana', photo: 'sunset', cap: 'Beach sunset after work', when: '2h', hearts: 4 },
+  { who: 'Bea', photo: 'latte', cap: 'New cafe near my place, come with me?', when: '5h', hearts: 2 },
+  { who: 'Cleo', photo: 'kitty', cap: 'Mochi found the sunny spot again', when: '1d', hearts: 6 },
+  { who: 'Dani', photo: 'cake', cap: 'Happy birthday to me!!', when: '1d', hearts: 5 },
+  { who: 'Esha', photo: 'night', cap: 'Late walk, look at the moon', when: '2d', hearts: 3 }
+];
+var ROT = [-2, 2, 1, -1, -2, 2];
+var CHATS = {
+  group: [
+    { who: 'Ana', t: '9:12', text: 'Morning! My strawberries are almost ready' },
+    { who: 'Bea', t: '9:15', text: 'Come see my tomatoes, they are HUGE' },
+    { who: 'Cleo', t: '9:20', photo: 'kitty', text: 'Mochi says hi' },
+    { who: 'Mira', t: '9:24', text: 'Me!! saving up for the unlock' },
+    { who: 'Dani', t: '9:31', text: 'Esha your flower crown is so cute' },
+    { who: 'Esha', t: '9:33', text: 'Thank you!! visit my garden later' }
+  ],
+  Ana: [
+    { who: 'Ana', t: '8:50', text: 'Are you free Saturday?' },
+    { who: 'Mira', t: '8:52', text: 'Yes!! where should we go?' },
+    { who: 'Ana', t: '9:05', photo: 'latte', text: 'This cafe, Bea found it' },
+    { who: 'Mira', t: '9:08', text: 'It looks so cozy' },
+    { who: 'Ana', t: '9:12', text: 'See you on Saturday!' }
+  ],
+  Bea: [{ who: 'Bea', t: 'Yesterday', text: 'Did you see my tomatoes' }, { who: 'Mira', t: 'Yesterday', text: 'haha yes' }],
+  Cleo: [{ who: 'Cleo', t: 'Yesterday', text: 'Mochi says hi' }],
+  Dani: [{ who: 'Mira', t: 'Mon', text: 'Happy birthday Dani!!' }, { who: 'Dani', t: 'Mon', text: 'Thank you!!' }],
+  Esha: [{ who: 'Esha', t: 'Sun', photo: 'night', text: '' }]
+};
+var UNREAD = { group: 2, Ana: 1 };
+var FRIENDS = ['Ana', 'Bea', 'Cleo', 'Dani', 'Esha'];
+var START = {
+  heartbeat: { tab: 'heartbeat' }, post: { tab: 'heartbeat', post: true }, photo: { tab: 'heartbeat', open: 2 },
+  chats: { tab: 'chat' }, group: { tab: 'chat', chat: 'group' }, direct: { tab: 'chat', chat: 'Ana' },
+  games: { tab: 'games' }, garden: { tab: 'games', game: true }, edit: { tab: 'heartbeat', edit: true, editTab: 'hair' }, me: { tab: 'heartbeat', edit: true, editTab: 'me' }
+};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var s = START[props.start] || START.heartbeat;
+    this.state = Object.assign({ tab: 'heartbeat', post: false, open: -1, chat: '', game: false, edit: false, editTab: 'hair',
+      posts: POSTS.slice(), mine: {}, react: {}, chats: JSON.parse(JSON.stringify(CHATS)), unread: Object.assign({}, UNREAD),
+      draft: '', caption: '', pick: 0, sel: { skin: 3, hair: 1, hairC: 6, eyes: 1, eyesC: 0, outfit: 0, outfitC: 4 },
+      opts: { music: true, sounds: true, alerts: true } }, s);
+  }
+  renderVals() {
+    var self = this, s = this.state, set = function (p) { return function () { self.setState(p); }; };
+    var tabs = [['heartbeat', 'Heartbeat'], ['chat', 'Chat'], ['games', 'Games']].map(function (t) {
+      var on = s.tab === t[0];
+      return { label: t[1], isHeart: t[0] === 'heartbeat', isChat: t[0] === 'chat', isGames: t[0] === 'games', pressed: on ? 'true' : 'false',
+        bg: on ? '#F7B9CB' : 'transparent', shadow: on ? '0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57, 0 4px 0 0 #5A3A57' : 'none', fw: on ? 700 : 500,
+        badge: t[0] === 'chat' && (s.unread.group || 0) + (s.unread.Ana || 0) > 0, count: (s.unread.group || 0) + (s.unread.Ana || 0),
+        pick: set({ tab: t[0], chat: '', open: -1, post: false }) };
+    });
+    var posts = s.posts.map(function (p, i) {
+      var hearted = !!s.mine[i];
+      return Object.assign({}, p, { src: BLOB[p.photo], rot: 'rotate(' + ROT[i % ROT.length] + 'deg)', hearts: p.hearts + (hearted ? 1 : 0),
+        heartBg: hearted ? '#FCDCE6' : '#FFFBF6', name: p.who === 'Mira' ? 'You' : p.who, ago: p.when === 'now' ? 'just now' : p.when + ' ago', open: set({ open: i }) });
+    });
+    var openP = s.open >= 0 ? posts[s.open] : null;
+    var reacts = ['heart', 'star', 'laugh', 'flower'].map(function (k) {
+      var key = s.open + ':' + k, on = !!s.react[key], base = { heart: openP ? openP.hearts : 0, star: 2, laugh: 1, flower: 1 }[k];
+      return { k: k, isHeart: k === 'heart', isStar: k === 'star', isLaugh: k === 'laugh', isFlower: k === 'flower', n: base + (on && k !== 'heart' ? 1 : 0),
+        bg: (k === 'heart' ? !!s.mine[s.open] : on) ? '#FCDCE6' : '#FFFBF6',
+        pick: function () {
+          if (k === 'heart') { var m = Object.assign({}, s.mine); m[s.open] = !m[s.open]; self.setState({ mine: m }); return; }
+          var r = Object.assign({}, s.react); r[key] = !r[key]; self.setState({ react: r });
+        } };
+    });
+    var last = function (who) { var l = s.chats[who]; var m = l[l.length - 1]; return { text: (m.who === 'Mira' ? 'You: ' : (who === 'group' ? m.who + ': ' : '')) + (m.photo && !m.text ? 'Sent a photo' : m.text), t: m.t }; };
+    var rows = ['group'].concat(FRIENDS).map(function (who) {
+      var l = last(who), n = s.unread[who] || 0;
+      return { who: who, isGroup: who === 'group', single: who !== 'group', title: who === 'group' ? 'Our circle' : who, last: l.text, t: l.t, unread: n > 0, n: n,
+        open: function () { var u = Object.assign({}, s.unread); u[who] = 0; self.setState({ chat: who, unread: u, draft: '' }); } };
+    });
+    var convo = s.chat ? s.chats[s.chat].map(function (m) {
+      var mine = m.who === 'Mira';
+      return Object.assign({}, m, { mine: mine, theirs: !mine, showName: !mine && s.chat === 'group', hasText: !!m.text, hasPhoto: !!m.photo, src: m.photo ? BLOB[m.photo] : '',
+        bubbleBg: mine ? '#F7B9CB' : '#FFFBF6', align: mine ? 'flex-end' : 'flex-start' });
+    }) : [];
+    var send = function () {
+      var t = (s.draft || '').trim(); if (!t || !s.chat) return;
+      var c = Object.assign({}, s.chats); c[s.chat] = c[s.chat].concat([{ who: 'Mira', t: 'now', text: t }]);
+      self.setState({ chats: c, draft: '' });
+    };
+    var photos = ['sunset', 'latte', 'kitty', 'cake', 'night'];
+    var share = function () {
+      var p = [{ who: 'Mira', photo: photos[s.pick], cap: (s.caption || '').trim() || 'A little moment', when: 'now', hearts: 0 }].concat(s.posts);
+      self.setState({ posts: p, post: false, caption: '', mine: {} });
+    };
+    var et = s.editTab, sel = s.sel;
+    var editTabs = [['me', 'Me'], ['skin', 'Skin'], ['hair', 'Hair'], ['eyes', 'Eyes'], ['outfit', 'Outfit']].map(function (t) {
+      var on = et === t[0];
+      return { label: t[1], bg: on ? '#FFFBF6' : '#DCCBF2', fw: on ? 700 : 500, h: on ? '44px' : '38px', pick: set({ editTab: t[0] }) };
+    });
+    var styles = (ITEMS[et] || []).map(function (label, i) {
+      var on = sel[et] === i;
+      return { label: label, who: et + i, vb: THUMB_VB[et], bg: on ? '#DCCBF2' : '#FFF4EA', shadow: on ? '0 -2px 0 0 #5A3A57, 0 2px 0 0 #5A3A57, -2px 0 0 0 #5A3A57, 2px 0 0 0 #5A3A57, 0 4px 0 0 #5A3A57' : '0 0 0 2px #E2D2DF',
+        pick: function () { var n = Object.assign({}, sel); n[et] = i; self.setState({ sel: n }); } };
+    });
+    var ck = et === 'skin' ? 'skin' : et + 'C';
+    var swatches = et === 'me' ? [] : COL[et].map(function (hex, i) {
+      var on = sel[ck] === i;
+      return { hex: hex, ring: on ? '#5A3A57' : 'transparent', pick: function () { var n = Object.assign({}, sel); n[ck] = i; self.setState({ sel: n }); } };
+    });
+    var opts = [['music', 'Music'], ['sounds', 'Sound effects'], ['alerts', 'Tell me when plants are ready']].map(function (o) {
+      var on = s.opts[o[0]];
+      return { label: o[1], track: on ? '#E98AA8' : '#E4DCE6', knob: on ? '24px' : '4px', pick: function () { var n = Object.assign({}, s.opts); n[o[0]] = !on; self.setState({ opts: n }); } };
+    });
+    var chatWho = s.chat === 'group' ? 'Ana' : s.chat;
+    return {
+      shell: !s.chat && !s.game && !s.edit, isHeartbeat: s.tab === 'heartbeat', isChat: s.tab === 'chat', isGames: s.tab === 'games',
+      tabs: tabs, posts: posts, rows: rows, convo: convo, inConvo: !!s.chat && !s.game && !s.edit, isGroup: s.chat === 'group', isDirect: !!s.chat && s.chat !== 'group', chatWho: chatWho,
+      chatTitle: s.chat === 'group' ? 'Our circle' : s.chat, chatSub: s.chat === 'group' ? '6 friends · group chat' : 'Private chat',
+      draft: s.draft, onDraft: function (e) { self.setState({ draft: (e.target.value || '').slice(0, 120) }); }, send: send,
+      sendBg: (s.draft || '').trim() ? '#F7B9CB' : '#F1E6EE',
+      postOpen: s.post, openPost: set({ post: true, caption: '' }), closePost: set({ post: false }), share: share,
+      pickSrc: BLOB[photos[s.pick]], nextPhoto: set({ pick: (s.pick + 1) % photos.length }), caption: s.caption,
+      onCaption: function (e) { self.setState({ caption: (e.target.value || '').slice(0, 60) }); },
+      photoOpen: !!openP, openP: openP || { src: '', cap: '', name: '', who: 'Ana', ago: '' }, reacts: reacts, closePhoto: set({ open: -1 }),
+      backFromChat: set({ chat: '' }), game: s.game, playGarden: set({ game: true }), quitGame: set({ game: false }),
+      editing: s.edit, openEdit: set({ edit: true, editTab: 'me' }), closeEdit: set({ edit: false }),
+      editTabs: editTabs, isMeTab: et === 'me', isLookTab: et !== 'me', hasStyles: et !== 'me' && et !== 'skin', styles: styles, swatches: swatches, opts: opts,
+      editHint: et === 'me' ? 'Your name and options' : et === 'skin' ? 'Pick the tone that feels like you' : (ITEMS[et] ? ITEMS[et][sel[et]] : ''),
+      locketSrc: BLOB.locket, gardenSrc: BLOB.garden
+    };
+  }
+}
+
+</script>
+</body>
+</html>
