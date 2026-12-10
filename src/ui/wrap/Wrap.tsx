@@ -1,6 +1,6 @@
 // Wrap It Up! (decisions 71–73): the game's screens. Home has two tabs, Solo (World 1's levels) and With friends (the
 // Daily gift with the circle's results, the live race (coming next) and challenges friends sent). Playing a level:
-// moves, par and gifts wrapped at the top, the board in the middle (tap to walk, tap a gift then where it goes, or swipe),
+// moves, par and gifts wrapped at the top, the board in the middle (tap to walk there; push by tapping a gift next to you or swiping),
 // Undo and Restart below; arrow buttons are an option (the arrow at the top right).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
@@ -9,7 +9,7 @@ import { getCloud, type Member, sendMessage, useCloud } from '../../state/cloud'
 import { useProfile } from '../../state/profile';
 import { type Challenge, dailyBoard, type DailyRow, myChallenges, submitDaily } from '../../wrap/cloud';
 import {
-  best, challengeText, dailyFor, type Dir, isOpen, levelById, load, markChallengeDone, markPosted, move, pushTargets, type Puzzle, record, solved, stars,
+  best, challengeText, dailyFor, type Dir, isOpen, levelById, load, markChallengeDone, markPosted, move, type Puzzle, record, solved, stars,
   starsFor, today, totalStars, undo, walkPath, wasPosted, WORLD1, wrapped,
 } from '../../wrap/engine';
 import type { WrapStart } from '../../wrap/nav';
@@ -272,19 +272,16 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
   // Tapping makes her walk a whole route; undo takes back a whole tap (or one swipe/arrow step) at a time.
   const auto = useRef(0);
   const actions = useRef<number[]>([]);
-  const [picked, setPicked] = useState(-1);
-  const [targets, setTargets] = useState<Map<number, Dir[]>>(new Map());
-  const unpick = () => { setPicked(-1); setTargets(new Map()); };
   const stopAuto = () => { clearInterval(auto.current); auto.current = 0; };
   useEffect(() => stopAuto, []);
   const step = (d: Dir) => {
     if (done) return;
-    stopAuto(); unpick();
+    stopAuto();
     actions.current.push(cur.current.moves);
     if (!stepOnce(d)) actions.current.pop();
   };
   const run = (dirs: Dir[]) => {
-    stopAuto(); unpick();
+    stopAuto();
     if (!dirs.length) return;
     actions.current.push(cur.current.moves);
     const left = dirs.slice();
@@ -292,32 +289,29 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
     go();
     if (left.length) auto.current = window.setInterval(go, 90);
   };
+  // Tapping only walks (around gifts, never pushing); every push is yours: tap a gift right next to you, or swipe.
   const tap = (cell: number) => {
     const st = cur.current;
     if (done || solved(board, st)) return;
-    const k = st.boxes.indexOf(cell);
-    if (picked >= 0 && targets.has(cell)) return run(targets.get(cell)!);
-    if (k >= 0) {
-      if (k === picked) return unpick();
-      stopAuto();
-      const t = pushTargets(board, st, k);
-      if (!t.size) { play('bump'); return unpick(); }
-      play('tap'); setPicked(k); setTargets(t);
+    const mx = st.me % board.w, my = Math.floor(st.me / board.w), cx = cell % board.w, cy = Math.floor(cell / board.w);
+    if (st.boxes.includes(cell)) {
+      const next = Math.abs(cx - mx) + Math.abs(cy - my) === 1;
+      if (next) step(cx > mx ? 'r' : cx < mx ? 'l' : cy > my ? 'd' : 'u'); else play('bump');
       return;
     }
-    if (!board.inside.has(cell)) return unpick();
+    if (!board.inside.has(cell)) return;
     const path = walkPath(board, st.boxes, st.me, cell);
-    if (path) run(path); else { play('bump'); unpick(); }
+    if (path) run(path); else play('bump');
   };
   const back = () => {
-    stopAuto(); unpick();
+    stopAuto();
     if (done || solved(board, cur.current)) return;
     const to = actions.current.pop() ?? cur.current.moves - 1;
     let u = cur.current;
     while (u.moves > Math.max(0, to)) u = undo(u);
     cur.current = u; setS(u); play('tap');
   };
-  const restart = () => { stopAuto(); unpick(); actions.current = []; setDone(null); cur.current = start; setS(start); play('tap'); };
+  const restart = () => { stopAuto(); actions.current = []; setDone(null); cur.current = start; setS(start); play('tap'); };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -357,7 +351,7 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
     // measured on the drawn board, so it holds however the app is scaled to the screen
     const r = boardEl.current.getBoundingClientRect();
     const x = Math.floor(((e.clientX - r.left) / r.width) * size.w / CELL), y = Math.floor((((e.clientY - r.top) / r.height) * size.h - PAD) / CELL);
-    if (x < 0 || y < 0 || x >= board.w || y >= board.h) return unpick();
+    if (x < 0 || y < 0 || x >= board.w || y >= board.h) return;
     tap(y * board.w + x);
   };
   const [arrows, setArrows] = useState(() => { try { return localStorage.getItem('locket.wrap.arrows') === '1'; } catch { return false; } });
@@ -389,11 +383,11 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
         {mode.kind === 'challenge' ? stat('TO BEAT', String(mode.moves)) : stat('3 STARS AT', String(puzzle.par))}
         {stat('WRAPPED', `${wrapped(board, s)} / ${total}`)}
       </div>
-      <div ref={area} aria-label="The puzzle: tap where to walk, tap a gift then where it should go, or swipe" role="application"
+      <div ref={area} aria-label="The puzzle: tap where to walk; tap a gift next to you or swipe to push it" role="application"
         onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, swiped: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}
         style={{ flex: '1 1 auto', minHeight: 0, margin: '12px 19px', display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'none' }}>
-        <Board board={board} state={s} scale={scale} picked={picked} marks={[...targets.keys()]} rootRef={boardEl} />
+        <Board board={board} state={s} scale={scale} rootRef={boardEl} />
       </div>
       <div style={{ flex: 'none', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '8px', margin: '0 20px' }}>
         <div style={{ width: '76px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
@@ -412,7 +406,7 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
           </div>
         ) : (
           <p style={{ ...note, flex: '1 1 auto', margin: 0, alignSelf: 'center', textAlign: 'center' }}>
-            {picked >= 0 ? 'Tap a little heart to send the gift there' : 'Tap where to walk · tap a gift to move it · or swipe'}
+            Tap where to walk · tap a gift next to you, or swipe, to push it
           </p>
         )}
         <div style={{ width: '76px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
