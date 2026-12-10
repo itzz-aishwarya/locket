@@ -53,7 +53,7 @@ body {
   position: absolute;
   left: 0;
   top: 0;
-  width: 390px;
+  width: var(--stage-w, 390px);
   height: var(--stage-h, 844px);
   transform-origin: 0 0;
   pointer-events: none;
@@ -128,13 +128,19 @@ body {
   pointer-events: none;
 }
 
-/* A full-screen layer for menus over the garden (the stage is upright, so it is the whole screen). */
+/* The centred 390-wide column that menus over the garden are laid out in (the whole screen on a phone). */
 .stage-mid {
   position: absolute;
-  left: 0;
-  top: var(--stage-pad, 0px);
+  left: var(--col-x, 0px);
+  top: 0;
   width: 390px;
-  height: 844px;
+  height: var(--stage-h, 844px);
+}
+/* Any screen's content column: 390 wide, centred; its background can reach past it. */
+.col {
+  position: absolute;
+  left: var(--col-x, 0px);
+  width: 390px;
 }
 #ui > .garden-ui > .stage-mid {
   pointer-events: none; /* the empty band lets taps reach the garden… */

@@ -8,7 +8,7 @@ export function createGame(parent: string) {
     parent,
     width: STAGE_W,
     height: STAGE_H,
-    backgroundColor: '#FCEFF3',
+    backgroundColor: '#ABDB93', // grass, for any space below the garden on very tall phones
     pixelArt: true,
     roundPixels: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },

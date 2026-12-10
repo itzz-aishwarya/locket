@@ -42,9 +42,13 @@ export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
 
   return (
     <div class="screen" style={{ background: '#FCEFF3' }}>
+      {/* everything above the tab bar follows the top bar below the phone's clock (--top-shift, main.tsx) */}
+      <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0 }}>
       {tab === 'heartbeat' && (
-        <>
-          <div style={{ position: 'absolute', left: 0, top: 0, width: '390px', height: '330px', background: 'linear-gradient(#C7E3F7 0%, #E8DDF4 70%, #FCEFF3 100%)' }} />
+        <div style={{ position: 'absolute', left: 'calc(-1 * var(--col-x, 0px))', top: 0, width: 'var(--stage-w, 390px)', bottom: '84px', overflowY: 'auto', overflowX: 'hidden', scrollbarWidth: 'none' }}>
+          <div style={{ position: 'relative', left: 'var(--col-x, 0px)', width: '390px' }}>
+          <div style={{ position: 'relative', height: '660px' }}>
+          <div style={{ position: 'absolute', left: 'calc(-1 * var(--col-x, 0px))', top: '-120px', width: 'var(--stage-w, 390px)', height: '450px', background: 'linear-gradient(#C7E3F7 0%, #C7E3F7 30%, #E8DDF4 75%, #FCEFF3 100%)' }} />
           <div style={{ position: 'absolute', left: 0, top: '48px', width: '390px', height: '48px', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px', boxSizing: 'border-box' }}>
             <img src={asset('icon_locket.png')} alt="" style={{ width: '32px', height: '32px', imageRendering: 'pixelated' }} />
             <h1 style={{ margin: 0, flex: '1 1 auto', fontSize: '26px', lineHeight: '32px', fontWeight: 700 }}>Locket</h1>
@@ -81,7 +85,9 @@ export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
             <b style={{ fontSize: '18px', lineHeight: '22px' }}>Polaroids are coming soon</b>
             <span style={{ fontSize: '14px', lineHeight: '18px', fontWeight: 500, color: 'var(--ink-2)' }}>Soon you'll share little moments here: a photo and a caption, on a board just for your circle.</span>
           </div>
-        </>
+          </div>
+          </div>
+        </div>
       )}
 
       {tab === 'chat' && (
@@ -119,7 +125,9 @@ export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
         </>
       )}
 
-      <nav aria-label="Sections" style={{ position: 'absolute', left: 0, bottom: 0, width: '390px', height: '84px', display: 'flex', gap: '10px', padding: '10px 16px 22px', boxSizing: 'border-box', background: 'var(--cream)', boxShadow: '0 -4px 0 0 var(--ink)' }}>
+      </div>
+
+      <nav aria-label="Sections" style={{ position: 'absolute', left: 0, bottom: 0, width: 'var(--stage-w, 390px)', height: '84px', display: 'flex', gap: '10px', padding: '10px calc(var(--col-x, 0px) + 16px) 22px', boxSizing: 'border-box', background: 'var(--cream)', boxShadow: '0 -4px 0 0 var(--ink)' }}>
         {([['heartbeat', 'Heartbeat', ICONS.heart], ['chat', 'Chat', ICONS.chat], ['games', 'Games', ICONS.games]] as const).map(([id, label, ic]) => {
           const on = tab === id;
           return (

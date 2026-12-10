@@ -97,9 +97,14 @@ export class GardenScene extends Phaser.Scene {
     this.makeTools();
 
 
-    const cam = this.cameras.main; // the whole portrait garden fits the screen: the camera stays put
-    cam.setBounds(0, 0, WORLD_W, WORLD_H);
-    cam.centerOn(WORLD_W / 2, WORLD_H / 2);
+    // The garden is 844 tall: on a shorter screen the camera follows you up and down; on a taller one the garden sits
+    // at the top with grass below.
+    const cam = this.cameras.main;
+    // Wider screens (iPad): the garden sits in the middle with grass either side.
+    const fit = () => { const w = Math.max(WORLD_W, this.scale.width); cam.setBounds(-(w - WORLD_W) / 2, 0, w, Math.max(WORLD_H, this.scale.height)); };
+    fit();
+    this.scale.on(Phaser.Scale.Events.RESIZE, fit);
+    cam.centerOn(START_POS.x, START_POS.y);
 
     // Tap anywhere to walk there (decision 14). Taps on plots and bubbles are handled by those objects.
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
@@ -351,6 +356,7 @@ export class GardenScene extends Phaser.Scene {
       if (!this.me) {
         this.shadow = this.add.ellipse(START_POS.x, START_POS.y, 32, 6, 0x5a3a57, 0.22).setDepth(4);
         this.me = this.add.sprite(START_POS.x, START_POS.y, key, FRAME.still).setOrigin(0.5, 0.96).setScale(WORLD_ZOOM).setDepth(5);
+        this.cameras.main.startFollow(this.me, true, 1, 0.12); // only scrolls when the screen is shorter than the garden
       } else {
         const old = this.me.texture.key;
         this.me.setTexture(key, FRAME.still);

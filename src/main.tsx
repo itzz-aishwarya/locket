@@ -21,17 +21,24 @@ patchGame(game);
 
 // Keep the HTML layer exactly over the scaled game canvas (positions are in the root's unturned layout).
 const ui = document.getElementById('ui')!;
+const safeProbe = document.createElement('div');
+safeProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
+document.body.appendChild(safeProbe);
 function syncUi() {
   const canvas = game.canvas;
   if (!canvas || !canvas.clientWidth) return;
+  const scale = canvas.clientWidth / STAGE_W;
   ui.style.left = `${canvas.offsetLeft}px`;
   ui.style.top = `${canvas.offsetTop}px`;
-  ui.style.transform = `scale(${canvas.clientWidth / STAGE_W})`;
+  ui.style.transform = `scale(${scale})`;
+  // Top bars sit just below the phone's clock and Dynamic Island (the safe area), in stage px.
+  const safeTop = Math.max(0, safeProbe.offsetHeight - canvas.offsetTop) / scale;
+  document.documentElement.style.setProperty('--top-shift', `${Math.round(Math.max(8, safeTop + 4) - 48)}px`);
 }
 function onResize() {
   if (typing()) return;
   layoutRoot(root);
-  if (measureStage()) game.scale.setGameSize(STAGE_W, STAGE_H); // iPad rotated or resized: taller or shorter stage
+  if (measureStage()) game.scale.setGameSize(STAGE_W, STAGE_H); // the screen's shape changed (rotation, Safari toolbars)
   game.scale.refresh();
   requestAnimationFrame(syncUi);
 }
