@@ -1,13 +1,25 @@
-// Design stage (decision 65): every screen is laid out upright on a 390×844 stage, scaled to fit the phone.
-// Other shapes (iPad, computers) show the same stage with the background filling around it.
-export const STAGE_W = 390;
+// Design stage (decision 65): screens are designed upright in a 390-wide column. The stage takes the screen's shape:
+// - phones (tall screens): 390 wide, as tall as the screen (shorter in Safari with toolbars, taller on long Androids);
+// - iPads, computers, phones on their side: 844 tall and as wide as the screen; the column sits in the middle
+//   (COL_X from the left edge) and backgrounds (sky, grass, pink) fill the rest.
+export const COL_W = 390;
+export let STAGE_W = 390;
 export let STAGE_H = 844;
-export let STAGE_PAD = 0;
-/** Kept for the resize handling in main.tsx; the portrait stage has a fixed size. */
+export let COL_X = 0;
+export const STAGE_PAD = 0;
+/** Re-measures the screen (load, rotation, Safari toolbars). Returns true when the stage size changed. */
 export function measureStage() {
-  document.documentElement.style.setProperty('--stage-h', `${STAGE_H}px`);
-  document.documentElement.style.setProperty('--stage-pad', `${STAGE_PAD}px`);
-  return false;
+  const ratio = Math.max(1, innerHeight) / Math.max(1, innerWidth);
+  const w = ratio >= 1.6 ? COL_W : Math.round(844 / ratio);
+  const h = ratio >= 1.6 ? Math.max(640, Math.min(1000, Math.round(COL_W * ratio))) : 844;
+  const changed = w !== STAGE_W || h !== STAGE_H;
+  STAGE_W = w; STAGE_H = h; COL_X = (w - COL_W) / 2;
+  const css = document.documentElement.style;
+  css.setProperty('--stage-w', `${STAGE_W}px`);
+  css.setProperty('--stage-h', `${STAGE_H}px`);
+  css.setProperty('--col-x', `${COL_X}px`);
+  css.setProperty('--stage-pad', '0px');
+  return changed;
 }
 measureStage();
 

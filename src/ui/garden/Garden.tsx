@@ -5,7 +5,7 @@ import { bagCount, type Game, getGame, giftWaiting } from '../../state/game';
 import { GiftDialog, UnlockDialog } from './Dialogs';
 import { CoinBurst, CropFlies, type Fly } from './Effects';
 import { Leaderboard, LocketOverlay, VisitHud } from './Friends';
-import { Hud } from './Hud';
+import { Hud, Joystick } from './Hud';
 import { Shop } from './Shop';
 
 type ShopTab = 'sell' | 'seeds' | 'decor';
@@ -70,18 +70,21 @@ export function Garden({ onExit }: { onExit: () => void }) {
 
   return (
     <div class="screen garden-ui">
+      <div class="col" style={{ top: 'var(--top-shift, 0px)', height: 0 }}>
       {visiting ? (
         <VisitHud name={visiting.name} onHome={() => go(null)} onLocket={() => setPanel('locket')} />
       ) : (
-        <Hud busy={busy} shopBump={shopBump} onBack={onExit} onShop={() => setShop(bagCount(getGame()) > 0 ? 'sell' : 'seeds')} onLocket={() => setPanel('locket')} onBoard={() => setPanel('board')} />
+        <Hud shopBump={shopBump} onBack={onExit} onShop={() => setShop(bagCount(getGame()) > 0 ? 'sell' : 'seeds')} onLocket={() => setPanel('locket')} onBoard={() => setPanel('board')} />
       )}
-      <div class="stage-mid" style={{ top: 0, height: '844px' }}>
+      </div>
+      <div class="stage-mid">
         {unlock !== null && <UnlockDialog plot={unlock} onClose={() => setUnlock(null)} onUnlocked={() => { setUnlock(null); say('Plot unlocked! 9 new spots to grow'); }} />}
         {shop && <Shop initial={shop} onClose={() => setShop(null)} onCoins={coins} toast={say} />}
         {panel === 'locket' && <LocketOverlay here={visiting?.user_id ?? null} onClose={() => setPanel(null)} onPick={go} />}
         {panel === 'board' && <Leaderboard onClose={() => setPanel(null)} />}
         {gift && !visiting && <GiftDialog onClaimed={(n, label) => { setGift(false); if (n > 0) coins(n); else say(`You got ${label}!`); }} />}
       </div>
+      {!busy && <Joystick />}
       <CropFlies flies={flies} />
       {bursts.map((b) => <CoinBurst key={b.id} amount={b.amount} />)}
       {toast && <div class="px-toast lk-pop-in" role="status" style={{ pointerEvents: 'none' }}>{toast}</div>}

@@ -80,8 +80,10 @@ export function App() {
   return (
     // The meadow sits at the bottom of the upright screen with its sky colour above it.
     <div class="screen" style={{ background: '#c7e3f7' }}>
-      <div style={{ position: 'absolute', left: '-227px', bottom: 0, width: '844px', height: '392px' }}><Meadow /></div>
-      <div style={{ position: 'absolute', inset: 0 }}>
+      <div style={{ position: 'absolute', left: 'calc(50% - 422px)', bottom: 0, width: '844px', height: '392px' }}><Meadow /></div>
+      <div style={{ position: 'absolute', left: 'calc(50% - 422px)', bottom: 0, width: '844px', height: '392px', transform: 'translateX(-844px)' }}><Meadow /></div>
+      <div style={{ position: 'absolute', left: 'calc(50% - 422px)', bottom: 0, width: '844px', height: '392px', transform: 'translateX(844px) scaleX(-1)' }}><Meadow /></div>
+      <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0 }}>
         {screen === 'loading' && <Loading onStart={() => setScreen(getProfile() ? 'home' : 'name')} />}
         {screen === 'name' && <Name name={draft.name} onName={(name) => setDraft({ ...draft, name })} onNext={() => setScreen('creator')} onCode={() => setCodeOpen(true)} />}
         {screen === 'name' && codeOpen && <CodeDialog onClose={() => setCodeOpen(false)} onDone={() => { setCodeOpen(false); setScreen('home'); }} />}

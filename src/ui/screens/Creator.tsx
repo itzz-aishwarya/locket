@@ -3,6 +3,7 @@ import { Avatar } from '../../avatar/Avatar';
 import { COLOURS, ITEMS, type Look } from '../../avatar/catalog';
 import type { Options } from '../../state/options';
 import { Digits } from '../Digits';
+import { STAGE_H } from '../../constants';
 import { Pen, TabIcon, Tick } from '../icons';
 
 export type CreatorTab = 'me' | 'skin' | 'hair' | 'eyes' | 'outfit';
@@ -42,6 +43,8 @@ const OPTION_LABELS: [keyof Options, string][] = [['music', 'Music'], ['sounds',
 /** One screen with top tabs to switch freely (decision 32); the avatar alone is shown close-up at 6 px per art px (decision 31). */
 export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, editing = false, onCancel, me }: Props) {
   const isMe = shownTab === 'me' && editing && !!me;
+  // The avatar gets what's left between the title and the panel (shorter on Safari with its toolbars).
+  const avH = Math.max(110, Math.min(250, STAGE_H - 118 - 120 - 332 - 26)), avW = Math.round((avH * 34) / 50);
   const tab: LookTab = shownTab === 'me' ? 'hair' : shownTab; // the look controls are hidden on the Me tab
   const hasStyles = tab !== 'skin';
   const part = look[tab];
@@ -59,17 +62,17 @@ export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, e
 
   return (
     <>
-      <svg width="96" height="18" viewBox="0 0 16 3" aria-hidden="true" shape-rendering="crispEdges" style={{ position: 'absolute', left: '147px', top: '358px', opacity: 0.22 }}>
+      <svg width="96" height="18" viewBox="0 0 16 3" aria-hidden="true" shape-rendering="crispEdges" style={{ position: 'absolute', left: '147px', top: `${110 + avH}px`, opacity: 0.22 }}>
         <path fill={INK} d="M3 0h10v1H3zM1 1h14v1H1zM3 2h10v1H3z" />
       </svg>
-      <Avatar look={look} width={170} height={250} alive class="lk-av" label={`Your avatar: ${styleName || colourName}`} style={{ position: 'absolute', left: '110px', top: '118px' }} />
+      <Avatar look={look} width={avW} height={avH} alive class="lk-av" label={`Your avatar: ${styleName || colourName}`} style={{ position: 'absolute', left: `${195 - avW / 2}px`, top: '118px' }} />
 
       <div class="lk-in px-panel" style={{ position: 'absolute', left: '20px', top: '50px', width: '350px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 12px 12px' }}>
         <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}>{editing ? `Looking good, ${name}!` : `Hi, ${name}!`}</span>
         <h1 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700, whiteSpace: 'nowrap' }}>{editing ? 'Your profile' : 'Make your avatar'}</h1>
       </div>
 
-      <div class="lk-in" style={{ position: 'absolute', left: '12px', top: '392px', width: '366px', height: '332px', display: 'flex', flexDirection: 'column' }}>
+      <div class="lk-in" style={{ position: 'absolute', left: '12px', bottom: '120px', width: '366px', height: '332px', display: 'flex', flexDirection: 'column' }}>
         <div role="tablist" aria-label="Avatar parts" style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'flex-end', gap: '6px', padding: '0 8px' }}>
           {TABS.filter((t) => t.id !== 'me' || isMeAvailable(editing, me)).map((t) => {
             const on = t.id === shownTab;
@@ -162,12 +165,12 @@ export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, e
         </div>
       </div>
 
-      <button class="lk-in px-btn pink" type="button" onClick={onConfirm} style={{ position: 'absolute', left: '206px', top: '756px', width: '164px', height: '48px', fontSize: '20px' }}>
+      <button class="lk-in px-btn pink" type="button" onClick={onConfirm} style={{ position: 'absolute', left: '206px', bottom: '40px', width: '164px', height: '48px', fontSize: '20px' }}>
         <Tick />
         <span>{editing ? 'Save' : 'Confirm'}</span>
       </button>
       {editing && (
-        <button class="lk-in px-btn" type="button" onClick={onCancel} style={{ position: 'absolute', left: '20px', top: '756px', width: '164px', height: '48px', fontSize: '20px' }}>
+        <button class="lk-in px-btn" type="button" onClick={onCancel} style={{ position: 'absolute', left: '20px', bottom: '40px', width: '164px', height: '48px', fontSize: '20px' }}>
           Cancel
         </button>
       )}

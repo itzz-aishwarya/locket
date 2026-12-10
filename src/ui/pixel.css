@@ -143,7 +143,7 @@ button:not([disabled]):active {
 }
 
 /* ---------- garden menus: dims, bumps, coin bursts, flying crops ---------- */
-.lk-dim { position: absolute; left: 0; top: 0; width: 390px; height: var(--stage-h, 844px); background: rgba(59, 31, 53, 0.42); animation: lk-fade 0.2s steps(3) both; }
+.lk-dim { position: absolute; left: calc(-1 * var(--col-x, 0px)); top: 0; width: var(--stage-w, 390px); height: var(--stage-h, 844px); background: rgba(59, 31, 53, 0.42); animation: lk-fade 0.2s steps(3) both; }
 .lk-bump { animation: lk-bump 0.18s steps(2, end) 5; }
 @keyframes lk-bump { 50% { transform: translateY(-4px); } }
 .lk-flyx { position: absolute; animation: lk-flyx 0.72s cubic-bezier(0.45, 0, 0.75, 1) var(--d) both; }
@@ -193,7 +193,7 @@ button:not([disabled]):active {
 
 /* Portrait panels (V2): menus slide up from the bottom as a sheet across the full width. */
 .lk-sheet {
-  position: absolute; left: 0; bottom: 0; width: 390px; max-height: 100%; box-sizing: border-box;
+  position: absolute; left: 0; bottom: 0; width: 390px; max-height: calc(var(--stage-h, 844px) - 56px); box-sizing: border-box;
   display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 28px;
   background: var(--cream); box-shadow: 0 -4px 0 0 var(--ink), inset 0 4px 0 0 #FFFFFF;
   animation: lk-sheet-in .22s steps(4) both;

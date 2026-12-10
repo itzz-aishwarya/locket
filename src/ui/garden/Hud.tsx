@@ -30,11 +30,11 @@ function useCountUp(value: number) {
   return { shown, bump };
 }
 
-type Props = { busy: boolean; onBack: () => void; onShop: () => void; onLocket: () => void; onBoard: () => void; shopBump: boolean };
+type Props = { onBack: () => void; onShop: () => void; onLocket: () => void; onBoard: () => void; shopBump: boolean };
 
 /** The garden's top bar (decisions 34/45, portrait in V2): Back to Locket and your coins on the left; Shop, Locket and the
  *  leaderboard on the right. Chat, invite and your profile live in the app around the garden. */
-export function Hud({ busy, onBack, onShop, onLocket, onBoard, shopBump }: Props) {
+export function Hud({ onBack, onShop, onLocket, onBoard, shopBump }: Props) {
   const g = useGame();
   const coins = useCountUp(g.coins);
   const waiting = bagCount(g);
@@ -55,17 +55,16 @@ export function Hud({ busy, onBack, onShop, onLocket, onBoard, shopBump }: Props
         </button>
         <button type="button" class="px-icon-btn" aria-label="Weekly leaderboard" onClick={onBoard}><Svg html={boardSvg} /></button>
       </div>
-      {!busy && <Joystick />}
     </>
   );
 }
 
 /** Dynamic thumbstick (decision 59). The game handles the touch (GardenScene); this only draws it.
  *  At rest a faint stick sits bottom-left as a hint; while you drag, it sits under your thumb. */
-function Joystick() {
+export function Joystick() {
   const [st, setSt] = useState<{ x: number; y: number; kx: number; ky: number } | null>(null);
   useEffect(() => on('stick', setSt), []);
-  const x = st ? `${st.x - 48}px` : '24px', y = st ? `${st.y - 48}px` : 'calc(var(--stage-h, 390px) - 118px)'; // at rest: bottom-left
+  const x = st ? `${st.x - 48}px` : 'calc(var(--col-x, 0px) + 24px)', y = st ? `${st.y - 48}px` : 'calc(var(--stage-h, 844px) - 118px)'; // at rest: bottom-left of the column
   return (
     <div aria-hidden="true" style={{ position: 'absolute', left: x, top: y, width: '96px', height: '96px', opacity: st ? 0.92 : 0.45, pointerEvents: 'none' }}>
       <Svg html={joyBaseSvg} />
