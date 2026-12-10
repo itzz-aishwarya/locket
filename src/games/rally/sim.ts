@@ -17,6 +17,7 @@ export type Racer = {
   id: string; name: string; kart: KartId; look: Look; bot: Bot | null; local: boolean; left?: boolean;
   d: number; x: number; v: number; steer: number; frame: Frame;
   drift: -1 | 0 | 1; charge: number; boostT: number; spinT: number; shieldT: number; bumpT: number;
+  chain: number; rocket: 0 | 1 | 2; // chain: seconds left to link another drift boost; rocket: 0 none, 1 primed, 2 fired
   item: Item | null; laps: number[]; lapStart: number; finishMs: number | null;
   ai: { lane: number; laneT: number; itemT: number; dodge: number; rnd: () => number };
 };
@@ -44,7 +45,7 @@ export function newRacer(id: string, name: string, kart: KartId, look: Look, slo
   const g = gridSlot(slot);
   const rnd = rng(seed + slot * 101);
   return {
-    id, name, kart, look, bot, local, d: g.d, x: g.x, v: 0, steer: 0, frame: 0, drift: 0, charge: 0, boostT: 0, spinT: 0, shieldT: 0, bumpT: 0,
+    id, name, kart, look, bot, local, d: g.d, x: g.x, v: 0, steer: 0, frame: 0, drift: 0, charge: 0, boostT: 0, spinT: 0, shieldT: 0, bumpT: 0, chain: 0, rocket: 0,
     item: null, laps: [], lapStart: 0, finishMs: null, ai: { lane: g.x * 0.6, laneT: 1 + rnd() * 2, itemT: 0, dodge: 0, rnd },
   };
 }
@@ -76,7 +77,7 @@ function useItem(w: World, r: Racer) {
   if (!it || r.finishMs !== null) return;
   r.item = null;
   const st = stats(r.kart);
-  if (it === 'heart') { r.boostT = Math.max(r.boostT, 1.5 + 0.12 * (st.boost - 3)); w.events.push({ e: 'boost', id: r.id }); }
+  if (it === 'heart') { r.boostT = Math.max(r.boostT, 2.2 + 0.15 * (st.boost - 3)); w.events.push({ e: 'boost', id: r.id }); }
   else if (it === 'bubble') { r.shieldT = SHIELD_S; w.events.push({ e: 'shield', id: r.id }); }
   else {
     const peel: Peel = { key: `${r.id}:${++w.peelSeq}`, d: ((r.d - 95) % w.track.length + w.track.length) % w.track.length, x: r.x, by: r.id };
@@ -147,7 +148,12 @@ export function step(w: World, dt: number, meId: string | null, me: Input | null
     if (mine) {
       if (!r.drift && inp.drift && Math.abs(inp.steer) > 0.3 && r.v > vmax * 0.45 && r.spinT <= 0) { r.drift = inp.steer < 0 ? -1 : 1; r.charge = 0; }
       if (r.drift && (!inp.drift || r.v < vmax * 0.35 || r.spinT > 0)) {
-        if (r.charge > 0.45 && r.spinT <= 0) { r.boostT = Math.max(r.boostT, (0.35 + Math.min(r.charge, 2.4) * 0.45) * (1 + 0.1 * (st.boost - 3))); w.events.push({ e: 'driftBoost', id: r.id }); }
+        if (r.charge > 0.4 && r.spinT <= 0) {
+          // a longer drift gives a bigger boost; a second drift within 2 s chains onto it for even more
+          const link = r.chain > 0 ? 0.4 : 0;
+          r.boostT = Math.max(r.boostT, (0.5 + Math.min(r.charge, 2.4) * 0.55 + link) * (1 + 0.1 * (st.boost - 3)));
+          r.chain = 2; w.events.push({ e: 'driftBoost', id: r.id });
+        }
         r.drift = 0; r.charge = 0;
       }
     } else r.drift = 0;
@@ -156,10 +162,23 @@ export function step(w: World, dt: number, meId: string | null, me: Input | null
     // speed
     const grass = Math.abs(r.x) > RW + 110; // a forgiving shoulder: you're only 'on the grass' well past the edge
     let target = vmax * (grass ? 0.62 + 0.03 * (st.grip - 3) : 1);
-    if (r.boostT > 0) { target = Math.max(target, vmax * (1.3 + 0.04 * (st.boost - 3))); r.boostT = Math.max(0, r.boostT - dt); }
+    if (r.boostT > 0) { target = Math.max(target, vmax * (1.6 + 0.05 * (st.boost - 3))); r.boostT = Math.max(0, r.boostT - dt); }
+    r.chain = Math.max(0, r.chain - dt);
+    // slipstream: tucked in close behind a kart ahead, you gain speed (pull out to pass)
+    if (r.boostT <= 0 && r.v > vmax * 0.7) {
+      for (const o of w.racers) {
+        if (o === r || o.left) continue;
+        const gap = loopDelta(r.d, o.d, L);
+        if (gap > 20 && gap < 260 && Math.abs(o.x - r.x) < 90) { target = Math.max(target, vmax * 1.12); break; }
+      }
+    }
     if (r.spinT > 0) { target = vmax * 0.25; r.spinT = Math.max(0, r.spinT - dt); }
     if (inp.brake) target = Math.min(target, r.v * 0.5);
-    if (w.time < 0) target = 0;
+    if (w.time < 0) {
+      target = 0;
+      // rocket start: holding DRIFT as the countdown hits GO fires you off the line; too early and it fizzles
+      if (inp.drift && w.time > -600) r.rocket = 1; else if (inp.drift) r.rocket = 0;
+    } else if (r.rocket === 1) { r.rocket = 2; r.boostT = Math.max(r.boostT, 1.4); w.events.push({ e: 'boost', id: r.id }); }
     if (r.v < target) r.v = Math.min(target, r.v + ACC * (r.boostT > 0 ? 2.4 : 1) * (1 - 0.5 * (r.v / vmax)) * dt);
     else r.v = Math.max(target, r.v - (grass ? DEC_GRASS : DEC) * dt);
 
