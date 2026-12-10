@@ -15,11 +15,24 @@ export function toLayout(pageX: number, pageY: number): [number, number] {
   return turned ? [pageY, window.innerWidth - pageX] : [pageX, pageY];
 }
 
+/** The size the app can draw in. A Home Screen app on iPhone (status bar drawn over it) reports a window shorter
+ *  than the screen by the status bar's height; there the app takes the whole screen so nothing is left blank below. */
+export function viewSize() {
+  let w = window.innerWidth, h = window.innerHeight;
+  const homeScreen = (navigator as unknown as { standalone?: boolean }).standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  if (homeScreen && screen.width && screen.height) {
+    const portrait = h >= w, sw = portrait ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    const sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    if (Math.abs(sw - w) <= 2 && sh > h) h = sh; // same width as the screen: the missing height is the status bar
+  }
+  return { w, h };
+}
+
 /** Sizes and turns the app root. Returns the layout size. */
 export function layoutRoot(root: HTMLElement) {
   turned = false; // Version 2 is portrait everywhere (decision 65): the app is never drawn turned
-  const w = turned ? window.innerHeight : window.innerWidth;
-  const h = turned ? window.innerWidth : window.innerHeight;
+  const v = viewSize();
+  const w = v.w, h = v.h;
   root.style.width = `${w}px`;
   root.style.height = `${h}px`;
   root.style.transform = turned ? `translateX(${window.innerWidth}px) rotate(90deg)` : 'none';

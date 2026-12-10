@@ -1,3 +1,4 @@
+import { viewSize } from './orientation';
 // Design stage (decision 65): screens are designed upright in a 390-wide column. The stage takes the screen's shape:
 // - phones (tall screens): 390 wide, as tall as the screen (shorter in Safari with toolbars, taller on long Androids);
 // - iPads, computers, phones on their side: 844 tall and as wide as the screen; the column sits in the middle
@@ -9,7 +10,8 @@ export let COL_X = 0;
 export const STAGE_PAD = 0;
 /** Re-measures the screen (load, rotation, Safari toolbars). Returns true when the stage size changed. */
 export function measureStage() {
-  const ratio = Math.max(1, innerHeight) / Math.max(1, innerWidth);
+  const { w: vw, h: vh } = viewSize();
+  const ratio = Math.max(1, vh) / Math.max(1, vw);
   const w = ratio >= 1.6 ? COL_W : Math.round(844 / ratio);
   const h = ratio >= 1.6 ? Math.max(640, Math.min(1000, Math.round(COL_W * ratio))) : 844;
   const changed = w !== STAGE_W || h !== STAGE_H;
