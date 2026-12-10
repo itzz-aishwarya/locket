@@ -4,6 +4,8 @@ type Events = {
   unlockAsk: number; // plot index the player wants to unlock
   openShop: 'sell' | 'seeds';
   pickSeed: number; // an empty plot: choose which of your seeds to plant there
+  careCounts: { harvest: number; water: number; bugs: number }; // how many plots want each job (the "do all" buttons)
+  careAll: 'harvest' | 'water' | 'bugs'; // do that job on every plot that wants it, one after another
   cropFly: { x: number; y: number; crop: string; delay: number }; // stage coords where a picked crop starts
   pause: boolean; // true while the app shows something other than the garden (it stops running)
   visit: { state: import('../state/game').Game; look: import('../avatar/catalog').Look; name: string } | null; // null = back home

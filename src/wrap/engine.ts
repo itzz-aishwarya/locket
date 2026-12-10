@@ -10,15 +10,15 @@ export const STEP: Record<Dir, [number, number]> = { u: [0, -1], d: [0, 1], l: [
 
 /** World 1 · Gift shop: ids 1-1 … 1-10, made by hand (games/shove/levels.txt). */
 export const WORLD1: Puzzle[] = (LEVELS as Omit<Puzzle, 'id'>[]).map((l, i) => ({ ...l, id: `1-${i + 1}` }));
-/** The worlds; 2–5 come from games/shove/gen_worlds.py. A world opens with enough stars from the ones before it. */
-export type World = { n: number; name: string; levels: Puzzle[]; need: number; colour: string; thing: string };
+/** The worlds; 2–5 come from games/shove/gen_worlds.py. A world opens when you finish the one before it. */
+export type World = { n: number; name: string; levels: Puzzle[]; colour: string; thing: string };
 const COLOURS = ['#FCDCE6', '#FFE6A1', '#C3E8D2', '#C7E3F7', '#CBB4EE'];
 // what each world pushes onto its hearts (the art is in games/shove/gen_items.py)
 const THINGS = ['gift', 'treat', 'flower pot', 'toy', 'treasure'];
 export const WORLDS: World[] = [
-  { n: 1, name: 'Gift shop', levels: WORLD1, need: 0, colour: COLOURS[0], thing: THINGS[0] },
+  { n: 1, name: 'Gift shop', levels: WORLD1, colour: COLOURS[0], thing: THINGS[0] },
   ...(WORLDS_JSON as { name: string; levels: Omit<Puzzle, 'id'>[] }[]).map((w, i) => ({
-    n: i + 2, name: w.name, need: (i + 1) * 20, colour: COLOURS[i + 1], thing: THINGS[i + 1],
+    n: i + 2, name: w.name, colour: COLOURS[i + 1], thing: THINGS[i + 1],
     levels: w.levels.map((l, j) => ({ ...l, id: `${i + 2}-${j + 1}` })),
   })),
 ];
@@ -107,7 +107,8 @@ export function record(id: string, moves: number) {
 }
 export const stars = (p: Puzzle) => { const m = best(p.id); return m === undefined ? 0 : starsFor(m, p.par); };
 export const totalStars = () => ALL_LEVELS.reduce((n, l) => n + stars(l), 0);
-export const worldOpen = (w: World) => totalStars() >= w.need;
+/** A world opens once every level of the world before it is finished (stars don't matter). */
+export const worldOpen = (w: World) => w.n === 1 || WORLDS[w.n - 2].levels.every((l) => best(l.id) !== undefined);
 /** A level opens when its world is open and the level before it is solved. */
 export function isOpen(p: Puzzle) {
   const w = worldOf(p.id), i = w.levels.indexOf(p);

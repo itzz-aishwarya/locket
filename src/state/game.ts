@@ -29,6 +29,7 @@ export type Game = {
   gift: { next: number; last: string | null; welcomed: boolean };
   decor: string[];
   week: { key: string; earned: number; harvests: number }; // weekly leaderboard (decision 20): sales only, plots harvested
+  xp: number; // garden level (decision 76): harvests and caring give XP; each level pays out coins
   updatedAt: number; // last local change, so the newer copy wins when syncing with the server
 };
 
@@ -56,6 +57,7 @@ const fresh = (): Game => ({
   gift: { next: 0, last: null, welcomed: false },
   decor: [],
   week: { key: weekKey(), earned: 0, harvests: 0 },
+  xp: 0,
   updatedAt: 0,
 });
 
@@ -183,17 +185,53 @@ export function tickNeeds(now = Date.now()) {
 export function helped(i: number, kind: Need) {
   update((g) => {
     const p = g.plots[i];
-    if (p && p.need === kind) { p.need = null; p.bonus = true; p.wet = kind === 'water'; }
+    if (p && p.need === kind) { p.need = null; p.bonus = true; p.wet = kind === 'water'; gain(g, CARE_XP); }
     return g;
   });
+}
+
+// ---------- garden level (decision 76) ----------
+// Level L starts at 20·L·(L−1) XP (2 at 40, 3 at 120, 4 at 240…). A harvest gives a 15th of what the plot sells for
+// (strawberries 10, sunflowers 200) and caring for a plant 5. Each new level pays 100 coins × the level.
+const CARE_XP = 5;
+export const levelStart = (level: number) => 20 * level * (level - 1);
+export const levelOf = (xp: number) => { let l = 1; while (xp >= levelStart(l + 1)) l++; return l; };
+export const harvestXp = (crop: CropKey) => Math.round((CROPS[crop].sell * 9) / 15);
+export const levelReward = (level: number) => 100 * level;
+const levelUps = new Set<(level: number, coins: number) => void>();
+/** Called once for each level reached (the garden shows a celebration). */
+export function onLevelUp(cb: (level: number, coins: number) => void) { levelUps.add(cb); return () => void levelUps.delete(cb); }
+function gain(g: Game, xp: number) {
+  const before = levelOf(g.xp ?? 0);
+  g.xp = (g.xp ?? 0) + xp;
+  for (let l = before + 1; l <= levelOf(g.xp); l++) {
+    g.coins += levelReward(l);
+    const level = l;
+    setTimeout(() => levelUps.forEach((cb) => cb(level, levelReward(level))), 0);
+  }
 }
 
 /** Adds one picked row (3 crops, or 4 with the caring bonus on the last row) to the basket. */
 export function addToBag(crop: CropKey, n: number) {
   update((g) => { g.bag[crop] = (g.bag[crop] ?? 0) + n; return g; });
 }
-export function finishHarvest(i: number) {
-  update((g) => { g.plots[i] = null; g.harvests += 1; g.week = thisWeek(g); g.week.harvests += 1; return g; });
+/** The plot is picked: it's empty again, or replanted straight away with the same seed if you have a packet
+ *  (decision 76). Returns what was replanted, if anything. */
+export function finishHarvest(i: number): CropKey | null {
+  let again: CropKey | null = null;
+  update((g) => {
+    const crop = g.plots[i]?.crop;
+    g.plots[i] = null; g.harvests += 1; g.week = thisWeek(g); g.week.harvests += 1;
+    if (crop) gain(g, harvestXp(crop));
+    if (crop && (g.seeds[crop] ?? 0) > 0) {
+      g.seeds[crop] = (g.seeds[crop] ?? 0) - 1;
+      g.plantCount += 1;
+      g.plots[i] = { crop, readyAt: Date.now() + CROPS[crop].ms, need: null, asked: false, ask: g.plantCount % 2 ? 'water' : 'bugs', bonus: false, wet: false };
+      again = crop;
+    }
+    return g;
+  });
+  return again;
 }
 
 // ---------- shop (decision 45) ----------

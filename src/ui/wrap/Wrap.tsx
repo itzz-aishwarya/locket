@@ -121,7 +121,6 @@ const card = { background: 'var(--cream)', boxShadow: `${RAISED}`, padding: '14p
 const note = { fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' } as const;
 
 function Solo({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
-  const total = totalStars();
   const next = ALL_LEVELS.find((l) => isOpen(l) && best(l.id) === undefined);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
@@ -130,7 +129,7 @@ function Solo({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
           <div key={w.n} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: w.colour, boxShadow: R2 }}>
             <PixelIcon {...ICONS.lock} px={3} />
             <b style={{ flex: '1 1 auto', fontSize: '16px', lineHeight: '20px' }}>World {w.n} · {w.name}</b>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>{total} / {w.need} <Star px={2} /></span>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>Finish World {w.n - 1}</span>
           </div>
         );
         const done = w.levels.filter((l) => best(l.id) !== undefined).length;
@@ -152,7 +151,7 @@ function Solo({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
                 </span>
               ))}
             </div>
-            {w.n === 1 && <p style={{ ...note, margin: '14px 0 0' }}>Finish a level to open the next. Stars come from how few moves you use; stars open the next worlds.</p>}
+            {w.n === 1 && <p style={{ ...note, margin: '14px 0 0' }}>Finish a level to open the next, and finish a world to open the next world. Stars come from how few moves you use.</p>}
           </div>
         );
       })}

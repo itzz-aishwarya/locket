@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { emit, on } from '../../game/bridge';
 import { friendGarden, type Member } from '../../state/cloud';
 import { bagCount, type Game, getGame, giftWaiting } from '../../state/game';
+import { DoAll, LevelBadge, LevelUp } from './Progress';
 import { SeedPicker } from './SeedPicker';
 import { GiftDialog, UnlockDialog } from './Dialogs';
 import { CoinBurst, CropFlies, type Fly } from './Effects';
@@ -75,7 +76,10 @@ export function Garden({ onExit }: { onExit: () => void }) {
       {visiting ? (
         <VisitHud name={visiting.name} onHome={() => go(null)} onLocket={() => setPanel('locket')} />
       ) : (
-        <Hud shopBump={shopBump} onBack={onExit} onShop={() => setShop(bagCount(getGame()) > 0 ? 'sell' : 'seeds')} onLocket={() => setPanel('locket')} onBoard={() => setPanel('board')} />
+        <>
+          <Hud shopBump={shopBump} onBack={onExit} onShop={() => setShop(bagCount(getGame()) > 0 ? 'sell' : 'seeds')} onLocket={() => setPanel('locket')} onBoard={() => setPanel('board')} />
+          <LevelBadge />
+        </>
       )}
       </div>
       <div class="stage-mid">
@@ -86,6 +90,8 @@ export function Garden({ onExit }: { onExit: () => void }) {
         {panel === 'board' && <Leaderboard onClose={() => setPanel(null)} />}
         {gift && !visiting && <GiftDialog onClaimed={(n, label) => { setGift(false); if (n > 0) coins(n); else say(`You got ${label}!`); }} />}
       </div>
+      <DoAll hidden={!!visiting || !!panel || !!shop || unlock !== null || seedPlot !== null} />
+      <LevelUp onCoins={coins} />
       <CropFlies flies={flies} />
       {bursts.map((b) => <CoinBurst key={b.id} amount={b.amount} />)}
       {toast && <div class="px-toast lk-pop-in" role="status" style={{ pointerEvents: 'none' }}>{toast}</div>}
