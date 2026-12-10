@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import {
-  type ChatMessage, claimTransfer, isOnline, setViewing, type Cloud, inviteLink, refreshMembers, loadChat, markChatSeen, type Member, photoUrl, type Reaction, sendMessage, type Standing, standings,
+  type ChatMessage, claimTransfer, isOnline, loadReads, type Reads, seenBy, setViewing, watchReads, type Cloud, inviteLink, refreshMembers, loadChat, markChatSeen, type Member, photoUrl, type Reaction, sendMessage, type Standing, standings,
   type Thread, toggleReaction, uploadPhoto, useCloud, watchChat,
 } from '../../state/cloud';
 import { useProfile } from '../../state/profile';
@@ -195,6 +195,23 @@ const ReactIcon = ({ k, size }: { k: Reaction; size: number }) => {
   r.g.forEach((row, y) => [...row].forEach((v, x) => { if (v !== '.') d[+v - 1] += `M${x} ${y}h1v1h-1z`; }));
   return <svg width={size} height={size} viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style={{ flex: 'none' }}>{d.map((p, i) => <path key={i} fill={r.c[i]} d={p} />)}</svg>;
 };
+/** WhatsApp-style status on your own messages: a clock while sending, one tick when sent, two pink ticks when seen. */
+function Ticks({ state }: { state: 'sending' | 'sent' | 'seen' }) {
+  const label = state === 'sending' ? 'Sending' : state === 'sent' ? 'Sent' : 'Seen';
+  const c = state === 'seen' ? '#E05A8A' : '#9B8398';
+  const d = state === 'sending'
+    ? 'M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM3 2h1v2H3zM4 3h1v1H4z'
+    : state === 'sent'
+      ? 'M0 3h1v1H0zM1 4h1v1H1zM2 5h1v1H2zM3 4h1v1H3zM4 3h1v1H4zM5 2h1v1H5zM6 1h1v1H6z'
+      : 'M0 3h1v1H0zM1 4h1v1H1zM2 5h1v1H2zM3 4h1v1H3zM4 3h1v1H4zM5 2h1v1H5zM6 1h1v1H6zM4 5h1v1H4zM5 4h1v1H5zM6 3h1v1H6zM7 2h1v1H7zM8 1h1v1H8zM9 0h1v1H9z';
+  const w = state === 'seen' ? 10 : 7;
+  return (
+    <svg role="img" aria-label={label} width={w * 2} height={14} viewBox={`0 0 ${w} 7`} shape-rendering="crispEdges" style={{ display: 'block', flex: 'none' }}>
+      <path fill={c} d={d} />
+    </svg>
+  );
+}
+
 const hhmm = (iso: string) => { const d = new Date(iso); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
 /** A photo in a chat bubble, fetched with a short-lived private link. */
@@ -217,13 +234,21 @@ export function Chat({ onClose, embedded = false, full = false, thread = 'group'
   const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState('');
   const [picking, setPicking] = useState<number | null>(null);
+  // messages you've sent that the server hasn't confirmed yet (a clock), or that failed (tap to try again)
+  const [pending, setPending] = useState<{ key: string; text: string; at: string; failed?: boolean }[]>([]);
+  const [reads, setReads] = useState<Reads>({});
+  const reload = useRef(async () => {});
   useEffect(() => {
-    setLoaded(false); setMsgs([]);
-    const load = () => loadChat(thread).then((m) => { setMsgs(m); setLoaded(true); markChatSeen(thread); });
-    load();
-    const stop = watchChat(load);
+    setLoaded(false); setMsgs([]); setPending([]);
+    let on = true;
+    const load = reload.current = () => loadChat(thread).then((m) => { if (!on) return; setMsgs(m); setLoaded(true); markChatSeen(thread); });
+    void load();
+    const stop = watchChat(() => void load());
+    const getReads = () => loadReads().then((r) => on && setReads(r));
+    void getReads();
+    const stopReads = watchReads(() => void getReads());
     setViewing(thread); // its new messages are read as they arrive (no badge, no banner)
-    return () => { stop(); setViewing(null); };
+    return () => { on = false; stop(); stopReads(); setViewing(null); };
   }, [cloud.circle, thread]);
   const friend = thread === 'group' ? null : cloud.members.find((m) => m.user_id === thread) ?? null;
   const file = useRef<HTMLInputElement>(null);
@@ -237,7 +262,21 @@ export function Chat({ onClose, embedded = false, full = false, thread = 'group'
     if (up.error) setTimeout(() => setSending(''), 3000);
   };
   const byId = new Map(cloud.members.map((m) => [m.user_id, m]));
-  const send = async () => { const t = draft.trim(); if (!t) return; setDraft(''); await sendMessage(t, thread); };
+  // it shows straight away with a clock; once saved it becomes a real message (one tick), or turns red to try again
+  const deliver = async (key: string, t: string) => {
+    setPending((p) => p.map((x) => (x.key === key ? { ...x, failed: false } : x)));
+    const ok = await sendMessage(t, thread);
+    if (ok) { await reload.current(); setPending((p) => p.filter((x) => x.key !== key)); }
+    else setPending((p) => p.map((x) => (x.key === key ? { ...x, failed: true } : x)));
+  };
+  const send = () => {
+    const t = draft.trim();
+    if (!t) return;
+    setDraft('');
+    const key = `${Date.now()}-${Math.random()}`;
+    setPending((p) => [...p, { key, text: t, at: new Date().toISOString() }]);
+    void deliver(key, t);
+  };
 
   return (
     <>
@@ -270,6 +309,16 @@ export function Chat({ onClose, embedded = false, full = false, thread = 'group'
           {!cloud.circle && (cloud.status === 'connecting' ? <Loader label="Finding your circle…" /> : <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)' }}>{waiting(cloud)}</p>)}
           {cloud.circle && !loaded && <Loader label="Loading messages…" />}
           {cloud.circle && loaded && msgs.length === 0 && <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)', textAlign: 'center' }}>{friend ? `Say hi to ${friend.name}! Only the two of you can see this chat.` : 'Say hi to your circle!'}</p>}
+          {pending.slice().reverse().map((p) => (
+            <div key={p.key} style={{ flex: 'none', display: 'flex', flexDirection: 'row-reverse', alignItems: 'flex-start', gap: '8px' }}>
+              <span aria-hidden="true" style={{ flex: 'none', width: '32px', height: '32px', overflow: 'hidden', background: '#FCDCE6', boxShadow: 'var(--ring-2)' }}>{profile && <Avatar look={profile.look} width={32} height={32} viewBox="6 2 22 22" />}</span>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', maxWidth: '260px' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: 'var(--ink-2)' }}>You<Digits value={hhmm(p.at)} z={2} />{p.failed ? null : <Ticks state="sending" />}</span>
+                <span style={{ padding: '6px 10px', background: 'var(--pink)', boxShadow: `var(--ring-2), 0 4px 0 0 ${INK}`, fontSize: '16px', lineHeight: '20px', fontWeight: 500, wordBreak: 'break-word', opacity: p.failed ? 0.6 : 0.85 }}>{p.text}</span>
+                {p.failed && <button type="button" onClick={() => void deliver(p.key, p.text)} style={{ padding: '2px 8px', border: 0, borderRadius: 0, background: 'transparent', fontFamily: 'inherit', fontSize: '12px', fontWeight: 700, color: '#C93D55', cursor: 'pointer' }}>Not sent · tap to try again</button>}
+              </div>
+            </div>
+          ))}
           {msgs.slice().reverse().map((m) => {
             const mine = m.user_id === cloud.me, who = byId.get(m.user_id);
             const look = mine ? profile?.look : who?.look;
@@ -278,7 +327,7 @@ export function Chat({ onClose, embedded = false, full = false, thread = 'group'
               <div key={m.id} style={{ flex: 'none', display: 'flex', flexDirection: mine ? 'row-reverse' : 'row', alignItems: 'flex-start', gap: '8px' }}>
                 <span aria-hidden="true" style={{ flex: 'none', width: '32px', height: '32px', overflow: 'hidden', background: mine ? '#FCDCE6' : '#FFF3E8', boxShadow: 'var(--ring-2)' }}>{look && <Avatar look={look} width={32} height={32} viewBox="6 2 22 22" />}</span>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: mine ? 'flex-end' : 'flex-start', gap: '4px', maxWidth: '260px' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: 'var(--ink-2)' }}>{mine ? 'You' : who?.name ?? 'Friend'}<Digits value={hhmm(m.created_at)} z={2} /></span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: 'var(--ink-2)' }}>{mine ? 'You' : who?.name ?? 'Friend'}<Digits value={hhmm(m.created_at)} z={2} />{mine && <Ticks state={seenBy(reads, thread, m.created_at) ? 'seen' : 'sent'} />}</span>
                   {m.photo && <button type="button" onClick={() => setPicking(picking === m.id ? null : m.id)} aria-label={`${mine ? 'You' : who?.name} sent a photo. Tap to react`} style={{ padding: 0, border: 0, background: 'transparent', cursor: 'pointer' }}><ChatPhoto path={m.photo} /></button>}
                   {m.text && isGameCard(m.text) && <ChallengeCard text={m.text} msg={m.id} mine={mine} from={who?.name ?? 'Friend'} thread={thread} />}
                   {m.text && !isGameCard(m.text) && <button type="button" onClick={() => setPicking(picking === m.id ? null : m.id)} aria-label={`${mine ? 'You' : who?.name}: ${m.text}. Tap to react`} style={{ textAlign: 'left', padding: '6px 10px', border: 0, borderRadius: 0, background: mine ? 'var(--pink)' : 'var(--cream)', boxShadow: `var(--ring-2), 0 4px 0 0 ${INK}`, fontSize: '16px', lineHeight: '20px', fontWeight: 500, color: INK, cursor: 'pointer', wordBreak: 'break-word' }}>{m.text}</button>}

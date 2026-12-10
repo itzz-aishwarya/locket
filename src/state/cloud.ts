@@ -356,6 +356,7 @@ export function watchChat(onChange: () => void) {
   return () => void supabase!.removeChannel(ch);
 }
 
+/** Sends a message; true once the server has it. */
 export async function sendMessage(text: string, thread: Thread = 'group', photo: string | null = null) {
   if (!supabase || !cloud.circle || !cloud.me) return false;
   const row: Record<string, unknown> = { circle_id: cloud.circle, user_id: cloud.me, text: text.slice(0, 300) };
@@ -377,6 +378,7 @@ const seenAll = (): Record<string, number> => { try { return JSON.parse(localSto
 export const chatSeenAt = (thread: Thread = 'group') => seenAll()[thread] ?? Number((() => { try { return localStorage.getItem('locket.chatSeen') ?? 0; } catch { return 0; } })());
 export const markChatSeen = (thread: Thread = 'group') => {
   try { localStorage.setItem(SEEN_KEY, JSON.stringify({ ...seenAll(), [thread]: Date.now() })); } catch { /* ignore */ }
+  markRead(thread);
   if (cloud.unread[thread]) { const { [thread]: _, ...rest } = cloud.unread; setUnread(rest); } else set({});
 };
 export const isUnread = (c: Cloud, thread: Thread) => (c.unread[thread] ?? 0) > 0 || (c.latest[thread] ?? 0) > chatSeenAt(thread);
@@ -416,4 +418,38 @@ export async function photoUrl(path: string): Promise<string | null> {
   if (!data?.signedUrl) return null;
   urls.set(path, { url: data.signedUrl, until: Date.now() + 3_300_000 });
   return data.signedUrl;
+}
+
+// ---------- read receipts (double ticks; 008_read_receipts.sql) ----------
+// When each person last read each chat: `peer` is 'group', or the friend's id for a private chat (from the reader's side).
+export type Reads = Record<string, Record<string, number>>; // reader → peer → when
+const readTimers: Record<string, number> = {};
+/** Tells the circle I've read this chat up to now (a moment after the last call, so a burst of messages writes once). */
+function markRead(thread: Thread) {
+  if (!supabase || !cloud.circle || !cloud.me) return;
+  clearTimeout(readTimers[thread]);
+  readTimers[thread] = window.setTimeout(() => {
+    void supabase!.from('chat_reads').upsert({ user_id: cloud.me, circle_id: cloud.circle, peer: thread, read_at: new Date().toISOString() }, { onConflict: 'user_id,peer' });
+  }, 800);
+}
+export async function loadReads(): Promise<Reads> {
+  if (!supabase || !cloud.circle) return {};
+  const { data } = await supabase.from('chat_reads').select('user_id, peer, read_at').eq('circle_id', cloud.circle);
+  const out: Reads = {};
+  for (const r of data ?? []) (out[r.user_id] ??= {})[r.peer] = Date.parse(r.read_at);
+  return out;
+}
+export function watchReads(onChange: () => void) {
+  if (!supabase || !cloud.circle) return () => {};
+  const ch = supabase.channel(`reads-${cloud.circle}-${Math.random().toString(36).slice(2)}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_reads', filter: `circle_id=eq.${cloud.circle}` }, onChange)
+    .subscribe();
+  return () => void supabase!.removeChannel(ch);
+}
+/** Has my message been seen? A private chat: by that friend. The group chat: by everyone else in the circle. */
+export function seenBy(reads: Reads, thread: Thread, createdAt: string) {
+  const at = Date.parse(createdAt), me = cloud.me;
+  if (thread !== 'group') return (reads[thread]?.[me ?? ''] ?? 0) >= at;
+  const others = cloud.members.filter((m) => m.user_id !== me);
+  return others.length > 0 && others.every((m) => (reads[m.user_id]?.group ?? 0) >= at);
 }
