@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import { play } from '../../lib/sound';
 import { sendMessage, useCloud } from '../../state/cloud';
-import { isOpen, levelById, load, type Puzzle, WORLD1 } from '../../wrap/engine';
+import { ALL_LEVELS, isOpen, levelById, load, type Puzzle, WORLD1 } from '../../wrap/engine';
 import { inviteText, joinRace, MAX_RACERS, type Race, type Racer } from '../../wrap/race';
 import { Loader, PixelIcon } from '../icons';
 import { Board, boardSize } from './Board';
@@ -19,7 +19,7 @@ const TROPHY = ['XXXXXXX', 'XYYCYYX', '.XYYYX.', '..XYX..', '...X...', '..XXX..'
 const clock = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 /** Levels a host can pick: the ones they have opened. */
-export const raceLevels = () => WORLD1.filter((_, i) => isOpen(i));
+export const raceLevels = () => ALL_LEVELS.filter(isOpen);
 
 function Face({ id, size }: { id: string; size: number }) {
   const cloud = useCloud();

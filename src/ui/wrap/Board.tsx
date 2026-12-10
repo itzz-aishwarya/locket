@@ -5,7 +5,8 @@ import type { Ref } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import { useProfile } from '../../state/profile';
-import type { Board as B, State } from '../../wrap/engine';
+import type { Look } from '../../avatar/catalog';
+import type { Board as B, Dir, State } from '../../wrap/engine';
 
 export const CELL = 44;
 export const PAD = 12; // room above the top row for the girl's head
@@ -14,8 +15,13 @@ const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
 // tiles.png (games/shove/gen_art.py): floor a, floor b, heart, wall top, wall with front, 4 gifts, the same 4 wrapped
 const T = { floorA: 0, floorB: 1, heart: 2, wall: 3, wallFront: 4, gift: 5, wrapped: 9 };
 
-let sheet: Promise<HTMLImageElement> | null = null;
-const tiles = () => (sheet ??= new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = asset('wrap_tiles.png'); }));
+// each world has its own colours: wrap_tiles.png (World 1 and the Daily gift), wrap_tiles_2.png … wrap_tiles_5.png
+const sheetName = (world: number) => (world > 1 ? `wrap_tiles_${world}.png` : 'wrap_tiles.png');
+const sheets = new Map<number, Promise<HTMLImageElement>>();
+const tiles = (world: number) => {
+  if (!sheets.has(world)) sheets.set(world, new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = asset(sheetName(world)); }));
+  return sheets.get(world)!;
+};
 
 export const boardSize = (b: B) => ({ w: b.w * CELL, h: b.h * CELL + PAD });
 
@@ -50,25 +56,37 @@ function paint(c: HTMLCanvasElement, b: B, img: HTMLImageElement) {
   }
 }
 
-/** The board at a given scale (thumbnails use a small one). */
-export function Board({ board, state, scale = 1, rootRef }: { board: B; state: State; scale?: number; rootRef?: Ref<HTMLDivElement> }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const profile = useProfile();
-  const { w, h } = boardSize(board);
-  useEffect(() => { let on = true; void tiles().then((img) => on && canvas.current && paint(canvas.current, board, img)); return () => { on = false; }; }, [board]);
-
-  // walking: a little bob while you move, stopping a moment after the last step
+/** One avatar on the board: it slides from cell to cell and bobs while walking. */
+function Walker({ at, facing, look, x, y, z }: { at: number; facing: Dir; look?: Look; x: number; y: number; z: number }) {
   const [walking, setWalking] = useState(false);
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     setWalking(true);
-    const t = setTimeout(() => setWalking(false), 220);
+    const t = setTimeout(() => setWalking(false), 220); // stops a moment after the last step
     return () => clearTimeout(t);
-  }, [state.me]);
+  }, [at]);
+  return (
+    <span aria-hidden="true" class="wrap-slide" style={{ position: 'absolute', left: 0, top: 0, width: '41px', height: '60px', transform: `translate(${x + 2}px, ${y + CELL - 62}px)`, zIndex: z }}>
+      <span class={walking ? 'wrap-walk' : ''} style={{ display: 'block', transform: facing === 'l' ? 'scaleX(-1)' : undefined }}>
+        {look && <Avatar look={look} width={41} height={60} alive />}
+      </span>
+    </span>
+  );
+}
+
+export type OnBoard = { at: number; facing: Dir; look?: Look };
+
+/** The board at a given scale (thumbnails use a small one), in its world's colours. `players` replaces the single you
+ *  (co-op puts two of you on it). */
+export function Board({ board, state, scale = 1, world = 1, players, rootRef }: { board: B; state: State; scale?: number; world?: number; players?: OnBoard[]; rootRef?: Ref<HTMLDivElement> }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const profile = useProfile();
+  const { w, h } = boardSize(board);
+  useEffect(() => { let on = true; void tiles(world).then((img) => on && canvas.current && paint(canvas.current, board, img)); return () => { on = false; }; }, [board, world]);
+  const who = players ?? [{ at: state.me, facing: state.facing, look: profile?.look }];
 
   const pos = (i: number) => [(i % board.w) * CELL, Math.floor(i / board.w) * CELL + PAD];
-  const [mx, my] = pos(state.me);
   const row = (i: number) => Math.floor(i / board.w);
   return (
     <div ref={rootRef} style={{ position: 'relative', width: `${w * scale}px`, height: `${h * scale}px` }}>
@@ -79,15 +97,11 @@ export function Board({ board, state, scale = 1, rootRef }: { board: B; state: S
           return (
             <span key={k} aria-hidden="true" class="wrap-slide" style={{ position: 'absolute', left: 0, top: 0, width: `${CELL}px`, height: `${CELL}px`, transform: `translate(${x}px, ${y}px)`, zIndex: row(i) * 2 + 1 }}>
               <span style={{ display: 'block', width: `${CELL}px`, height: `${CELL}px`,
-                background: `url(${asset('wrap_tiles.png')}) ${-((on ? T.wrapped : T.gift) + (k % 4)) * CELL}px 0 / ${13 * CELL}px ${CELL}px no-repeat`, imageRendering: 'pixelated' }} />
+                background: `url(${asset(sheetName(world))}) ${-((on ? T.wrapped : T.gift) + (k % 4)) * CELL}px 0 / ${13 * CELL}px ${CELL}px no-repeat`, imageRendering: 'pixelated' }} />
             </span>
           );
         })}
-        <span aria-hidden="true" class="wrap-slide" style={{ position: 'absolute', left: 0, top: 0, width: '41px', height: '60px', transform: `translate(${mx + 2}px, ${my + CELL - 62}px)`, zIndex: row(state.me) * 2 + 2 }}>
-          <span class={walking ? 'wrap-walk' : ''} style={{ display: 'block', transform: state.facing === 'l' ? 'scaleX(-1)' : undefined }}>
-            {profile && <Avatar look={profile.look} width={41} height={60} alive />}
-          </span>
-        </span>
+        {who.map((p, k) => { const [x, y] = pos(p.at); return <Walker key={k} {...p} x={x} y={y} z={row(p.at) * 2 + 2} />; })}
       </div>
     </div>
   );

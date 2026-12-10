@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import {
-  type ChatMessage, claimTransfer, type Cloud, inviteLink, refreshMembers, loadChat, markChatSeen, type Member, photoUrl, type Reaction, sendMessage, type Standing, standings,
+  type ChatMessage, claimTransfer, setViewing, type Cloud, inviteLink, refreshMembers, loadChat, markChatSeen, type Member, photoUrl, type Reaction, sendMessage, type Standing, standings,
   type Thread, toggleReaction, uploadPhoto, useCloud, watchChat,
 } from '../../state/cloud';
 import { useProfile } from '../../state/profile';
@@ -220,7 +220,9 @@ export function Chat({ onClose, embedded = false, thread = 'group', onBack }: { 
     setLoaded(false); setMsgs([]);
     const load = () => loadChat(thread).then((m) => { setMsgs(m); setLoaded(true); markChatSeen(thread); });
     load();
-    return watchChat(load);
+    const stop = watchChat(load);
+    setViewing(thread); // its new messages are read as they arrive (no badge, no banner)
+    return () => { stop(); setViewing(null); };
   }, [cloud.circle, thread]);
   const friend = thread === 'group' ? null : cloud.members.find((m) => m.user_id === thread) ?? null;
   const file = useRef<HTMLInputElement>(null);

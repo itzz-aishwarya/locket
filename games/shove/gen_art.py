@@ -4,10 +4,12 @@ One board cell is 44 x 44 art px, drawn at 1 art px = 1 screen px, the same scal
 stands on a cell with her head poking into the cell above. A board is at most 8 cells wide (352 px) to fit a phone.
 Writes:
   games/shove/art/tiles.png            the game's tile sheet (floor x2, wall top, wall front, heart, 4 gifts, 4 wrapped)
+  public/assets/wrap_tiles_N.png       each later world's sheet: its colours and its own things to push (2 Bakery … 5 Moon garden)
   design/v2/assets/shove_*.png         board renders and the poster for the design canvas
 Run: python games/shove/gen_art.py"""
 import json, math, os, random
 from PIL import Image, ImageDraw
+from gen_items import items
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -190,15 +192,33 @@ def render(rows, moves='', sprite=True, pad_top=12):
             im.alpha_composite(SPRITE, (me[0] * T - 2, me[1] * T + pad_top + T - 54))
     return im, sum(b in spots for b in boxes), len(boxes)
 
+# ---------- each world's colours: floor a/b and its line, wall top / highlight / front / brick lines, sprinkles ----------
+PALETTES = {
+    2: (('#FFF8EC', '#FCEBD3'), '#F2DCC0', ('#F7D9A8', '#FCEBCB', '#E2B57A', '#D09F62'), ['#F49AB8', '#FFFFFF', '#B5835A', '#9ED9BE']),   # Bakery
+    3: (('#F4FBF2', '#E4F3E0'), '#D3EACD', ('#BFE3C9', '#DDF2E3', '#8FC9A2', '#79B78D'), ['#F49AB8', '#FFD86A', '#FFFFFF', '#CBB4EE']),   # Flower shop
+    4: (('#F2F8FE', '#E1EEFB'), '#CFE2F5', ('#C7E3F7', '#E3F1FB', '#8FBCE3', '#7AA8D2'), ['#F49AB8', '#FFD86A', '#9ED9BE', '#FFFFFF']),   # Toy room
+    5: (('#E9E4F7', '#DCD4F0'), '#CCC2E6', ('#7E6BB0', '#9A89C8', '#5A4A8A', '#4C3D7A'), ['#FFFFFF', '#FFD86A', '#FFF1B8', '#C7E3F7']),   # Moon garden
+}
+def sheet_now(world=1):
+    tiles = [floor_tile(0), floor_tile(1), heart_tile(), wall_tile(False, 1), wall_tile(True, 2)]
+    # what you push: gifts in the Gift shop, each later world its own things (gen_items.py)
+    tiles += [gift_tile(k) for k in KINDS] + [gift_tile(k, True) for k in KINDS] if world == 1 else items(world)
+    out = Image.new('RGBA', (T * len(tiles), T))
+    for i, t in enumerate(tiles): out.alpha_composite(t, (i * T, 0))
+    return out
+
 # ---------- write everything ----------
 if __name__ == '__main__':
     levels = json.load(open(os.path.join(HERE, 'levels.json'), encoding='utf-8'))
     # the game's tile sheet: floor a, floor b, heart, wall top, wall with front, 4 gifts, 4 wrapped gifts
-    tiles = [floor_tile(0), floor_tile(1), heart_tile(), wall_tile(False, 1), wall_tile(True, 2)]
-    tiles += [gift_tile(k) for k in KINDS] + [gift_tile(k, True) for k in KINDS]
-    sheet = Image.new('RGBA', (T * len(tiles), T))
-    for i, t in enumerate(tiles): sheet.alpha_composite(t, (i * T, 0))
+    sheet = sheet_now()
     sheet.save(os.path.join(HERE, 'art', 'tiles.png'))
+    sheet.save(os.path.join(ROOT, 'public', 'assets', 'wrap_tiles.png'))
+    base = (FLOOR, FLOOR_LINE, (WALL_TOP, WALL_HI, WALL_FRONT, WALL_BRICK), SPRINKLES)
+    for n, (fl, line, walls, spr) in PALETTES.items():
+        FLOOR, FLOOR_LINE, (WALL_TOP, WALL_HI, WALL_FRONT, WALL_BRICK), SPRINKLES = fl, line, walls, spr
+        sheet_now(n).save(os.path.join(ROOT, 'public', 'assets', f'wrap_tiles_{n}.png'))
+    FLOOR, FLOOR_LINE, (WALL_TOP, WALL_HI, WALL_FRONT, WALL_BRICK), SPRINKLES = base
     big = sheet.resize((sheet.width * 2, T * 2), Image.NEAREST); big.save(os.path.join(ASSETS, 'shove_tiles.png'))
 
     by = {lv['name']: lv for lv in levels}
@@ -232,5 +252,4 @@ if __name__ == '__main__':
     p.alpha_composite(g('mint'), (138, 104))
     p.alpha_composite(SPRITE.resize((96, 104), Image.NEAREST), (46, 90))
     p.save(os.path.join(ASSETS, 'shove_poster.png'))
-    p.save(os.path.join(ROOT, 'public', 'assets', 'wrap_poster.png'))
     print('ok')

@@ -2,14 +2,30 @@
 // Levels are Sokoban text rows (games/shove/levels.txt), checked by games/shove/solve.py, which also sets par.
 import DAILY from './daily.json';
 import LEVELS from './levels.json';
+import WORLDS_JSON from './worlds.json';
 
 export type Puzzle = { id: string; name: string; rows: string[]; par: number };
 export type Dir = 'u' | 'd' | 'l' | 'r';
 export const STEP: Record<Dir, [number, number]> = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
 
-/** World 1 · Gift shop: ids 1-1 … 1-10. */
+/** World 1 · Gift shop: ids 1-1 … 1-10, made by hand (games/shove/levels.txt). */
 export const WORLD1: Puzzle[] = (LEVELS as Omit<Puzzle, 'id'>[]).map((l, i) => ({ ...l, id: `1-${i + 1}` }));
-export const levelById = (id: string) => WORLD1.find((l) => l.id === id) ?? null;
+/** The worlds; 2–5 come from games/shove/gen_worlds.py. A world opens with enough stars from the ones before it. */
+export type World = { n: number; name: string; levels: Puzzle[]; need: number; colour: string; thing: string };
+const COLOURS = ['#FCDCE6', '#FFE6A1', '#C3E8D2', '#C7E3F7', '#CBB4EE'];
+// what each world pushes onto its hearts (the art is in games/shove/gen_items.py)
+const THINGS = ['gift', 'treat', 'flower pot', 'toy', 'treasure'];
+export const WORLDS: World[] = [
+  { n: 1, name: 'Gift shop', levels: WORLD1, need: 0, colour: COLOURS[0], thing: THINGS[0] },
+  ...(WORLDS_JSON as { name: string; levels: Omit<Puzzle, 'id'>[] }[]).map((w, i) => ({
+    n: i + 2, name: w.name, need: (i + 1) * 20, colour: COLOURS[i + 1], thing: THINGS[i + 1],
+    levels: w.levels.map((l, j) => ({ ...l, id: `${i + 2}-${j + 1}` })),
+  })),
+];
+export const ALL_LEVELS = WORLDS.flatMap((w) => w.levels);
+export const levelById = (id: string) => ALL_LEVELS.find((l) => l.id === id) ?? null;
+/** The world a puzzle belongs to (the Daily gift is drawn in World 1's colours). */
+export const worldOf = (id: string) => WORLDS.find((w) => String(w.n) === id.split('-')[0]) ?? WORLDS[0];
 
 /** Today's Daily gift: the same puzzle for the whole circle, a new one at midnight. */
 export const today = () => new Date().toLocaleDateString('en-CA');
@@ -90,9 +106,13 @@ export function record(id: string, moves: number) {
   return true;
 }
 export const stars = (p: Puzzle) => { const m = best(p.id); return m === undefined ? 0 : starsFor(m, p.par); };
-export const totalStars = () => WORLD1.reduce((n, l) => n + stars(l), 0);
-/** A level opens when the one before it is solved. */
-export const isOpen = (i: number) => i === 0 || best(WORLD1[i - 1].id) !== undefined;
+export const totalStars = () => ALL_LEVELS.reduce((n, l) => n + stars(l), 0);
+export const worldOpen = (w: World) => totalStars() >= w.need;
+/** A level opens when its world is open and the level before it is solved. */
+export function isOpen(p: Puzzle) {
+  const w = worldOf(p.id), i = w.levels.indexOf(p);
+  return worldOpen(w) && (i === 0 || best(w.levels[i - 1].id) !== undefined);
+}
 /** Has today's Daily gift result been posted to the group chat? */
 export const wasPosted = (day: string) => !!saved.posted[day];
 export const markPosted = (day: string) => { saved = { ...saved, posted: { ...saved.posted, [day]: true } }; keep(); };
@@ -134,3 +154,34 @@ export function walkPath(b: Board, boxes: number[], from: number, to: number): D
   }
   return null;
 }
+
+// ---------- co-op (decision 73d): two of you on one board; each moves their own avatar, and you block each other ----------
+export type Duo = { pos: [number, number]; boxes: number[]; facing: [Dir, Dir]; moves: number };
+export type Act = { who: 0 | 1; d: Dir };
+
+/** Where the second player starts: the free cell nearest the first (not on a gift or a heart). */
+export function secondStart(b: Board, s: State): number {
+  const q = [s.me], seen = new Set(q);
+  while (q.length) {
+    const i = q.shift()!;
+    if (i !== s.me && !s.boxes.includes(i) && !b.spots.has(i)) return i;
+    for (const [, n] of cellsAround(b, i)) if (b.inside.has(n) && !seen.has(n)) { seen.add(n); q.push(n); }
+  }
+  return s.me;
+}
+export const duoStart = (b: Board, s: State): Duo => ({ pos: [s.me, secondStart(b, s)], boxes: s.boxes, facing: ['d', 'd'], moves: 0 });
+
+/** One player's step: walk, or push a gift that has a free cell behind it (the other player counts as a wall). */
+export function duoMove(b: Board, s: Duo, a: Act): Duo | null {
+  const mate = s.pos[1 - a.who];
+  const one: State = { me: s.pos[a.who], boxes: s.boxes, moves: s.moves, pushes: 0, facing: a.d, past: [] };
+  const [dx, dy] = STEP[a.d], x = one.me % b.w, y = Math.floor(one.me / b.w);
+  if ((y + dy) * b.w + x + dx === mate || (s.boxes.includes((y + dy) * b.w + x + dx) && (y + 2 * dy) * b.w + x + 2 * dx === mate)) return null;
+  const n = move(b, one, a.d);
+  if (!n) return null;
+  const pos: [number, number] = [...s.pos]; pos[a.who] = n.me;
+  const facing: [Dir, Dir] = [...s.facing]; facing[a.who] = a.d;
+  return { pos, boxes: n.boxes, facing, moves: s.moves + 1 };
+}
+/** The board after a list of moves (both phones replay the host's list, so they always agree). */
+export const replay = (b: Board, start: Duo, acts: Act[]) => acts.reduce((s, a) => duoMove(b, s, a) ?? s, start);
