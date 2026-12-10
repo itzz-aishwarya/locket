@@ -2,7 +2,8 @@
 // conversation at the top, each with its newest message, its time and how many messages are new.
 import { useEffect, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
-import { chatThreads, type Cloud, isUnread, type Thread, useCloud, watchChat } from '../../state/cloud';
+import { chatThreads, type Cloud, isOnline, isUnread, type Thread, useCloud, watchChat } from '../../state/cloud';
+import { OnlineDot } from '../OnlineDot';
 import { Loader } from '../icons';
 
 const when = (iso: string) => {
@@ -30,10 +31,10 @@ export function ChatList({ onOpen }: { onOpen: (t: Thread) => void }) {
     const who = last.user_id === cloud.me ? 'You: ' : t === 'group' ? `${byId.get(last.user_id)?.name ?? 'Friend'}: ` : '';
     return who + (last.text.replace(/\s*\[(wrap|race|coop):[\w-]+:[\w-]+\]\s*$/, '') || 'Sent a photo');
   };
-  const row = (t: Thread, title: string, face: preact.JSX.Element, hint?: string) => {
+  const row = (t: Thread, title: string, face: preact.JSX.Element, status?: string) => {
     const last = threads?.[t]?.last, unread = isUnread(cloud, t), count = cloud.unread[t] ?? 0;
     return (
-      <button key={t} type="button" onClick={() => onOpen(t)} aria-label={`${title}${count ? `, ${count} new message${count > 1 ? 's' : ''}` : unread ? ', new messages' : ''}`} style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', border: 0, background: 'var(--cream)', boxShadow: 'var(--ring-2), 0 4px 0 0 var(--ink)', fontFamily: 'inherit', color: 'var(--ink)', textAlign: 'left', cursor: 'pointer' }}>
+      <button key={t} type="button" onClick={() => onOpen(t)} aria-label={`${title}${status ? `, ${status}` : ''}${count ? `, ${count} new message${count > 1 ? 's' : ''}` : unread ? ', new messages' : ''}`} style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', border: 0, background: 'var(--cream)', boxShadow: 'var(--ring-2), 0 4px 0 0 var(--ink)', fontFamily: 'inherit', color: 'var(--ink)', textAlign: 'left', cursor: 'pointer' }}>
         {face}
         <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
@@ -41,7 +42,7 @@ export function ChatList({ onOpen }: { onOpen: (t: Thread) => void }) {
             <span style={{ flex: 'none', fontSize: '12px', lineHeight: '20px', fontWeight: 600, color: 'var(--ink-2)' }}>{last ? when(last.created_at) : ''}</span>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: '13px', lineHeight: '17px', fontWeight: unread ? 700 : 500, color: unread ? 'var(--ink)' : 'var(--ink-2)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{hint ?? preview(t)}</span>
+            <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: '13px', lineHeight: '17px', fontWeight: unread ? 700 : 500, color: unread ? 'var(--ink)' : 'var(--ink-2)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{preview(t)}</span>
             {unread && (
               <span aria-hidden="true" style={{ flex: 'none', minWidth: '22px', height: '22px', padding: '0 6px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--pink-dark)', boxShadow: 'var(--ring-2)', fontSize: '13px', fontWeight: 700, color: 'var(--cream)' }}>
                 {count > 99 ? '99+' : count || ''}
@@ -69,7 +70,9 @@ export function ChatList({ onOpen }: { onOpen: (t: Thread) => void }) {
           {/* newest conversation first; chats with nothing in them yet go last (the group chat before them) */}
           {[
             { t: 'group', el: () => row('group', 'Our circle', groupFace) },
-            ...(cloud.privateChats ? friends.map((m) => ({ t: m.user_id, el: () => row(m.user_id, m.name, faceOf(m.look, 48)) })) : []),
+            ...(cloud.privateChats ? friends.map((m) => ({ t: m.user_id, el: () => row(m.user_id, m.name, (
+              <span style={{ position: 'relative', flex: 'none' }}>{faceOf(m.look, 48)}{isOnline(cloud, m.user_id) && <OnlineDot />}</span>
+            ), isOnline(cloud, m.user_id) ? 'online' : undefined) })) : []),
           ].sort((a, b) => lastAt(b.t) - lastAt(a.t)).map((r) => r.el())}
           {!cloud.privateChats && <p style={{ margin: '8px 4px', fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' }}>Private chats with each friend arrive with the next server update.</p>}
           {cloud.privateChats && friends.length === 0 && <p style={{ margin: '8px 4px', fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' }}>When friends join with your invite link, a private chat with each of them appears here.</p>}

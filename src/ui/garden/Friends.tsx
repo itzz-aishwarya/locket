@@ -2,12 +2,13 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import {
-  type ChatMessage, claimTransfer, setViewing, type Cloud, inviteLink, refreshMembers, loadChat, markChatSeen, type Member, photoUrl, type Reaction, sendMessage, type Standing, standings,
+  type ChatMessage, claimTransfer, isOnline, setViewing, type Cloud, inviteLink, refreshMembers, loadChat, markChatSeen, type Member, photoUrl, type Reaction, sendMessage, type Standing, standings,
   type Thread, toggleReaction, uploadPhoto, useCloud, watchChat,
 } from '../../state/cloud';
 import { useProfile } from '../../state/profile';
 import { Coin, Digits } from '../Digits';
 import { ChallengeCard, isGameCard } from '../wrap/ChallengeCard';
+import { OnlineDot } from '../OnlineDot';
 import { Loader } from '../icons';
 import { arrowLSvg, boardSvg, chatSvg } from '../hud/svgs';
 
@@ -246,8 +247,17 @@ export function Chat({ onClose, embedded = false, full = false, thread = 'group'
         : { height: '700px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           {onBack ? <button type="button" class="px-icon-btn" aria-label="Back to chats" onClick={onBack} style={{ width: '40px', height: '40px' }}><Svg html={arrowLSvg} /></button> : <Svg html={chatSvg} />}
-          {friend && <span style={{ width: '32px', height: '32px', overflow: 'hidden', background: '#FFF3E8', boxShadow: 'var(--ring-2)' }}><Avatar look={friend.look} width={32} height={32} viewBox="6 2 22 22" /></span>}
-          <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{friend ? friend.name : 'Our circle'}</h2>
+          {friend && (
+            <span style={{ position: 'relative', flex: 'none' }}>
+              <span style={{ display: 'block', width: '32px', height: '32px', overflow: 'hidden', background: '#FFF3E8', boxShadow: 'var(--ring-2)' }}><Avatar look={friend.look} width={32} height={32} viewBox="6 2 22 22" /></span>
+              {isOnline(cloud, friend.user_id) && <OnlineDot size={10} />}
+            </span>
+          )}
+          <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+            <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{friend ? friend.name : 'Our circle'}</h2>
+            {friend && isOnline(cloud, friend.user_id) && <span style={{ fontSize: '12px', lineHeight: '14px', fontWeight: 700, color: '#3F9A52' }}>Online</span>}
+            {!friend && cloud.online.length > 0 && <span style={{ fontSize: '12px', lineHeight: '14px', fontWeight: 700, color: '#3F9A52' }}>{cloud.online.length} online</span>}
+          </span>
           {!friend && (
             <div role="img" aria-label={cloud.members.map((m) => m.name).join(', ')} style={{ display: 'flex', gap: '4px', marginLeft: '2px', overflow: 'hidden' }}>
               {cloud.members.slice(0, 6).map((m) => <span key={m.user_id} style={{ flex: 'none', width: '22px', height: '22px', overflow: 'hidden', background: m.user_id === cloud.me ? '#FCDCE6' : '#FFF3E8', boxShadow: 'var(--ring-2)' }}><Avatar look={m.look} width={22} height={22} viewBox="6 2 22 22" /></span>)}
