@@ -1,0 +1,163 @@
+// Pastel Match: a cozy match-3 of pastel sweets. The menu has the Daily (one board a day, the same for the whole circle,
+// 20 moves, highest score wins) and Free play (a new board each game, 20 moves, beat your best), how to play, and the
+// circle's leaderboard. The rules are in engine.ts, the sweets in art.tsx, playing in play.tsx.
+import { useEffect, useState } from 'preact/hooks';
+import { Avatar } from '../../avatar/Avatar';
+import { type Member, useCloud } from '../../state/cloud';
+import { Loader, PixelIcon } from '../../ui/icons';
+import { G, Header } from '../../ui/wrap/Wrap';
+import { loadScores, myBest, type ScoreRow, today } from '../scores';
+import { Sweet } from './art';
+import { MOVES, STAR_AT } from './engine';
+import { MatchStyles, type Mode, periodOf, Play } from './play';
+
+export { Poster } from './poster';
+export const META = { id: 'match', name: 'Pastel Match', tagline: 'Swap sweets to make rows of three' };
+
+const INK = '#5A3A57';
+const R2 = 'var(--ring-2)';
+const RAISED = 'var(--ring-4), 0 6px 0 0 var(--ink)';
+const card = { background: 'var(--cream)', boxShadow: RAISED, padding: '14px', boxSizing: 'border-box' } as const;
+const note = { fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' } as const;
+const MEDAL = ['#FFD86A', '#DCDCE6', '#E8B48A'];
+const trophy = <PixelIcon grid={G.trophy} colours={{ X: INK, Y: '#FFD86A', C: '#FFFBF6' }} px={4} />;
+
+const Face = ({ look, size }: { look?: Member['look']; size: number }) => (
+  <span aria-hidden="true" style={{ flex: 'none', width: `${size}px`, height: `${size}px`, overflow: 'hidden', background: '#FCDCE6', boxShadow: R2 }}>{look && <Avatar look={look} width={size} height={size} viewBox="6 2 22 22" />}</span>
+);
+
+type View = { v: 'menu' } | { v: 'play'; mode: Mode } | { v: 'board'; tab: 'daily' | 'all'; from?: Mode };
+
+/** The game, full screen; Back returns to the Games tab. */
+export function Game({ onExit }: { onExit: () => void }) {
+  const [view, setView] = useState<View>({ v: 'menu' });
+  return (
+    <div class="screen" style={{ background: '#FCEFF3' }}>
+      <MatchStyles />
+      <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0, display: 'flex', flexDirection: 'column', paddingTop: '44px', paddingBottom: '22px', boxSizing: 'border-box' }}>
+        {view.v === 'menu' && <Menu onExit={onExit} onPlay={(mode) => setView({ v: 'play', mode })} onBoard={() => setView({ v: 'board', tab: 'daily' })} />}
+        {view.v === 'play' && (
+          <Play key={periodOf(view.mode)} mode={view.mode} onBack={() => setView({ v: 'menu' })}
+            onBoard={() => setView({ v: 'board', tab: view.mode.kind === 'daily' ? 'daily' : 'all' })} />
+        )}
+        {view.v === 'board' && <Leaderboard tab={view.tab} onTab={(tab) => setView({ ...view, tab })} onBack={() => setView({ v: 'menu' })} />}
+      </div>
+    </div>
+  );
+}
+
+// ---------- the menu ----------
+function Menu({ onExit, onPlay, onBoard }: { onExit: () => void; onPlay: (m: Mode) => void; onBoard: () => void }) {
+  const cloud = useCloud();
+  const day = today();
+  const daily = myBest('match', day), free = myBest('match', 'all');
+  const [rows, setRows] = useState<ScoreRow[] | null | undefined>(undefined);
+  useEffect(() => { if (cloud.circle) void loadScores('match', day).then(setRows); }, [cloud.circle, day]);
+  const top = rows?.slice(0, 3);
+
+  return (
+    <>
+      <Header title={META.name} sub={META.tagline} onBack={onExit} backLabel="Back to Games"
+        right={<button type="button" class="px-icon-btn" aria-label="Leaderboard" onClick={onBoard} style={{ width: '44px', height: '44px', background: '#FFE6A1' }}>{trophy}</button>} />
+      <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '8px 20px 20px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+        {/* the six sweets, bobbing */}
+        <div aria-hidden="true" style={{ flex: 'none', display: 'flex', justifyContent: 'space-between', padding: '4px 6px 0' }}>
+          {[0, 1, 2, 3, 4, 5].map((k) => <span key={k} class="lk-bob" style={{ animationDelay: `${k * 0.4}s` }}><Sweet k={k} size={48} /></span>)}
+        </div>
+
+        <div style={{ ...card, flex: 'none', background: 'linear-gradient(#FCDCE6 0 52px, var(--cream) 52px)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '16px' }}>
+            <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Daily sweets</h2>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>{MOVES} moves</span>
+          </div>
+          <p style={{ ...note, margin: 0 }}>One board a day, the same for the whole circle. Highest score wins. A new board at midnight.</p>
+          <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column' }}>
+            {!cloud.circle ? null
+              : rows === undefined ? <Loader label="Loading today's scores…" />
+              : rows === null ? <span style={note}>The circle's scores need a server update (009_game_scores.sql). Your best is saved on this phone.</span>
+              : !top?.length ? <span style={note}>No one has played today's board yet. Be the first!</span>
+              : top.map((r, i) => {
+                const me = r.member.user_id === cloud.me;
+                return (
+                  <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '6px 8px', background: me ? '#FCDCE6' : 'transparent' }}>
+                    <b style={{ width: '16px', fontSize: '16px' }}>{i + 1}</b>
+                    <Face look={r.member.look} size={30} />
+                    <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: '15px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me ? 'You' : r.member.name}</span>
+                    <span style={{ fontSize: '15px', fontWeight: 700 }}>{r.score}</span>
+                  </div>
+                );
+              })}
+          </div>
+          <button type="button" class="px-btn pink" onClick={() => onPlay({ kind: 'daily', day })} style={{ width: '100%', height: '52px', marginTop: '14px', fontSize: '20px' }}>
+            {daily === undefined ? 'Play today' : `Play again · best ${daily}`}
+          </button>
+        </div>
+
+        <div style={{ ...card, flex: 'none', background: 'linear-gradient(#D7F1E2 0 52px, var(--cream) 52px)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '16px' }}>
+            <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Free play</h2>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>{free === undefined ? 'no best yet' : `best ${free}`}</span>
+          </div>
+          <p style={{ ...note, margin: 0 }}>A new board every game, {MOVES} moves. Beat your best and climb the circle's all-time board.</p>
+          <button type="button" class="px-btn" onClick={() => onPlay({ kind: 'play' })} style={{ width: '100%', height: '48px', marginTop: '14px', fontSize: '18px', background: '#D7F1E2' }}>Play</button>
+        </div>
+
+        <div style={{ ...card, flex: 'none' }}>
+          <h2 style={{ margin: '0 0 12px', fontSize: '18px', lineHeight: '22px' }}>How to play</h2>
+          {[
+            { art: <span style={{ display: 'flex' }}><Sweet k={1} size={24} /><Sweet k={1} size={24} /><Sweet k={1} size={24} /></span>, text: 'Swipe a sweet into its neighbour’s place (or tap one, then the other) to make a row of 3.' },
+            { art: <Sweet k={2} sp="stripe" size={36} />, text: 'Match 4 for a striped sweet: when it pops, it clears its whole row.' },
+            { art: <Sweet k={0} sp="rainbow" size={36} />, text: 'Match 5 for a rainbow sweet: swap it with any sweet to clear all of that kind.' },
+            { art: <b style={{ fontSize: '18px' }}>×2</b>, text: `Sweets falling into new matches score more each time. Stars at ${STAR_AT.join(', ')}.` },
+          ].map((h, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: i ? '10px' : 0 }}>
+              <span style={{ width: '76px', flex: 'none', display: 'flex', justifyContent: 'center' }}>{h.art}</span>
+              <span style={{ ...note, color: 'var(--ink)' }}>{h.text}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ---------- the circle's leaderboard ----------
+function Leaderboard({ tab, onTab, onBack }: { tab: 'daily' | 'all'; onTab: (t: 'daily' | 'all') => void; onBack: () => void }) {
+  const cloud = useCloud();
+  const period = tab === 'daily' ? today() : 'all';
+  const [rows, setRows] = useState<ScoreRow[] | null | undefined>(undefined);
+  useEffect(() => {
+    setRows(undefined);
+    if (cloud.circle) void loadScores('match', period).then(setRows);
+  }, [cloud.circle, period]);
+  const mine = myBest('match', period);
+
+  return (
+    <>
+      <Header title="Leaderboard" sub="Your circle" onBack={onBack} backLabel="Back to Pastel Match" />
+      <div role="tablist" aria-label="Leaderboard" style={{ flex: 'none', display: 'flex', gap: '8px', margin: '8px 20px 16px' }}>
+        {([['daily', 'Today'], ['all', 'All time']] as const).map(([k, t]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => onTab(k)} style={{ flex: '1 1 0', height: '44px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '17px', fontWeight: 700, color: 'var(--ink)', background: tab === k ? 'var(--pink)' : 'var(--cream)', boxShadow: 'var(--ring-4)', cursor: 'pointer' }}>{t}</button>
+        ))}
+      </div>
+      <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '0 20px 20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <span style={note}>{tab === 'daily' ? 'Highest score on today’s Daily board.' : 'Best Free play scores, all time.'} Your best: {mine ?? 'not played yet'}.</span>
+        {!cloud.circle ? <span style={note}>Join your circle to see everyone’s scores.</span>
+          : rows === undefined ? <Loader label="Loading the leaderboard…" />
+          : rows === null ? <span style={note}>The leaderboard needs a server update (009_game_scores.sql). Your best is saved on this phone.</span>
+          : rows.length === 0 ? <span style={note}>{tab === 'daily' ? 'No one has played today’s board yet. Be the first!' : 'No scores yet. Be the first!'}</span>
+          : rows.map((r, i) => {
+            const me = r.member.user_id === cloud.me;
+            return (
+              <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: me ? '#FCDCE6' : 'var(--cream)', boxShadow: 'var(--ring-4)' }}>
+                <span style={{ width: '30px', height: '30px', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: MEDAL[i] ?? 'transparent', boxShadow: i < 3 ? R2 : 'none', fontSize: '17px', fontWeight: 700 }}>{i + 1}</span>
+                <Face look={r.member.look} size={40} />
+                <b style={{ flex: '1 1 auto', minWidth: 0, fontSize: '16px', lineHeight: '20px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me ? 'You' : r.member.name}</b>
+                <b style={{ fontSize: '18px' }}>{r.score}</b>
+              </div>
+            );
+          })}
+      </div>
+    </>
+  );
+}

@@ -15,14 +15,16 @@ import { Name } from './screens/Name';
 import { ChatBanner } from './shell/ChatBanner';
 import { Home, type Tab as HomeTab } from './shell/Home';
 import { Wrap } from './wrap/Wrap';
+import { miniGame } from '../games/registry';
 import { onOpenWrap, type WrapStart } from '../wrap/nav';
 
 // First run: Loading → Name → Avatar creator → "Opening your locket…" → home (decision 32, V2).
 // Returning players: Loading → Tap to start → home. Home has Heartbeat · Chat · Games; the garden is a game (Play opens it,
 // Back returns home). Your avatar (home, or the top bar) opens your profile: the creator in edit mode with a Me tab first.
-type Screen = 'loading' | 'name' | 'creator' | 'entering' | 'home' | 'game' | 'wrap' | 'edit';
+type Screen = 'loading' | 'name' | 'creator' | 'entering' | 'home' | 'game' | 'wrap' | 'mini' | 'edit';
 
-/** Development only: open a screen directly with ?screen=name|creator|entering|home|garden|wrap (&demo for a garden mid-game). */
+/** Development only: open a screen directly with ?screen=name|creator|entering|home|garden|wrap|mini (&id=<game> for a
+ *  small game, &demo for a garden mid-game). */
 function devScreen(): Screen | null {
   if (!import.meta.env.DEV) return null;
   const s = new URLSearchParams(location.search).get('screen');
@@ -41,8 +43,8 @@ function devScreen(): Screen | null {
       ],
     });
   }
-  if (s === 'wrap' && !getProfile()) saveProfile({ ...newProfile(), name: 'Mira' });
-  return s === 'garden' ? 'game' : s === 'wrap' ? 'wrap' : s === 'name' || s === 'creator' || s === 'entering' || s === 'home' ? s : null;
+  if ((s === 'wrap' || s === 'mini') && !getProfile()) saveProfile({ ...newProfile(), name: 'Mira' });
+  return s === 'garden' ? 'game' : s === 'wrap' || s === 'mini' ? s : s === 'name' || s === 'creator' || s === 'entering' || s === 'home' ? s : null;
 }
 
 const DEV_SCREEN = devScreen(); // once: it may set up a demo garden
@@ -64,6 +66,7 @@ export function App() {
   useEffect(() => { void connect(); }, []);
   useEffect(() => { emit('pause', screen !== 'game'); }, [screen]); // the garden only runs while you're in it
   const [wrapStart, setWrapStart] = useState<WrapStart>({});
+  const [mini, setMini] = useState(() => new URLSearchParams(location.search).get('id') ?? '');
   useEffect(() => onOpenWrap((s) => { setWrapStart(s); setScreen('wrap'); }), []); // a challenge card in Chat opens the game
   // a chat to open: from the new-message banner, or a tapped notification (?open=chat:<thread>, or a message from the
   // service worker when the app is already open)
@@ -96,7 +99,9 @@ export function App() {
 
   if (screen === 'game' && profile) return <><Garden onExit={() => setScreen('home')} />{banner}</>;
   if (screen === 'wrap' && profile) return <><Wrap start={wrapStart} onExit={() => setScreen('home')} />{banner}</>;
-  if (screen === 'home' && profile) return <><Home tab={homeTab} onTab={setHomeTab} onEditLook={startEdit} onPlay={() => setScreen('game')} onWrap={() => { setWrapStart({}); setScreen('wrap'); }} openThread={openThread} />{banner}</>;
+  const Mini = miniGame(mini)?.Game;
+  if (screen === 'mini' && profile && Mini) return <><Mini onExit={() => setScreen('home')} />{banner}</>;
+  if (screen === 'home' && profile) return <><Home tab={homeTab} onTab={setHomeTab} onEditLook={startEdit} onPlay={() => setScreen('game')} onWrap={() => { setWrapStart({}); setScreen('wrap'); }} onMini={(id) => { setMini(id); setScreen('mini'); }} openThread={openThread} />{banner}</>;
   return (
     // The meadow sits at the bottom of the upright screen with its sky colour above it.
     <div class="screen" style={{ background: '#c7e3f7' }}>
