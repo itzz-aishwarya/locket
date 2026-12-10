@@ -284,7 +284,16 @@
    "y": 1928,
    "w": 844,
    "h": 560,
-   "title": "V2 · Detailed app avatar · sample (approve before all items are redrawn)",
+   "title": "V2 · App avatar · option A: detailed pixel",
+   "radius": 24,
+   "page": "v2"
+  },
+  "V2-AvatarVector.dc.html": {
+   "x": 924,
+   "y": 1928,
+   "w": 844,
+   "h": 720,
+   "title": "V2 · App avatar · option B: smooth vector chibi (animated)",
    "radius": 24,
    "page": "v2"
   }
@@ -341,7 +350,8 @@
   "V2-09-ProfileMe.dc.html",
   "V2-10-ProfileLook.dc.html",
   "V2-Avatar.dc.html",
-  "V2-AvatarQuality.dc.html"
+  "V2-AvatarQuality.dc.html",
+  "V2-AvatarVector.dc.html"
  ],
  "pages": [
   {
