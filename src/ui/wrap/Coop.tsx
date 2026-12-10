@@ -5,6 +5,7 @@ import { Avatar } from '../../avatar/Avatar';
 import { play } from '../../lib/sound';
 import { sendMessage, useCloud } from '../../state/cloud';
 import { type Coop, coopText, joinCoop } from '../../wrap/coop';
+import { ReactionBar, ReactionBubble, useReaction } from '../Reactions';
 import { ALL_LEVELS, type Dir, duoStart, isOpen, levelById, load, replay, starsFor, walkPath, worldOf, WORLD1 } from '../../wrap/engine';
 import { Loader, PixelIcon } from '../icons';
 import { Board, boardSize, CELL, PAD } from './Board';
@@ -137,12 +138,13 @@ export function CoopScreen({ room, level, host, onExit, say }: { room: string; l
           <b style={{ fontSize: '17px' }}>Players ({st.players.length} of 2)</b>
           {st.players.map((p) => (
             <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: 'var(--cream)', boxShadow: 'var(--ring-4)' }}>
-              <Face id={p.id} size={44} />
+              <span style={{ position: 'relative', flex: 'none', display: 'flex' }}><Face id={p.id} size={44} /><CoopReaction react={st.react} id={p.id} /></span>
               <b style={{ flex: '1 1 auto', fontSize: '17px' }}>{p.id === cloud.me ? 'You' : p.name}{p.seat === 0 ? ' (host)' : ''}</b>
               <span style={{ padding: '2px 8px', background: '#C3E8D2', boxShadow: R2, fontSize: '13px', fontWeight: 700 }}>Ready</span>
             </div>
           ))}
           {host && <button type="button" class="px-btn" onClick={() => { void sendMessage(coopText(room, puzzle), 'group'); say('Invite sent to the group chat!'); }} style={{ height: '52px', fontSize: '16px' }}>+ Invite the circle again</button>}
+          <ReactionBar onReact={(k) => { play('tap'); api.current?.react(k); }} />
         </div>
         {host && (
           <div style={{ flex: 'none', padding: '12px 20px 0' }}>
@@ -166,6 +168,10 @@ export function CoopScreen({ room, level, host, onExit, say }: { room: string; l
       <Header title={`Together · ${puzzle.name}`} sub={`With ${friend?.name ?? 'your friend'}${friend?.left ? ' (left)' : ''}`} onBack={onExit} backLabel="Leave" />
       <div style={{ flex: 'none', display: 'flex', gap: '8px', margin: '4px 20px 0' }}>
         {stat('MOVES', String(duo.moves))}{stat('3 STARS AT', String(puzzle.par))}{stat('WRAPPED', `${wrappedNow} / ${duo.boxes.length}`)}
+      </div>
+      <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: '10px', margin: '8px 20px 0' }}>
+        <span style={{ display: 'flex', gap: '6px' }}>{st.players.map((p) => <span key={p.id} style={{ position: 'relative', display: 'flex' }}><Face id={p.id} size={30} /><CoopReaction react={st.react} id={p.id} /></span>)}</span>
+        <span style={{ flex: '1 1 auto' }}><ReactionBar compact onReact={(k) => { play('tap'); api.current?.react(k); }} /></span>
       </div>
       <div ref={area} role="application" aria-label="The puzzle, together: tap where to walk; tap a gift next to you or swipe to push it"
         onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, swiped: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
@@ -204,4 +210,8 @@ export function CoopScreen({ room, level, host, onExit, say }: { room: string; l
       )}
     </>
   );
+}
+
+function CoopReaction({ react, id }: { react: Coop['react']; id: string }) {
+  return <ReactionBubble r={useReaction(react, id)} left={22} top={-16} />;
 }

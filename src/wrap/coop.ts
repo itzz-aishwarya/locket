@@ -11,11 +11,12 @@ export type Coop = {
   acts: Act[];
   players: { id: string; name: string; seat: 0 | 1; left?: boolean }[];
   status: 'joining' | 'ready' | 'closed' | 'full' | 'error';
+  react: { id: string; k: number; at: number } | null; // the newest quick reaction (who, which, when)
 };
 type Presence = { id: string; name: string; host: boolean; at: number };
 type Msg =
   | { t: 'log'; round: number; level: string; playing: boolean; acts: string }
-  | { t: 'act'; d: Dir } | { t: 'undo' } | { t: 'restart' } | { t: 'hello' };
+  | { t: 'act'; d: Dir } | { t: 'undo' } | { t: 'restart' } | { t: 'hello' } | { t: 'react'; id: string; k: number };
 
 // a move list travels as a string: the host's moves as u d l r, the guest's as U D L R
 const encode = (acts: Act[]) => acts.map((a) => (a.who ? a.d.toUpperCase() : a.d)).join('');
@@ -24,7 +25,7 @@ const decode = (s: string): Act[] => [...s].map((c) => ({ who: c === c.toUpperCa
 export function joinCoop(room: string, level: string, host: boolean, on: (c: Coop) => void) {
   const c = getCloud();
   const me = c.me!, myName = c.members.find((m) => m.user_id === me)?.name ?? 'You';
-  let st: Coop = { room, level, host: host ? me : '', round: 0, playing: false, acts: [], players: [], status: 'joining' };
+  let st: Coop = { room, level, host: host ? me : '', round: 0, playing: false, acts: [], players: [], status: 'joining', react: null };
   let seen: Presence[] = [];
   let ch: RealtimeChannel | null = null;
   const joinedAt = Date.now();
@@ -41,7 +42,7 @@ export function joinCoop(room: string, level: string, host: boolean, on: (c: Coo
     st = { ...st, acts: [...st.acts, a] }; share(); publish();
   };
 
-  if (!supabase || !c.circle) { st = { ...st, status: 'error' }; publish(); return { leave() {}, move() {}, undo() {}, restart() {}, start() {}, setLevel() {} }; }
+  if (!supabase || !c.circle) { st = { ...st, status: 'error' }; publish(); return { leave() {}, move() {}, undo() {}, restart() {}, start() {}, setLevel() {}, react() {} }; }
   ch = supabase.channel(`wrap-coop-${c.circle}-${room}`, { config: { broadcast: { self: false }, presence: { key: me } } });
   ch.on('presence', { event: 'sync' }, () => {
     seen = Object.values(ch!.presenceState<Presence>()).map((l) => l[0]).filter(Boolean).sort((a, b) => a.at - b.at);
@@ -61,6 +62,7 @@ export function joinCoop(room: string, level: string, host: boolean, on: (c: Coo
     publish();
   });
   ch.on('broadcast', { event: 'm' }, ({ payload }: { payload: Msg }) => {
+    if (payload.t === 'react') { st = { ...st, react: { id: payload.id, k: payload.k, at: Date.now() } }; publish(); return; }
     if (host) {
       if (payload.t === 'hello') share();
       else if (payload.t === 'act' && st.playing) apply({ who: 1, d: payload.d });
@@ -85,6 +87,8 @@ export function joinCoop(room: string, level: string, host: boolean, on: (c: Coo
     /** Undo the last move, whoever made it. */
     undo() { if (host) { st = { ...st, acts: st.acts.slice(0, -1) }; share(); publish(); } else send({ t: 'undo' }); },
     restart() { if (host) { st = { ...st, acts: [] }; share(); publish(); } else send({ t: 'restart' }); },
+    /** A quick reaction (heart, star, ha ha, flower) that pops up on both screens. */
+    react(k: number) { st = { ...st, react: { id: me, k, at: Date.now() } }; send({ t: 'react', id: me, k }); publish(); },
     /** Host: play a level together (also "next level"). */
     start(level?: string) { if (!host) return; st = { ...st, level: level ?? st.level, round: st.round + 1, playing: true, acts: [] }; share(); publish(); },
     /** Host: back to the room to pick another level. */

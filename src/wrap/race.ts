@@ -13,12 +13,14 @@ export type Race = {
   room: string; level: string; host: string; phase: Phase; startAt: number; round: number;
   racers: Racer[]; // in the order they joined
   status: 'joining' | 'ready' | 'closed' | 'full' | 'started' | 'error';
+  react: { id: string; k: number; at: number } | null; // the newest quick reaction (who, which, when)
 };
 type Presence = { id: string; name: string; host: boolean; level?: string; phase?: Phase; round?: number; at: number };
 type Msg =
   | { t: 'start'; in: number; round: number; level: string }
   | { t: 'progress'; id: string; round: number; wrapped: number; moves: number; doneMs?: number }
-  | { t: 'level'; level: string };
+  | { t: 'level'; level: string }
+  | { t: 'react'; id: string; k: number };
 
 export const newRoom = () => Math.random().toString(36).slice(2, 8);
 
@@ -26,7 +28,7 @@ export const newRoom = () => Math.random().toString(36).slice(2, 8);
 export function joinRace(room: string, level: string, host: boolean, on: (r: Race) => void) {
   const c = getCloud();
   const me = c.me!, myName = c.members.find((m) => m.user_id === me)?.name ?? 'You';
-  let race: Race = { room, level, host: host ? me : '', phase: 'lobby', startAt: 0, round: 0, racers: [], status: 'joining' };
+  let race: Race = { room, level, host: host ? me : '', phase: 'lobby', startAt: 0, round: 0, racers: [], status: 'joining', react: null };
   const progress = new Map<string, Omit<Racer, 'id' | 'name' | 'host'>>();
   let seen: Presence[] = [];
   let ch: RealtimeChannel | null = null;
@@ -51,7 +53,7 @@ export function joinRace(room: string, level: string, host: boolean, on: (r: Rac
   // the host lists the race on the circle's channel while it's open to join
   const list = () => { if (host && listed) void lobbyChannel()?.track({ room, level: race.level, host: myName, count: race.racers.filter((r) => !r.left).length, open: race.phase === 'lobby' }); };
 
-  if (!supabase || !c.circle) { race = { ...race, status: 'error' }; on(race); return { leave() {}, start() {}, report() {}, setLevel() {} }; }
+  if (!supabase || !c.circle) { race = { ...race, status: 'error' }; on(race); return { leave() {}, start() {}, report() {}, setLevel() {}, react() {} }; }
   ch = supabase.channel(`wrap-race-${c.circle}-${room}`, { config: { broadcast: { self: false }, presence: { key: me } } });
   ch.on('presence', { event: 'sync' }, () => {
     seen = Object.values(ch!.presenceState<Presence>()).map((l) => l[0]).filter(Boolean);
@@ -71,6 +73,7 @@ export function joinRace(room: string, level: string, host: boolean, on: (r: Rac
     publish(); list();
   });
   ch.on('broadcast', { event: 'm' }, ({ payload }: { payload: Msg }) => {
+    if (payload.t === 'react') { race = { ...race, react: { id: payload.id, k: payload.k, at: Date.now() } }; publish(); return; }
     if (payload.t === 'start') {
       progress.clear();
       race = { ...race, phase: 'countdown', startAt: Date.now() + payload.in, round: payload.round, level: payload.level, status: race.status === 'started' ? 'ready' : race.status };
@@ -111,6 +114,8 @@ export function joinRace(room: string, level: string, host: boolean, on: (r: Rac
       if (!host) return;
       race = { ...race, level }; send({ t: 'level', level }); void track(); publish(); list();
     },
+    /** A quick reaction (heart, star, ha ha, flower) that pops up on everyone's screen. */
+    react(k: number) { race = { ...race, react: { id: me, k, at: Date.now() } }; send({ t: 'react', id: me, k }); publish(); },
     /** My progress (after every move, and when I finish). */
     report(wrapped: number, moves: number, doneMs?: number) {
       progress.set(me, { wrapped, moves, doneMs });
