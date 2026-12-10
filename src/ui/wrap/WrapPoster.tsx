@@ -1,7 +1,9 @@
-// Wrap It Up!'s poster on its Games card, alive: the girl walks in pushing a mint gift onto the heart, it turns gold with a
+// Wrap It Up!'s poster on its Games card, alive: you (your own avatar) walk in pushing a mint gift onto the heart, it turns gold with a
 // burst of sparkles and she hops, then the scene fades and plays again. Hearts float on the wallpaper; the gold gifts
 // twinkle. Everything is the game's own art at 2× (gen_art.py); with reduced motion it shows the finished moment.
 import { useEffect, useState } from 'preact/hooks';
+import { Avatar } from '../../avatar/Avatar';
+import { useProfile } from '../../state/profile';
 
 const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
 const LOOP = 5200, PUSH_FROM = 400, PUSH_TO = 3000, DIST = 76; // ms; the push covers 76 px
@@ -20,6 +22,7 @@ const Heart = ({ left, top, d }: { left: number; top: number; d: number }) => (
 const tile = (i: number) => `url(${asset('wrap_tiles.png')}) ${-i * S}px 0 / ${13 * S}px ${S}px no-repeat`;
 
 export function WrapPoster({ width = 350, height = 200 }: { width?: number; height?: number }) {
+  const profile = useProfile();
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [t, setT] = useState(still ? PUSH_TO + 600 : 0);
   useEffect(() => {
@@ -37,7 +40,7 @@ export function WrapPoster({ width = 350, height = 200 }: { width?: number; heig
   const p = Math.min(1, Math.max(0, (t - PUSH_FROM) / (PUSH_TO - PUSH_FROM)));
   const dx = Math.round((p * DIST) / 4) * 4;
   const pushing = t >= PUSH_FROM && t < PUSH_TO;
-  const frame = pushing ? Math.floor(t / 110) % 4 : 0;
+  const bob = pushing && Math.floor(t / 110) % 2 ? -4 : 0;
   const done = t >= PUSH_TO;
   const hop = t >= PUSH_TO + 150 && t < PUSH_TO + 450 ? -8 : 0;
   const fade = t < PUSH_FROM ? t / PUSH_FROM : t > LOOP - 500 ? (LOOP - t) / 500 : 1;
@@ -57,7 +60,11 @@ export function WrapPoster({ width = 350, height = 200 }: { width?: number; heig
       {burst && [[-6, -6], [36, -14], [80, -4], [-10, 40], [86, 44]].map(([x, y], i) => (
         <Sparkle key={i} left={214 + x} top={104 + y} size={i % 2 ? 12 : 9} d={i * 0.12} />
       ))}
-      <span aria-hidden="true" style={{ position: 'absolute', left: `${46 + dx}px`, top: `${90 + hop}px`, width: '96px', height: '104px', opacity: fade, background: `url(${asset('wrap_girl.png')}) ${-frame * 96}px 0 / 384px 104px no-repeat`, imageRendering: 'pixelated' }} />
+      {profile && (
+        <span aria-hidden="true" style={{ position: 'absolute', left: `${52 + dx}px`, top: `${74 + hop + bob}px`, opacity: fade }}>
+          <Avatar look={profile.look} width={82} height={120} alive />
+        </span>
+      )}
 
       <span class="on-scene-title" style={{ position: 'absolute', left: '14px', top: '8px', fontSize: '30px', lineHeight: '34px', fontWeight: 700 }}>Wrap It Up!</span>
     </div>
