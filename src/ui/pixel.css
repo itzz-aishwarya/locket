@@ -217,3 +217,7 @@ button:not([disabled]):active {
 .wrap-slide { transition: transform 0.11s linear; }
 .wrap-walk { animation: wrap-walk 0.22s steps(2, end) infinite; }
 @keyframes wrap-walk { 50% { transform: translateY(-3px); } }
+
+/* ---------- quick reactions in the live games: the bubble pops in, floats up and fades ---------- */
+.lk-react-pop { animation: lk-react-pop 1.6s steps(12) both; }
+@keyframes lk-react-pop { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 15% { opacity: 1; transform: translateY(0) scale(1.1); } 30% { transform: translateY(-2px) scale(1); } 100% { opacity: 0; transform: translateY(-22px) scale(1); } }

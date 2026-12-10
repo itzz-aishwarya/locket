@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { play } from '../../lib/sound';
 import { sendMessage, useCloud } from '../../state/cloud';
+import { ReactionBar, ReactionBubble, useReaction } from '../../ui/Reactions';
 import { Loader } from '../../ui/icons';
 import { Header } from '../../ui/wrap/Wrap';
 import { Card, FLIP_MS, picName } from './Card';
@@ -11,7 +12,7 @@ import { type Board, type Duel, inviteText, joinDuel, type Player, type Seat } f
 import { SIZE_IDS, SIZES, type SizeId } from './engine';
 import { Grid } from './Grid';
 
-export type DuelActs = Pick<ReturnType<typeof joinDuel>, 'flip' | 'start' | 'reopen' | 'setSize'>;
+export type DuelActs = Pick<ReturnType<typeof joinDuel>, 'flip' | 'start' | 'reopen' | 'setSize' | 'react'>;
 
 export function DuelScreen({ room, host, size, onExit, say }: { room: string; host: boolean; size: SizeId; onExit: () => void; say: (m: string) => void }) {
   const [duel, setDuel] = useState<Duel | null>(null);
@@ -23,6 +24,7 @@ export function DuelScreen({ room, host, size, onExit, say }: { room: string; ho
   }, [room]);
   const acts: DuelActs = {
     flip: (i) => api.current?.flip(i), start: (n) => api.current?.start(n), reopen: () => api.current?.reopen(), setSize: (n) => api.current?.setSize(n),
+    react: (k) => api.current?.react(k),
   };
   return <DuelView room={room} host={host} duel={duel} acts={acts} onExit={onExit} say={say} />;
 }
@@ -137,7 +139,7 @@ export function DuelView({ room, host, duel, acts, onExit, say }: { room: string
           const p = duel.players.find((x) => x.seat === s), on = b.phase === 'playing' && b.turn === s;
           return (
             <div key={s} style={{ flex: '1 1 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 8px', background: on ? TINT[s] : 'var(--cream)', boxShadow: on ? `var(--ring-4), 0 0 0 8px ${SEAT_COLOUR[s]}` : 'var(--ring-4)', opacity: p?.here === false ? 0.55 : 1 }}>
-              <Face look={p ? faces.get(p.id)?.look : undefined} size={36} />
+              <span style={{ position: 'relative', flex: 'none', display: 'flex' }}><Face look={p ? faces.get(p.id)?.look : undefined} size={36} />{p && <PlayerReaction react={duel.react} id={p.id} />}</span>
               <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                 <b style={{ fontSize: '14px', lineHeight: '17px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{nameOf(p)}</b>
                 <span style={{ fontSize: '12px', lineHeight: '14px', fontWeight: 700, color: 'var(--ink-2)' }}>{p?.here === false ? 'Left' : on ? 'Playing' : s === 0 ? 'Host' : 'Guest'}</span>
@@ -156,6 +158,7 @@ export function DuelView({ room, host, duel, acts, onExit, say }: { room: string
         })}
       </Grid>
       <div role="status" style={{ flex: 'none', margin: '12px 24px 0', minHeight: '24px', textAlign: 'center', fontSize: '17px', lineHeight: '22px', fontWeight: 700, color: myTurn ? 'var(--pink-dark)' : 'var(--ink)' }}>{status}</div>
+      <div style={{ flex: 'none', margin: '10px 24px 0' }}><ReactionBar compact onReact={(k) => { play('tap'); acts.react(k); }} /></div>
 
       {!otherHere && b.phase === 'playing' && (
         <>
@@ -203,4 +206,9 @@ function Result({ board: b, me, host, otherHere, seatName, onRematch, onLobby, o
       </div>
     </>
   );
+}
+
+/** The newest reaction from one player, floating beside their face. */
+function PlayerReaction({ react, id }: { react: Duel['react']; id: string }) {
+  return <ReactionBubble r={useReaction(react, id)} left={26} top={-16} />;
 }

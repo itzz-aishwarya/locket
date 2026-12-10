@@ -6,6 +6,7 @@ import { play } from '../../lib/sound';
 import { sendMessage, useCloud } from '../../state/cloud';
 import { ALL_LEVELS, isOpen, levelById, load, type Puzzle, WORLD1 } from '../../wrap/engine';
 import { inviteText, joinRace, MAX_RACERS, type Race, type Racer } from '../../wrap/race';
+import { ReactionBar, ReactionBubble, useReaction } from '../Reactions';
 import { Loader, PixelIcon } from '../icons';
 import { Board, boardSize } from './Board';
 import { Play } from './Wrap';
@@ -112,7 +113,7 @@ export function RaceScreen({ room, level, host, onExit, say }: { room: string; l
           <b style={{ fontSize: '17px' }}>Racers ({racers.length} of {MAX_RACERS})</b>
           {racers.map((r) => (
             <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: 'var(--cream)', boxShadow: 'var(--ring-4)' }}>
-              <Face id={r.id} size={44} />
+              <span style={{ position: 'relative', flex: 'none', display: 'flex' }}><Face id={r.id} size={44} /><LobbyReaction react={race.react} id={r.id} /></span>
               <b style={{ flex: '1 1 auto', fontSize: '17px' }}>{r.id === cloud.me ? 'You' : r.name}{r.host ? ' (host)' : ''}</b>
               <span style={{ padding: '2px 8px', background: '#C3E8D2', boxShadow: R2, fontSize: '13px', fontWeight: 700 }}>Ready</span>
             </div>
@@ -121,6 +122,7 @@ export function RaceScreen({ room, level, host, onExit, say }: { room: string; l
             <button type="button" class="px-btn" onClick={() => { void sendMessage(inviteText(room, puzzle), 'group'); say('Invite sent to the group chat!'); }} style={{ height: '52px', fontSize: '16px' }}>+ Invite the circle again</button>
           )}
           <span style={note}>Invites arrive as a card in the group chat. {host ? 'You can start as soon as 2 racers are here.' : 'The race starts when the host taps Start.'}</span>
+          <ReactionBar onReact={(k) => { play('tap'); api.current?.react(k); }} />
         </div>
         {host && (
           <div style={{ flex: 'none', padding: '12px 20px 0' }}>
@@ -143,7 +145,8 @@ export function RaceScreen({ room, level, host, onExit, say }: { room: string; l
         <b style={{ flex: '1 1 auto', fontSize: '20px', lineHeight: '24px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Race · {puzzle.name}</b>
         <span role="timer" style={{ padding: '2px 8px', background: '#FFE6A1', boxShadow: R2, fontSize: '15px', fontWeight: 700 }}>{clock(me?.doneMs ?? elapsed)}</span>
       </div>
-      {racers.map((r) => <Bar key={r.id} r={r} total={total} me={r.id === cloud.me} place={done.indexOf(r) + 1} />)}
+      {racers.map((r) => <Bar key={r.id} r={r} total={total} me={r.id === cloud.me} place={done.indexOf(r) + 1} react={race.react} />)}
+      <ReactionBar compact onReact={(k) => { play('tap'); api.current?.react(k); }} />
     </div>
   );
   return (
@@ -170,9 +173,11 @@ function Top({ title, sub, onBack }: { title: string; sub?: string; onBack: () =
   );
 }
 
-function Bar({ r, total, me, place }: { r: Racer; total: number; me: boolean; place: number }) {
+function Bar({ r, total, me, place, react }: { r: Racer; total: number; me: boolean; place: number; react: Race['react'] }) {
+  const bubble = useReaction(react, r.id);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 8px', background: me ? '#FCDCE6' : 'var(--cream)', boxShadow: R2, opacity: r.left ? 0.5 : 1 }}>
+    <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 8px', background: me ? '#FCDCE6' : 'var(--cream)', boxShadow: R2, opacity: r.left ? 0.5 : 1 }}>
+      <ReactionBubble r={bubble} left={28} top={-18} />
       <Face id={r.id} size={26} />
       <b style={{ width: '70px', fontSize: '14px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{me ? 'You' : r.name}</b>
       <div style={{ flex: '1 1 auto', height: '12px', background: '#EFE3EA', boxShadow: R2 }}><div style={{ width: `${(100 * r.wrapped) / total}%`, height: '100%', background: 'var(--pink-dark)' }} /></div>
@@ -214,4 +219,8 @@ function Results({ race, done, total, host, onRematch, onExit }: { race: Race; d
       </div>
     </>
   );
+}
+
+function LobbyReaction({ react, id }: { react: Race['react']; id: string }) {
+  return <ReactionBubble r={useReaction(react, id)} left={34} top={-16} />;
 }

@@ -28,9 +28,10 @@ export type Duel = {
   seat: Seat;
   players: Player[];
   board: Board;
+  react: { id: string; k: number; at: number } | null; // the newest quick reaction (who, which, when)
 };
 type Presence = { id: string; name: string; host: boolean; at: number };
-type Msg = { t: 'state'; b: Board } | { t: 'flip'; id: string; round: number; i: number } | { t: 'hello'; id: string };
+type Msg = { t: 'state'; b: Board } | { t: 'flip'; id: string; round: number; i: number } | { t: 'hello'; id: string } | { t: 'react'; id: string; k: number };
 
 /** How long a missed pair stays face up before the turn passes. */
 export const MISS_MS = 900;
@@ -60,7 +61,7 @@ export function flipOn(b: Board, seat: Seat, i: number): Board | null {
 export function joinDuel(room: string, host: boolean, size: SizeId, on: (d: Duel) => void) {
   const c = getCloud();
   const me = c.me ?? 'me', myName = c.members.find((m) => m.user_id === me)?.name ?? 'You';
-  let st: Duel = { room, status: 'joining', seat: host ? 0 : 1, players: [], board: emptyBoard(size) };
+  let st: Duel = { room, status: 'joining', seat: host ? 0 : 1, players: [], board: emptyBoard(size), react: null };
   let seen: Presence[] = [];
   let ch: RealtimeChannel | null = null;
   let listed = false, missTimer = 0;
@@ -100,7 +101,7 @@ export function joinDuel(room: string, host: boolean, size: SizeId, on: (d: Duel
     }
   };
 
-  if (!supabase || !c.circle || !c.me) { st = { ...st, status: 'error' }; publish(); return { flip() {}, start() {}, reopen() {}, setSize() {}, leave() {} }; }
+  if (!supabase || !c.circle || !c.me) { st = { ...st, status: 'error' }; publish(); return { flip() {}, start() {}, reopen() {}, setSize() {}, react() {}, leave() {} }; }
   ch = supabase.channel(`memory-${c.circle}-${room}`, { config: { broadcast: { self: false }, presence: { key: me } } });
   ch.on('presence', { event: 'sync' }, () => {
     seen = Object.values(ch!.presenceState<Presence>()).map((l) => l[0]).filter(Boolean).sort((a, b) => a.at - b.at);
@@ -124,6 +125,7 @@ export function joinDuel(room: string, host: boolean, size: SizeId, on: (d: Duel
     publish(); list();
   });
   ch.on('broadcast', { event: 'm' }, ({ payload }: { payload: Msg }) => {
+    if (payload.t === 'react') { st = { ...st, react: { id: payload.id, k: payload.k, at: Date.now() } }; publish(); return; }
     if (host) {
       if (payload.t === 'hello') share();
       else if (payload.t === 'flip' && payload.id === st.board.guest && payload.round === st.board.round) apply(1, payload.i);
@@ -163,6 +165,8 @@ export function joinDuel(room: string, host: boolean, size: SizeId, on: (d: Duel
       setBoard({ ...b, phase: 'lobby', up: [], guest: guestHere() ? b.guest : seen.find((p) => !p.host)?.id ?? '', seq: b.seq + 1 });
       st = { ...st, players: players() }; publish();
     },
+    /** A quick reaction (heart, star, ha ha, flower) that pops up on both screens. */
+    react(k: number) { st = { ...st, react: { id: me, k, at: Date.now() } }; send({ t: 'react', id: me, k }); publish(); },
     /** Host: the board size, in the waiting room. */
     setSize(n: SizeId) { if (host && st.board.phase === 'lobby') setBoard({ ...st.board, size: n, seq: st.board.seq + 1 }); },
     leave() {

@@ -14,6 +14,7 @@ import { drawSprite, type ItemArt, kartArt, type KartArt, loadItems, loadKartShe
 import { submitScore } from '../scores';
 import { curveAt } from './track';
 import { Face, G, Icon, ItemIcon } from './ui';
+import { ReactionBar, ReactionBubble, useReaction } from '../../ui/Reactions';
 
 export type Entrant = { id: string; name: string; kart: KartId; look: Look; bot: Bot | null; local: boolean };
 export type RaceSetup = { track: TrackId; seed: number; entrants: Entrant[]; meId: string; startAt: number };
@@ -303,6 +304,7 @@ export function Race({ setup, live, onExit, onAgain }: { setup: RaceSetup; live:
               <span ref={fillEl} style={{ position: 'absolute', left: 0, top: 0, height: '10px', width: 0, background: PINK, boxShadow: `inset 0 2px 0 0 ${PINKL}` }} />
               {setup.entrants.map((e, i) => (
                 <span key={e.id} ref={(el) => { faceEls.current[i] = el; }} style={{ position: 'absolute', left: 0, top: e.id === setup.meId ? '-32px' : '-30px', zIndex: e.id === setup.meId ? 2 : 1, willChange: 'transform' }}>
+                  {live && <RaceReaction react={live.room.react} id={e.id} />}
                   <Face look={e.look} size={22} bg={e.id === setup.meId ? PINK : PINKL} />
                   {e.id === setup.meId && <span style={{ position: 'absolute', left: '6px', top: '24px' }}><Icon g={G.marker} px={2} /></span>}
                 </span>
@@ -315,6 +317,7 @@ export function Race({ setup, live, onExit, onAgain }: { setup: RaceSetup; live:
           {hud.finished && <div role="status" style={{ position: 'absolute', left: '50%', top: '42%', transform: 'translateX(-50%)', padding: '6px 14px 8px', background: CREAM, boxShadow: 'var(--ring-4), var(--block-8)', fontSize: '16px', fontWeight: 700, whiteSpace: 'nowrap' }}>{live ? 'Waiting for the others…' : 'Nice driving!'}</div>}
 
           <Controls input={input} />
+          {live && <div style={{ position: 'absolute', left: 0, right: 0, bottom: '104px', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><span style={{ pointerEvents: 'auto' }}><ReactionBar compact onReact={(k) => { play('tap'); live.api.react(k); }} /></span></div>}
         </>
       )}
 
@@ -396,3 +399,7 @@ const CSS = `
 @keyframes rl-pop { from { transform: scale(.3); } 60% { transform: scale(1.2); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rl-banner, .rl-pop { animation: none; } }
 `;
+
+function RaceReaction({ react, id }: { react: Room['react']; id: string }) {
+  return <ReactionBubble r={useReaction(react, id)} left={-4} top={-30} />;
+}
