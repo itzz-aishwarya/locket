@@ -108,3 +108,56 @@ export function readChallenge(text: string): { level: Puzzle; moves: number } | 
   const level = m && levelById(m[1]);
   return level ? { level, moves: Number(m![2]) } : null;
 }
+
+// ---------- tap to move: walk to a cell, or push a chosen gift to a chosen cell (the game works out the steps) ----------
+const cellsAround = (b: Board, i: number) => (Object.entries(STEP) as [Dir, [number, number]][]).flatMap(([d, [dx, dy]]) => {
+  const x = (i % b.w) + dx, y = Math.floor(i / b.w) + dy;
+  return x >= 0 && y >= 0 && x < b.w && y < b.h ? [[d, y * b.w + x] as const] : [];
+});
+
+/** The shortest walk from `from` to `to` around walls and gifts, or null if there's no way. */
+export function walkPath(b: Board, boxes: number[], from: number, to: number): Dir[] | null {
+  if (from === to) return [];
+  const prev = new Map<number, [number, Dir]>([[from, [from, 'u']]]), q = [from];
+  while (q.length) {
+    const i = q.shift()!;
+    for (const [d, n] of cellsAround(b, i)) {
+      if (prev.has(n) || !b.inside.has(n) || boxes.includes(n)) continue;
+      prev.set(n, [i, d]);
+      if (n === to) {
+        const path: Dir[] = [];
+        for (let c = to; c !== from; c = prev.get(c)![0]) path.unshift(prev.get(c)![1]);
+        return path;
+      }
+      q.push(n);
+    }
+  }
+  return null;
+}
+
+/** Everywhere one gift can be pushed (the others stay put), with the steps to get it there. */
+export function pushTargets(b: Board, s: State, k: number): Map<number, Dir[]> {
+  const others = s.boxes.filter((_, j) => j !== k);
+  const out = new Map<number, Dir[]>();
+  const seen = new Set<string>();
+  const q: { box: number; me: number; steps: Dir[] }[] = [{ box: s.boxes[k], me: s.me, steps: [] }];
+  while (q.length) {
+    const { box, me, steps } = q.shift()!;
+    for (const [d, n] of cellsAround(b, box)) {
+      // to push towards n she must stand on the opposite side of the gift
+      const [dx, dy] = STEP[d], bx = box % b.w, by = Math.floor(box / b.w);
+      const stand = (by - dy) * b.w + (bx - dx);
+      if (!b.inside.has(n) || others.includes(n) || !b.inside.has(stand) || others.includes(stand)) continue;
+      const key = `${n}:${box}`;
+      if (seen.has(key)) continue;
+      const walk = walkPath(b, [...others, box], me, stand);
+      if (!walk) continue;
+      seen.add(key);
+      const next = [...steps, ...walk, d];
+      if (!out.has(n) || out.get(n)!.length > next.length) out.set(n, next);
+      q.push({ box: n, me: box, steps: next });
+    }
+  }
+  out.delete(s.boxes[k]);
+  return out;
+}

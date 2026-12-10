@@ -214,5 +214,10 @@ button:not([disabled]):active {
 
 /* ---------- Wrap It Up!: gifts and the girl slide a cell at a time; she walks while moving ---------- */
 .wrap-slide { transition: transform 0.11s linear; }
-.wrap-walk { animation: wrap-walk 0.4s steps(4) infinite; }
-@keyframes wrap-walk { to { background-position: -192px 0; } }
+.wrap-walk { animation: wrap-walk 0.22s steps(2, end) infinite; }
+@keyframes wrap-walk { 50% { transform: translateY(-3px); } }
+/* the gift you picked hops; the cells it can go to show a little heart to tap */
+.wrap-picked { animation: wrap-hop 0.5s steps(2, end) infinite; filter: drop-shadow(0 0 0 #E98AA8) drop-shadow(2px 0 0 #E98AA8) drop-shadow(-2px 0 0 #E98AA8) drop-shadow(0 2px 0 #E98AA8) drop-shadow(0 -2px 0 #E98AA8); }
+@keyframes wrap-hop { 50% { transform: translateY(-3px); } }
+.wrap-mark { width: 14px; height: 12px; background: #E98AA8; clip-path: polygon(0 25%, 25% 0, 50% 25%, 75% 0, 100% 25%, 100% 50%, 50% 100%, 0 50%); animation: lk-fade 0.2s steps(3) both; }
+@media (prefers-reduced-motion: reduce) { .wrap-picked { animation: none; } }

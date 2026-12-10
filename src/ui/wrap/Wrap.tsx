@@ -1,6 +1,7 @@
 // Wrap It Up! (decisions 71–73): the game's screens. Home has two tabs, Solo (World 1's levels) and With friends (the
 // Daily gift with the circle's results, the live race (coming next) and challenges friends sent). Playing a level:
-// moves, par and gifts wrapped at the top, the board in the middle (swipe on it), Undo · arrows · Restart below.
+// moves, par and gifts wrapped at the top, the board in the middle (tap to walk, tap a gift then where it goes, or swipe),
+// Undo and Restart below; arrow buttons are an option (the arrow at the top right).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import { play } from '../../lib/sound';
@@ -8,12 +9,12 @@ import { getCloud, type Member, sendMessage, useCloud } from '../../state/cloud'
 import { useProfile } from '../../state/profile';
 import { type Challenge, dailyBoard, type DailyRow, myChallenges, submitDaily } from '../../wrap/cloud';
 import {
-  best, challengeText, dailyFor, type Dir, isOpen, levelById, load, markChallengeDone, markPosted, move, type Puzzle, record, solved, stars,
-  starsFor, today, totalStars, undo, wasPosted, WORLD1, wrapped,
+  best, challengeText, dailyFor, type Dir, isOpen, levelById, load, markChallengeDone, markPosted, move, pushTargets, type Puzzle, record, solved, stars,
+  starsFor, today, totalStars, undo, walkPath, wasPosted, WORLD1, wrapped,
 } from '../../wrap/engine';
 import type { WrapStart } from '../../wrap/nav';
 import { ICONS, Loader, PixelIcon } from '../icons';
-import { Board, boardSize } from './Board';
+import { Board, boardSize, CELL, PAD } from './Board';
 
 export const NAME = 'Wrap It Up!';
 const INK = '#5A3A57';
@@ -257,17 +258,66 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
     if (mode.kind === 'challenge') markChallengeDone(mode.msg);
     setTimeout(() => { play('win'); setDone({ moves, newBest }); }, 280);
   };
-  const step = (d: Dir) => {
+  // one step; false if blocked (or the level is over)
+  const stepOnce = (d: Dir) => {
     const was = cur.current;
-    if (done || solved(board, was)) return;
+    if (solved(board, was)) return false;
     const n = move(board, was, d);
-    if (!n) { play('bump'); return; }
+    if (!n) { play('bump'); return false; }
     cur.current = n; setS(n);
     if (wrapped(board, n) > wrapped(board, was)) play('wrap'); else play(n.pushes > was.pushes ? 'push' : 'step');
     if (solved(board, n)) finish(n.moves);
+    return true;
   };
-  const back = () => { if (!done && !solved(board, cur.current)) { const u = undo(cur.current); cur.current = u; setS(u); play('tap'); } };
-  const restart = () => { setDone(null); cur.current = start; setS(start); play('tap'); };
+  // Tapping makes her walk a whole route; undo takes back a whole tap (or one swipe/arrow step) at a time.
+  const auto = useRef(0);
+  const actions = useRef<number[]>([]);
+  const [picked, setPicked] = useState(-1);
+  const [targets, setTargets] = useState<Map<number, Dir[]>>(new Map());
+  const unpick = () => { setPicked(-1); setTargets(new Map()); };
+  const stopAuto = () => { clearInterval(auto.current); auto.current = 0; };
+  useEffect(() => stopAuto, []);
+  const step = (d: Dir) => {
+    if (done) return;
+    stopAuto(); unpick();
+    actions.current.push(cur.current.moves);
+    if (!stepOnce(d)) actions.current.pop();
+  };
+  const run = (dirs: Dir[]) => {
+    stopAuto(); unpick();
+    if (!dirs.length) return;
+    actions.current.push(cur.current.moves);
+    const left = dirs.slice();
+    const go = () => { const d = left.shift(); if (!d || !stepOnce(d)) stopAuto(); };
+    go();
+    if (left.length) auto.current = window.setInterval(go, 90);
+  };
+  const tap = (cell: number) => {
+    const st = cur.current;
+    if (done || solved(board, st)) return;
+    const k = st.boxes.indexOf(cell);
+    if (picked >= 0 && targets.has(cell)) return run(targets.get(cell)!);
+    if (k >= 0) {
+      if (k === picked) return unpick();
+      stopAuto();
+      const t = pushTargets(board, st, k);
+      if (!t.size) { play('bump'); return unpick(); }
+      play('tap'); setPicked(k); setTargets(t);
+      return;
+    }
+    if (!board.inside.has(cell)) return unpick();
+    const path = walkPath(board, st.boxes, st.me, cell);
+    if (path) run(path); else { play('bump'); unpick(); }
+  };
+  const back = () => {
+    stopAuto(); unpick();
+    if (done || solved(board, cur.current)) return;
+    const to = actions.current.pop() ?? cur.current.moves - 1;
+    let u = cur.current;
+    while (u.moves > Math.max(0, to)) u = undo(u);
+    cur.current = u; setS(u); play('tap');
+  };
+  const restart = () => { stopAuto(); unpick(); actions.current = []; setDone(null); cur.current = start; setS(start); play('tap'); };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -289,16 +339,29 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
     const ro = new ResizeObserver(fit); ro.observe(el);
     return () => ro.disconnect();
   }, [size.w, size.h]);
-  // swipe: each 36 px of drag is a step, so a long swipe walks several cells
-  const drag = useRef<{ x: number; y: number } | null>(null);
+  // swipe: each 36 px of drag is a step, so a long swipe walks several cells; a touch that hardly moves is a tap
+  const drag = useRef<{ x: number; y: number; x0: number; y0: number; swiped: boolean } | null>(null);
+  const boardEl = useRef<HTMLDivElement>(null);
   const onMove = (e: PointerEvent) => {
     const o = drag.current;
     if (!o) return;
     const dx = e.clientX - o.x, dy = e.clientY - o.y;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 36) return;
     step(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u');
-    drag.current = { x: e.clientX, y: e.clientY };
+    drag.current = { ...o, x: e.clientX, y: e.clientY, swiped: true };
   };
+  const onUp = (e: PointerEvent) => {
+    const o = drag.current;
+    drag.current = null;
+    if (!o || o.swiped || Math.hypot(e.clientX - o.x0, e.clientY - o.y0) > 12 || !boardEl.current) return;
+    // measured on the drawn board, so it holds however the app is scaled to the screen
+    const r = boardEl.current.getBoundingClientRect();
+    const x = Math.floor(((e.clientX - r.left) / r.width) * size.w / CELL), y = Math.floor((((e.clientY - r.top) / r.height) * size.h - PAD) / CELL);
+    if (x < 0 || y < 0 || x >= board.w || y >= board.h) return unpick();
+    tap(y * board.w + x);
+  };
+  const [arrows, setArrows] = useState(() => { try { return localStorage.getItem('locket.wrap.arrows') === '1'; } catch { return false; } });
+  const toggleArrows = () => { const on = !arrows; setArrows(on); try { localStorage.setItem('locket.wrap.arrows', on ? '1' : '0'); } catch { /* ignore */ } };
 
   const idx = WORLD1.findIndex((l) => l.id === puzzle.id);
   const next = idx >= 0 ? WORLD1[idx + 1] : undefined;
@@ -319,32 +382,39 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
 
   return (
     <>
-      <Header title={title} sub={sub} onBack={onBack} backLabel="Back to the levels" />
+      <Header title={title} sub={sub} onBack={onBack} backLabel="Back to the levels"
+        right={<button type="button" class="px-icon-btn" aria-label="Arrow buttons" aria-pressed={arrows} onClick={toggleArrows} style={{ width: '44px', height: '44px', background: arrows ? 'var(--pink)' : undefined }}><PixelIcon grid={G.arrow} colours={ink} px={3} /></button>} />
       <div style={{ flex: 'none', display: 'flex', gap: '8px', margin: '4px 20px 0' }}>
         {stat('MOVES', String(s.moves))}
         {mode.kind === 'challenge' ? stat('TO BEAT', String(mode.moves)) : stat('3 STARS AT', String(puzzle.par))}
         {stat('WRAPPED', `${wrapped(board, s)} / ${total}`)}
       </div>
-      <div ref={area} aria-label="The puzzle: swipe to walk and push" role="application"
-        onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
-        onPointerMove={onMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
+      <div ref={area} aria-label="The puzzle: tap where to walk, tap a gift then where it should go, or swipe" role="application"
+        onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, swiped: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
+        onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}
         style={{ flex: '1 1 auto', minHeight: 0, margin: '12px 19px', display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'none' }}>
-        <Board board={board} state={s} scale={scale} />
+        <Board board={board} state={s} scale={scale} picked={picked} marks={[...targets.keys()]} rootRef={boardEl} />
       </div>
-      <div style={{ flex: 'none', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', margin: '0 20px' }}>
+      <div style={{ flex: 'none', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '8px', margin: '0 20px' }}>
         <div style={{ width: '76px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
           <PadBtn label="Undo" onAct={back}><PixelIcon grid={G.undo} colours={ink} px={3} /></PadBtn>
           <span style={{ fontSize: '13px', fontWeight: 700 }}>Undo</span>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '60px 60px 60px', gridTemplateRows: '52px 52px', gap: '10px 8px' }}>
-          {DIRS.map(({ d, label, rot }) => (
-            <div key={d} style={d === 'u' ? { gridColumn: 2, gridRow: 1 } : { gridRow: 2 }}>
-              <PadBtn label={label} repeat onAct={() => step(d)}>
-                <span style={{ display: 'flex', transform: `rotate(${rot}deg)` }}><PixelIcon grid={G.arrow} colours={ink} px={3} /></span>
-              </PadBtn>
-            </div>
-          ))}
-        </div>
+        {arrows ? (
+          <div style={{ display: 'grid', gridTemplateColumns: '60px 60px 60px', gridTemplateRows: '52px 52px', gap: '10px 8px' }}>
+            {DIRS.map(({ d, label, rot }) => (
+              <div key={d} style={d === 'u' ? { gridColumn: 2, gridRow: 1 } : { gridRow: 2 }}>
+                <PadBtn label={label} repeat onAct={() => step(d)}>
+                  <span style={{ display: 'flex', transform: `rotate(${rot}deg)` }}><PixelIcon grid={G.arrow} colours={ink} px={3} /></span>
+                </PadBtn>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p style={{ ...note, flex: '1 1 auto', margin: 0, alignSelf: 'center', textAlign: 'center' }}>
+            {picked >= 0 ? 'Tap a little heart to send the gift there' : 'Tap where to walk · tap a gift to move it · or swipe'}
+          </p>
+        )}
         <div style={{ width: '76px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
           <PadBtn label="Restart" onAct={restart}><PixelIcon grid={G.restart} colours={ink} px={3} /></PadBtn>
           <span style={{ fontSize: '13px', fontWeight: 700 }}>Restart</span>
