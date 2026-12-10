@@ -21,13 +21,13 @@ export function Loading({ onStart }: { onStart: () => void }) {
 
   const done = progress >= 100;
   return (
-    <div class="lk-in" style={{ position: 'absolute', left: 0, top: '150px', width: '390px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      <Emblem />
-      <h1 class="on-scene-title" style={{ margin: '8px 0 0', fontSize: '48px', lineHeight: '56px', fontWeight: 700 }}>Locket</h1>
-      <p class="on-scene-ink" style={{ margin: '16px 0 0', fontSize: '16px', lineHeight: '20px', fontWeight: 600 }}>A cozy hideout for your circle</p>
+    <div class="lk-in" style={{ position: 'absolute', left: 0, top: 0, bottom: '270px', width: '390px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+      <span style={{ transform: 'scale(1.5)', margin: '28px 0' }}><Emblem /></span>
+      <h1 class="on-scene-title" style={{ margin: '8px 0 0', fontSize: '60px', lineHeight: '68px', fontWeight: 700 }}>Locket</h1>
+      <p class="on-scene-ink" style={{ margin: '14px 0 0', fontSize: '18px', lineHeight: '22px', fontWeight: 600 }}>A cozy hideout for your circle</p>
       <div style={{ height: '100px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         {done ? (
-          <button class="px-btn pink lk-pop-in" type="button" onClick={onStart} style={{ width: '200px', height: '44px', marginTop: '24px', fontSize: '20px' }}>
+          <button class="px-btn pink lk-pop-in" type="button" onClick={onStart} style={{ width: '240px', height: '52px', marginTop: '28px', fontSize: '22px' }}>
             Tap to start
           </button>
         ) : (
