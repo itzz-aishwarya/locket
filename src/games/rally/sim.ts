@@ -9,7 +9,9 @@ import { buildTrack, curveAt, RW, SEG, segAt, type Track } from './track';
 export const BOX_X = [-260, -88, 88, 260];
 export const BOX_RESPAWN = 4000;
 export const SHIELD_S = 12;
-const ACC = 330, DEC = 420, DEC_GRASS = 900, STEER = 540, CENT = 270;
+// Tuned gentle (decision 82): a calmer top speed, bends that nudge rather than throw, and grass that slows you but
+// doesn't strand you. Computer racers share these numbers, so races stay fair.
+const ACC = 300, DEC = 420, DEC_GRASS = 560, STEER = 480, CENT = 165;
 
 export type Racer = {
   id: string; name: string; kart: KartId; look: Look; bot: Bot | null; local: boolean; left?: boolean;
@@ -33,7 +35,7 @@ export type Input = { steer: number; drift: boolean; item: boolean; brake: boole
 
 export const rng = (seed: number) => { let s = (Math.abs(Math.floor(seed)) % 2147483646) + 1; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; };
 export const stats = (k: KartId) => KARTS[k];
-export const vmaxOf = (k: KartId) => 735 + 22 * (KARTS[k].speed - 3);
+export const vmaxOf = (k: KartId) => 600 + 20 * (KARTS[k].speed - 3);
 
 /** Grid slot i: two by two behind the line. */
 export const gridSlot = (i: number) => ({ d: -110 - Math.floor(i / 2) * 250, x: (i % 2 ? 1 : -1) * 175 });
@@ -152,8 +154,8 @@ export function step(w: World, dt: number, meId: string | null, me: Input | null
     if (inp.item) useItem(w, r);
 
     // speed
-    const grass = Math.abs(r.x) > RW + 40;
-    let target = vmax * (grass ? 0.42 + 0.03 * (st.grip - 3) : 1);
+    const grass = Math.abs(r.x) > RW + 110; // a forgiving shoulder: you're only 'on the grass' well past the edge
+    let target = vmax * (grass ? 0.62 + 0.03 * (st.grip - 3) : 1);
     if (r.boostT > 0) { target = Math.max(target, vmax * (1.3 + 0.04 * (st.boost - 3))); r.boostT = Math.max(0, r.boostT - dt); }
     if (r.spinT > 0) { target = vmax * 0.25; r.spinT = Math.max(0, r.spinT - dt); }
     if (inp.brake) target = Math.min(target, r.v * 0.5);
