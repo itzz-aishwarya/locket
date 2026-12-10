@@ -204,3 +204,10 @@ button:not([disabled]):active {
 .lk-dot { animation: lk-dot 0.9s steps(1, end) infinite; opacity: .35; }
 @keyframes lk-dot { 0%, 33% { opacity: 1; transform: translateY(-3px); } 34%, 100% { opacity: .35; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .lk-dot { animation: none; opacity: 1; } }
+
+/* Poster art: produce bobbing up and down, sparkles twinkling (stepped, like the rest of the pixel motion). */
+.lk-bob { animation: lk-bob 2.4s steps(1, end) infinite; }
+@keyframes lk-bob { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-2px); } 50% { transform: translateY(-4px); } 75% { transform: translateY(-2px); } }
+.lk-twinkle { animation: lk-twinkle 1.8s steps(1, end) infinite; }
+@keyframes lk-twinkle { 0%, 60%, 100% { opacity: 0; } 20%, 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lk-bob, .lk-twinkle { animation: none; } }

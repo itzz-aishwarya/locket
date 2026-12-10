@@ -8,6 +8,7 @@ import { useProfile } from '../../state/profile';
 import { Chat, CodeDialog, InviteDialog, NeedsInvite } from '../garden/Friends';
 import { ICONS, Pen, PixelIcon } from '../icons';
 import { ChatList } from './ChatList';
+import { GardenPoster } from './GardenPoster';
 
 export type Tab = 'heartbeat' | 'chat' | 'games';
 const INK = '#5A3A57';
@@ -105,10 +106,10 @@ export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
           <div style={{ position: 'absolute', left: '20px', top: '112px', width: '350px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <span style={{ fontSize: '14px', lineHeight: '18px', fontWeight: 600, color: 'var(--ink-2)' }}>Play together in your hideout</span>
             <div style={{ display: 'flex', flexDirection: 'column', background: 'var(--cream)', boxShadow: 'var(--ring-4), var(--block-8)' }}>
-              <img src={asset('garden_card.png')} alt="Your garden" style={{ width: '350px', height: '162px', display: 'block', objectFit: 'cover', objectPosition: 'top', imageRendering: 'pixelated', borderBottom: `4px solid ${INK}` }} />
+              <div style={{ borderBottom: `4px solid ${INK}`, lineHeight: 0 }}><GardenPoster /></div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px 14px' }}>
                 <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <b style={{ fontSize: '20px', lineHeight: '24px' }}>Garden</b>
+                  <b style={{ fontSize: '20px', lineHeight: '24px' }}>Gardenville</b>
                   <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 500, color: 'var(--ink-2)' }}>Grow, sell and visit friends' gardens</span>
                 </div>
                 <button type="button" class="px-btn pink" onClick={onPlay} style={{ height: '44px', padding: '0 20px', fontSize: '18px' }}>Play</button>
