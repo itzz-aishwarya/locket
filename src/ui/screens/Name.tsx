@@ -9,7 +9,7 @@ export function Name({ name, onName, onNext, onCode }: { name: string; onName: (
   const hideWhileTyping = typing ? { display: 'none' } : {};
 
   return (
-    <div class={typing ? '' : 'lk-in'} style={{ position: 'absolute', left: 0, top: typing ? '70px' : '170px', width: '390px', boxSizing: 'border-box', padding: '0 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+    <div class={typing ? '' : 'lk-in'} style={{ position: 'absolute', left: 0, top: typing ? '70px' : 0, bottom: typing ? undefined : '270px', width: '390px', boxSizing: 'border-box', padding: '0 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: typing ? undefined : 'center', textAlign: 'center' }}>
       <p class="on-scene-ink" style={{ margin: 0, fontSize: '16px', lineHeight: '20px', fontWeight: 600, ...hideWhileTyping }}>Welcome to Locket</p>
       <h1 class="on-scene-title" style={{ margin: typing ? 0 : '12px 0 0', fontSize: typing ? '20px' : '28px', lineHeight: typing ? '28px' : '36px', fontWeight: 700 }}>
         {typing ? 'What should we call you?' : 'Hi! What should we call you?'}
