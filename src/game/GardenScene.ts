@@ -4,7 +4,7 @@ import { PLOT_PRICES, PLOTS, START_POS, WORLD_H, WORLD_W, WORLD_ZOOM } from '../
 import { setAvatarStatus } from '../debug';
 import { getProfile, onProfile } from '../state/profile';
 import {
-  addToBag, finishHarvest, type Game, getGame, helped, nextLockedPlot, type Need, onGame, plant, type Plot, tickNeeds,
+  addToBag, finishHarvest, harvestXp, type Game, getGame, helped, nextLockedPlot, type Need, onGame, plant, type Plot, tickNeeds,
 } from '../state/game';
 import { buildAvatarTexture, FRAME } from './avatarTextures';
 import { emit, on } from './bridge';
@@ -46,6 +46,8 @@ export class GardenScene extends Phaser.Scene {
   private skin = { fill: 0xedbe9c, edge: 0x7a3b3b };
   private walking = false;
   private face = 1; // 1 = facing right, -1 = facing left
+  private queue: { i: number; kind: CareKind }[] = []; // the rest of a "do all"
+  private countsSig = '';
   private walkTween?: Phaser.Tweens.TweenChain | Phaser.Tweens.Tween;
   private plots: PlotView[] = [];
   private seedBubbles: Phaser.GameObjects.Container[] = [];
@@ -107,6 +109,7 @@ export class GardenScene extends Phaser.Scene {
     // Taps on plots and bubbles are handled by those objects.
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (!this.me || this.care || over.length || !isTap(p)) return;
+      this.queue = [];
       this.walkTo(p.worldX, p.worldY);
     });
 
@@ -117,6 +120,7 @@ export class GardenScene extends Phaser.Scene {
       onGame(() => { if (!this.visit) this.refreshPlots(getGame()); }),
       on('visit', (v) => this.setVisit(v)),
       on('pause', (p) => (p ? this.scene.pause() : this.scene.resume())),
+      on('careAll', (k) => this.careAll(k)),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => offs.forEach((off) => off()));
     this.refreshPlots(getGame());
@@ -168,6 +172,23 @@ export class GardenScene extends Phaser.Scene {
       this.refreshBubble(i, this.visit ? null : plot, now);
     });
     this.refreshTimers(g);
+    // how many plots want each job, for the "do all" buttons
+    const counts = { harvest: 0, water: 0, bugs: 0 };
+    this.plots.forEach((v) => { if (v.bubbleKind in counts) counts[v.bubbleKind as keyof typeof counts]++; });
+    const sig = `${counts.harvest}|${counts.water}|${counts.bugs}`;
+    if (sig !== this.countsSig) { this.countsSig = sig; emit('careCounts', counts); }
+  }
+
+  /** "Harvest all" and friends (decision 76): every plot that wants this job, one after another. */
+  careAll(kind: CareKind) {
+    if (this.care || this.visit) return;
+    const todo = this.plots.map((v, i) => (v.bubbleKind === kind ? i : -1)).filter((i) => i >= 0);
+    this.queue = todo.slice(1).map((i) => ({ i, kind }));
+    if (todo.length) this.care2(todo[0], kind);
+  }
+  private next() {
+    const n = this.queue.shift();
+    if (n) this.time.delayedCall(60, () => this.care2(n.i, n.kind));
   }
 
   private refreshTimers(g: Game) {
@@ -238,6 +259,7 @@ export class GardenScene extends Phaser.Scene {
 
   private tapPlot(i: number) {
     if (this.care || !this.me) return;
+    this.queue = [];
     const p = PLOTS[i], g = getGame();
     if (this.visit) { this.walkTo(p.x + 56, p.y + 132); return; } // look only
     if (!g.unlocked[i]) {
@@ -381,14 +403,14 @@ export class GardenScene extends Phaser.Scene {
   care2(i: number, kind: CareKind) {
     if (!this.me || this.care || this.visit) return;
     const g = getGame(), plot = g.plots[i];
-    if (!plot) return;
+    if (!plot) return this.next();
     const p = PLOTS[i];
     const right = this.me.x > p.x + 56, sx = right ? p.x + 76 : p.x + 36, fc = right ? -1 : 1; // from whichever side you came
     this.walkTo(sx, p.y + 128, () => {
       const now = getGame().plots[i];
-      if (!now || this.care) return;
+      if (!now || this.care) return this.next();
       const ok = kind === 'harvest' ? stageAt(now.crop, now.readyAt, Date.now()) >= 3 && !now.need : now.need === kind;
-      if (!ok) return;
+      if (!ok) return this.next();
       this.face = fc;
       this.care = { plot: i, kind, step: -1, acting: false, swing: 0, crop: now.crop, bonus: now.bonus };
       this.refreshPlots(getGame());
@@ -398,10 +420,11 @@ export class GardenScene extends Phaser.Scene {
         if (kind === 'harvest') this.pickRow(i, 2 - k);
         if (kind === 'bugs') this.shooBug(i, 2 - k);
         this.refreshPlots(getGame());
-        this.time.delayedCall(kind === 'water' ? 1000 : 900, () => {
+        // quick care (decision 76): the whole plot in about a second
+        this.time.delayedCall(kind === 'water' ? 420 : 340, () => {
           this.care!.acting = false;
           if (k === 2) return this.careDone(i, kind);
-          this.time.delayedCall(160, () => act(k + 1));
+          this.time.delayedCall(60, () => act(k + 1));
         });
       };
       act(0);
@@ -413,13 +436,14 @@ export class GardenScene extends Phaser.Scene {
     this.care = null;
     const name = CROPS[c.crop].name.toLowerCase();
     if (kind === 'harvest') {
-      finishHarvest(i); // the plot is empty as soon as the last row is picked; the crops are still flying to the basket
-      emit('toast', `+${c.bonus ? 10 : 9} ${name}${c.bonus ? ' (+1 for caring)' : ''} ready to sell · tap the Shop`);
+      const again = finishHarvest(i); // the plot is empty (or replanted) as soon as the last row is picked; the crops are still flying
+      emit('toast', `+${c.bonus ? 10 : 9} ${name}${c.bonus ? ' (+1 for caring)' : ''} · +${harvestXp(c.crop)} XP${again ? ' · replanted' : ''}`);
     } else {
       helped(i, kind);
-      emit('toast', `${kind === 'water' ? 'Watered!' : 'Bugs gone!'} +1 extra crop at harvest for caring`);
+      emit('toast', `${kind === 'water' ? 'Watered!' : 'Bugs gone!'} +1 extra crop at harvest · +5 XP`);
     }
     this.refreshPlots(getGame());
+    this.next();
   }
 
   /** The row's crops pop up and fly into the Shop button; the caring bonus crop flies with the last row. */
