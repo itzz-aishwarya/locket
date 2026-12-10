@@ -17,7 +17,7 @@ export function toLayout(pageX: number, pageY: number): [number, number] {
 
 /** Sizes and turns the app root. Returns the layout size. */
 export function layoutRoot(root: HTMLElement) {
-  turned = window.innerHeight > window.innerWidth;
+  turned = false; // Version 2 is portrait everywhere (decision 65): the app is never drawn turned
   const w = turned ? window.innerHeight : window.innerWidth;
   const h = turned ? window.innerWidth : window.innerHeight;
   root.style.width = `${w}px`;

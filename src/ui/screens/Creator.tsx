@@ -59,18 +59,18 @@ export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, e
 
   return (
     <>
-      <svg width="96" height="18" viewBox="0 0 16 3" aria-hidden="true" shape-rendering="crispEdges" style={{ position: 'absolute', left: '136px', top: '366px', opacity: 0.22 }}>
+      <svg width="96" height="18" viewBox="0 0 16 3" aria-hidden="true" shape-rendering="crispEdges" style={{ position: 'absolute', left: '147px', top: '358px', opacity: 0.22 }}>
         <path fill={INK} d="M3 0h10v1H3zM1 1h14v1H1zM3 2h10v1H3z" />
       </svg>
-      <Avatar look={look} width={204} height={300} alive class="lk-av" label={`Your avatar: ${styleName || colourName}`} style={{ position: 'absolute', left: '82px', top: '96px' }} />
+      <Avatar look={look} width={170} height={250} alive class="lk-av" label={`Your avatar: ${styleName || colourName}`} style={{ position: 'absolute', left: '110px', top: '118px' }} />
 
-      <div class="lk-in px-panel" style={{ position: 'absolute', left: '48px', top: '20px', width: '272px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 12px 12px' }}>
+      <div class="lk-in px-panel" style={{ position: 'absolute', left: '20px', top: '50px', width: '350px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 12px 12px' }}>
         <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}>{editing ? `Looking good, ${name}!` : `Hi, ${name}!`}</span>
         <h1 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700, whiteSpace: 'nowrap' }}>{editing ? 'Your profile' : 'Make your avatar'}</h1>
       </div>
 
-      <div class="lk-in" style={{ position: 'absolute', left: '330px', top: '20px', width: '466px', height: '296px', display: 'flex', flexDirection: 'column' }}>
-        <div role="tablist" aria-label="Avatar parts" style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'flex-end', gap: '12px', padding: '0 16px' }}>
+      <div class="lk-in" style={{ position: 'absolute', left: '12px', top: '392px', width: '366px', height: '332px', display: 'flex', flexDirection: 'column' }}>
+        <div role="tablist" aria-label="Avatar parts" style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'flex-end', gap: '6px', padding: '0 8px' }}>
           {TABS.filter((t) => t.id !== 'me' || isMeAvailable(editing, me)).map((t) => {
             const on = t.id === shownTab;
             return (
@@ -82,14 +82,13 @@ export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, e
                 aria-label={t.label}
                 onClick={() => onTab(t.id)}
                 style={{
-                  flex: t.id === 'me' ? '0 0 64px' : '1 1 0', height: on ? '48px' : '40px', marginBottom: on ? '-4px' : '0', boxSizing: 'border-box',
+                  flex: t.id === 'me' ? '0 0 52px' : '1 1 0', height: on ? '48px' : '40px', marginBottom: on ? '-4px' : '0', boxSizing: 'border-box',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '0 6px', border: 0, borderRadius: 0,
                   background: on ? '#FFFBF6' : '#DCCBF2', color: INK, fontSize: '16px', lineHeight: '16px', fontWeight: on ? 700 : 500, cursor: 'pointer',
                   boxShadow: on ? `0 -4px 0 0 ${INK}, -4px 0 0 0 ${INK}, 4px 0 0 0 ${INK}` : `${ring(INK, 4)}, inset 0 4px 0 0 #EEE6FA`,
                 }}
               >
-                <TabIcon id={t.id} />
-                {t.id !== 'me' && <span>{t.label}</span>}
+                {t.id === 'me' ? <TabIcon id={t.id} /> : <span>{t.label}</span>}{/* portrait: words only, the Me tab is a heart */}
               </button>
             );
           })}
@@ -163,12 +162,12 @@ export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, e
         </div>
       </div>
 
-      <button class="lk-in px-btn pink" type="button" onClick={onConfirm} style={{ position: 'absolute', left: '640px', top: '332px', width: '156px', height: '44px', fontSize: '20px' }}>
+      <button class="lk-in px-btn pink" type="button" onClick={onConfirm} style={{ position: 'absolute', left: '206px', top: '756px', width: '164px', height: '48px', fontSize: '20px' }}>
         <Tick />
         <span>{editing ? 'Save' : 'Confirm'}</span>
       </button>
       {editing && (
-        <button class="lk-in px-btn" type="button" onClick={onCancel} style={{ position: 'absolute', left: '472px', top: '332px', width: '148px', height: '44px', fontSize: '20px' }}>
+        <button class="lk-in px-btn" type="button" onClick={onCancel} style={{ position: 'absolute', left: '20px', top: '756px', width: '164px', height: '48px', fontSize: '20px' }}>
           Cancel
         </button>
       )}

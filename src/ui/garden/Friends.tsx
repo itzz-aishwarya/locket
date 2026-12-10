@@ -32,34 +32,33 @@ export function LocketOverlay({ here, onClose, onPick }: { here: string | null; 
     const others = cloud.members.filter((m) => m.user_id !== cloud.me);
     return [{ user_id: cloud.me ?? 'me', name: profile?.name ?? 'You', look: profile!.look, joined_at: '', you: true }, ...others.map((m) => ({ ...m, you: false }))].slice(0, 6);
   }, [cloud.members, profile]);
-  const offsets = [24, 8, 0, 0, 8, 24];
-  const left0 = 422 - (people.length * 112 - 12) / 2;
+  const spot = (i: number) => ({ left: 25 + (i % 3) * 120, top: 230 + Math.floor(i / 3) * 190 }); // 3 per row
 
   return (
     <>
       <div class="lk-dim" onClick={onClose} />
-      <button type="button" class="lk-in px-btn" aria-label="Close the locket" onClick={onClose} style={{ position: 'absolute', left: '20px', top: '16px', height: '44px', padding: '0 16px 0 12px', fontSize: '16px' }}>
+      <button type="button" class="lk-in px-btn" aria-label="Close the locket" onClick={onClose} style={{ position: 'absolute', left: '12px', top: '52px', height: '40px', padding: '0 14px 0 10px', fontSize: '16px' }}>
         <Svg html={arrowLSvg} /><span>Back</span>
       </button>
       {!open && (
         <>
-          <div aria-hidden="true" style={{ position: 'absolute', left: '414px', top: 0, width: '12px', height: '124px', background: `url(${asset('chain.png')}) 0 0 / 12px 16px repeat-y`, imageRendering: 'pixelated' }} />
-          <button type="button" aria-label="Open your locket" onClick={crack} class={shake ? 'lk-shake' : ''} style={{ position: 'absolute', left: '340px', top: '100px', width: '160px', height: '176px', padding: 0, border: 0, background: 'transparent', cursor: 'pointer' }}>
+          <div aria-hidden="true" style={{ position: 'absolute', left: '189px', top: '100px', width: '12px', height: '124px', background: `url(${asset('chain.png')}) 0 0 / 12px 16px repeat-y`, imageRendering: 'pixelated' }} />
+          <button type="button" aria-label="Open your locket" onClick={crack} class={shake ? 'lk-shake' : ''} style={{ position: 'absolute', left: '115px', top: '220px', width: '160px', height: '176px', padding: 0, border: 0, background: 'transparent', cursor: 'pointer' }}>
             <img src={asset('locket_closed.png')} alt="" style={{ width: '160px', height: '176px', imageRendering: 'pixelated', display: 'block' }} />
           </button>
-          <p class="lk-tap on-scene-ink" style={{ position: 'absolute', left: 0, top: '300px', width: '844px', margin: 0, textAlign: 'center', fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Tap to open your locket</p>
+          <p class="lk-tap on-scene-ink" style={{ position: 'absolute', left: 0, top: '420px', width: '390px', margin: 0, textAlign: 'center', fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Tap to open your locket</p>
         </>
       )}
       {open && (
         <>
-          <img class="lk-hl" src={asset('locket_half_l.png')} alt="" aria-hidden="true" style={{ position: 'absolute', left: '-12px', top: '100px', width: '84px', height: '152px', imageRendering: 'pixelated' }} />
-          <img class="lk-hr" src={asset('locket_half_r.png')} alt="" aria-hidden="true" style={{ position: 'absolute', left: '764px', top: '100px', width: '88px', height: '152px', imageRendering: 'pixelated' }} />
+          <img class="lk-hl" src={asset('locket_half_l.png')} alt="" aria-hidden="true" style={{ position: 'absolute', left: '-40px', top: '120px', width: '84px', height: '152px', imageRendering: 'pixelated' }} />
+          <img class="lk-hr" src={asset('locket_half_r.png')} alt="" aria-hidden="true" style={{ position: 'absolute', left: '342px', top: '120px', width: '88px', height: '152px', imageRendering: 'pixelated' }} />
           {people.map((m, i) => {
             const isHere = m.you ? here === null : here === m.user_id;
             const frame = isHere ? '#E98AA8' : '#C4873E';
             return (
               <button key={m.user_id} type="button" class="lk-port" aria-label={`${m.you ? 'You. Go home to your garden' : `Visit ${m.name}'s garden`}${isHere ? ', you are here' : ''}`} onClick={() => onPick(m.you ? null : m)}
-                style={{ position: 'absolute', left: `${left0 + i * 112}px`, top: `${100 + offsets[i]}px`, width: '100px', padding: 0, border: 0, background: 'transparent', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', cursor: 'pointer', animationDelay: `${0.5 + i * 0.1}s` }}>
+                style={{ position: 'absolute', left: `${spot(i).left}px`, top: `${spot(i).top}px`, width: '100px', padding: 0, border: 0, background: 'transparent', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', cursor: 'pointer', animationDelay: `${0.5 + i * 0.1}s` }}>
                 <span style={{ position: 'relative', width: '100px', height: '100px', boxSizing: 'border-box', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', background: m.you ? '#FCDCE6' : '#FFF3E8', boxShadow: `0 -4px 0 0 ${frame}, 0 4px 0 0 ${frame}, -4px 0 0 0 ${frame}, 4px 0 0 0 ${frame}, 0 8px 0 0 ${INK}, inset 0 0 0 4px #FFDA87`, overflow: 'visible' }}>
                   <span style={{ width: '92px', height: '92px', overflow: 'hidden', display: 'flex' }}><Avatar look={m.look} width={92} height={92} viewBox="6 1 23 23" /></span>
                   {isHere && (
@@ -72,11 +71,11 @@ export function LocketOverlay({ here, onClose, onPick }: { here: string | null; 
             );
           })}
           {people.length === 1 && (
-            <p class="on-scene-ink" style={{ position: 'absolute', left: 0, top: '262px', width: '844px', margin: 0, textAlign: 'center', fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>
+            <p class="on-scene-ink" style={{ position: 'absolute', left: '24px', top: '420px', width: '342px', margin: 0, textAlign: 'center', fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>
               {cloud.owner ? 'Your circle is empty for now · send your invite link to friends' : 'Your friends will appear here'}
             </p>
           )}
-          <p class="lk-tap on-scene-ink" style={{ position: 'absolute', left: 0, top: '340px', width: '844px', margin: 0, textAlign: 'center', fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>Tap a friend to visit their garden · Tap yourself to go home</p>
+          <p class="lk-tap on-scene-ink" style={{ position: 'absolute', left: '24px', top: '640px', width: '342px', margin: 0, textAlign: 'center', fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>Tap a friend to visit their garden. Tap yourself to go home.</p>
         </>
       )}
     </>
@@ -87,16 +86,16 @@ export function LocketOverlay({ here, onClose, onPick }: { here: string | null; 
 export function VisitHud({ name, onHome, onLocket }: { name: string; onHome: () => void; onLocket: () => void }) {
   return (
     <>
-      <button type="button" class="lk-in px-btn" onClick={onHome} style={{ position: 'absolute', left: '20px', top: '16px', height: '44px', padding: '0 16px 0 12px', fontSize: '16px' }}>
+      <button type="button" class="lk-in px-btn" onClick={onHome} style={{ position: 'absolute', left: '12px', top: '52px', height: '40px', padding: '0 14px 0 10px', fontSize: '16px' }}>
         <Svg html={arrowLSvg} /><span>Home</span>
       </button>
-      <div class="lk-in" style={{ position: 'absolute', left: 0, top: '20px', width: '844px', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+      <div class="lk-in" style={{ position: 'absolute', left: 0, top: '108px', width: '390px', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
         <div class="px-panel" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '8px 20px 10px' }}>
           <span style={{ fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>{name}’s garden</span>
           <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 600, color: 'var(--ink-2)' }}>Look only · walk around and see what’s growing</span>
         </div>
       </div>
-      <div class="lk-in" style={{ position: 'absolute', right: '24px', top: '16px' }}>
+      <div class="lk-in" style={{ position: 'absolute', right: '12px', top: '50px' }}>
         <button type="button" class="px-icon-btn" aria-label="Open your locket" onClick={onLocket} style={{ background: 'var(--pink)', boxShadow: 'var(--ring-4), var(--block-8), inset 0 4px 0 0 var(--pink-light), inset 0 -4px 0 0 var(--pink-dark)' }}>
           <img src={asset('icon_locket.png')} alt="" style={{ width: '40px', height: '40px', imageRendering: 'pixelated' }} />
         </button>
@@ -122,24 +121,25 @@ export function Leaderboard({ onClose }: { onClose: () => void }) {
   return (
     <>
       <div class="lk-dim" onClick={onClose} />
-      <div class="lk-pop-in px-panel" role="dialog" aria-label="Weekly leaderboard" style={{ position: 'absolute', left: '84px', top: '22px', width: '676px', height: '348px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px 16px' }}>
+      <div class="lk-sheet" role="dialog" aria-label="Weekly leaderboard" style={{ height: '620px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <Svg html={boardSvg} />
-          <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>This week</h2>
-          <div role="tablist" style={{ display: 'flex', gap: '12px', marginLeft: '8px' }}>
+          <h2 style={{ margin: 0, flex: '1 1 auto', fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>This week</h2>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '28px', padding: '0 8px', background: '#EDE2F7', boxShadow: 'var(--ring-2)', fontSize: '12px', fontWeight: 700 }}>Resets in <Digits value={`${daysLeft}`} z={2} />d</span>
+          <Close onClick={onClose} label="Close leaderboard" />
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div role="tablist" style={{ display: 'flex', gap: '12px' }}>
             {(['coins', 'harvests'] as const).map((t) => (
               <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} style={{ height: '36px', padding: '0 14px', border: 0, borderRadius: 0, background: tab === t ? 'var(--pink)' : 'var(--cream)', boxShadow: `var(--ring-4), 0 ${tab === t ? 4 : 8}px 0 0 ${INK}`, fontSize: '16px', fontWeight: tab === t ? 700 : 500, color: INK, cursor: 'pointer' }}>{t === 'coins' ? 'Coins' : 'Harvests'}</button>
             ))}
           </div>
-          <span style={{ flex: '1 1 auto' }} />
-          <span style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '28px', padding: '0 8px', background: '#EDE2F7', boxShadow: 'var(--ring-2)', fontSize: '12px', fontWeight: 700 }}>Resets in <Digits value={`${daysLeft}`} z={2} />d</span>
-          <Close onClick={onClose} label="Close leaderboard" />
         </div>
         {!cloud.circle ? (
           <p style={{ margin: 'auto', fontSize: '16px', fontWeight: 700, color: 'var(--ink-2)' }}>{waiting(cloud)}</p>
         ) : (
-          <div style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', gap: '16px' }}>
-            <div aria-hidden="true" style={{ position: 'relative', flex: 'none', width: '272px', overflow: 'hidden', background: '#DDF1CF', boxShadow: 'var(--ring-2)' }}>
+          <div style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div aria-hidden="true" style={{ position: 'relative', flex: 'none', alignSelf: 'center', width: '272px', height: '200px', overflow: 'hidden', background: '#DDF1CF', boxShadow: 'var(--ring-2)' }}>
               <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '18px', background: '#B9E0A0' }} />
               {podium.map((p) => (
                 <div key={p.r}>
@@ -158,9 +158,9 @@ export function Leaderboard({ onClose }: { onClose: () => void }) {
                   <div key={s.member.user_id} role="listitem" style={{ flex: 'none', height: '34px', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 10px 0 6px', background: you ? '#FCDCE6' : 'var(--cream)', boxShadow: 'var(--ring-2)' }}>
                     <span style={{ width: '20px', display: 'flex', justifyContent: 'center', color: i < 3 ? medal[i] : 'var(--ink-2)' }}><Digits value={i + 1} z={3} /></span>
                     <span style={{ width: '28px', height: '28px', overflow: 'hidden', background: '#FCEFF3', boxShadow: 'var(--ring-2)' }}><Avatar look={s.member.look} width={28} height={28} viewBox="6 2 22 22" /></span>
-                    <span style={{ width: '72px', fontSize: '16px', fontWeight: you ? 700 : 500 }}>{you ? 'You' : s.member.name}</span>
+                    <span style={{ width: '64px', fontSize: '15px', fontWeight: you ? 700 : 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{you ? 'You' : s.member.name}</span>
                     <span style={{ flex: '1 1 auto', height: '8px', background: '#F1E6EE', boxShadow: 'var(--ring-2)' }}><span style={{ display: 'block', width: `${Math.max(4, Math.round((val(s) / top) * 100))}%`, height: '8px', background: you ? 'var(--pink-dark)' : i === 0 ? '#F2C46B' : '#CBB4EE' }} /></span>
-                    <span style={{ width: '76px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px' }}>{tab === 'coins' ? <Coin size={16} /> : <img src={asset('tool_basket.png')} alt="" style={{ width: '18px', height: '18px', imageRendering: 'pixelated' }} />}<Digits value={val(s)} z={3} /></span>
+                    <span style={{ width: '70px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px' }}>{tab === 'coins' ? <Coin size={16} /> : <img src={asset('tool_basket.png')} alt="" style={{ width: '18px', height: '18px', imageRendering: 'pixelated' }} />}<Digits value={val(s)} z={3} /></span>
                   </div>
                 );
               })}
@@ -187,7 +187,8 @@ const ReactIcon = ({ k, size }: { k: Reaction; size: number }) => {
 };
 const hhmm = (iso: string) => { const d = new Date(iso); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
-export function Chat({ onClose }: { onClose: () => void }) {
+/** The group chat. In the app it fills the Chat tab (embedded); elsewhere it opens as a sheet. */
+export function Chat({ onClose, embedded = false }: { onClose?: () => void; embedded?: boolean }) {
   useEffect(() => { void refreshMembers(); }, []); // pick up friends' latest looks
   const cloud = useCloud(), profile = useProfile();
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
@@ -203,8 +204,10 @@ export function Chat({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <div class="lk-dim" onClick={onClose} />
-      <div class="lk-pop-in px-panel" role="dialog" aria-label="Group chat" style={{ position: 'absolute', left: '84px', top: '18px', width: '676px', height: '356px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px 16px 14px' }}>
+      {!embedded && <div class="lk-dim" onClick={onClose} />}
+      <div class={embedded ? '' : 'lk-sheet'} role={embedded ? undefined : 'dialog'} aria-label="Group chat" style={embedded
+        ? { position: 'absolute', left: 0, top: '104px', width: '390px', bottom: '84px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px', padding: '4px 16px 12px' }
+        : { height: '700px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <Svg html={chatSvg} />
           <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Our circle</h2>
@@ -212,7 +215,7 @@ export function Chat({ onClose }: { onClose: () => void }) {
             {cloud.members.map((m) => <span key={m.user_id} style={{ width: '24px', height: '24px', overflow: 'hidden', background: m.user_id === cloud.me ? '#FCDCE6' : '#FFF3E8', boxShadow: 'var(--ring-2)' }}><Avatar look={m.look} width={24} height={24} viewBox="6 2 22 22" /></span>)}
           </div>
           <span style={{ flex: '1 1 auto' }} />
-          <Close onClick={onClose} label="Close chat" />
+          {onClose && <Close onClick={onClose} label="Close chat" />}
         </div>
         <div role="log" aria-label="Messages" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column-reverse', gap: '10px', padding: '10px 12px', background: '#FCEFF3', boxShadow: 'var(--ring-2)' }}>
           {!cloud.circle && <p style={{ margin: 'auto', fontWeight: 700, color: 'var(--ink-2)' }}>{waiting(cloud)}</p>}
@@ -224,7 +227,7 @@ export function Chat({ onClose }: { onClose: () => void }) {
             return (
               <div key={m.id} style={{ flex: 'none', display: 'flex', flexDirection: mine ? 'row-reverse' : 'row', alignItems: 'flex-start', gap: '8px' }}>
                 <span aria-hidden="true" style={{ flex: 'none', width: '32px', height: '32px', overflow: 'hidden', background: mine ? '#FCDCE6' : '#FFF3E8', boxShadow: 'var(--ring-2)' }}>{look && <Avatar look={look} width={32} height={32} viewBox="6 2 22 22" />}</span>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: mine ? 'flex-end' : 'flex-start', gap: '4px', maxWidth: '420px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: mine ? 'flex-end' : 'flex-start', gap: '4px', maxWidth: '260px' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: 'var(--ink-2)' }}>{mine ? 'You' : who?.name ?? 'Friend'}<Digits value={hhmm(m.created_at)} z={2} /></span>
                   <button type="button" onClick={() => setPicking(picking === m.id ? null : m.id)} aria-label={`${mine ? 'You' : who?.name}: ${m.text}. Tap to react`} style={{ textAlign: 'left', padding: '6px 10px', border: 0, borderRadius: 0, background: mine ? 'var(--pink)' : 'var(--cream)', boxShadow: `var(--ring-2), 0 4px 0 0 ${INK}`, fontSize: '16px', lineHeight: '20px', fontWeight: 500, color: INK, cursor: 'pointer', wordBreak: 'break-word' }}>{m.text}</button>
                   {counts.length > 0 && (
@@ -267,7 +270,7 @@ export function InviteDialog({ onClose, toast }: { onClose: () => void; toast: (
   return (
     <>
       <div class="lk-dim" onClick={onClose} />
-      <div class="lk-pop-in px-panel" role="dialog" aria-modal="true" aria-labelledby="invite-title" style={{ position: 'absolute', left: '212px', top: '84px', width: '420px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '16px 20px 20px' }}>
+      <div class="lk-pop-in px-panel" role="dialog" aria-modal="true" aria-labelledby="invite-title" style={{ position: 'absolute', left: '20px', top: '240px', width: '350px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '16px 20px 20px' }}>
         <img src={asset('icon_locket.png')} alt="" style={{ width: '40px', height: '40px', imageRendering: 'pixelated' }} />
         <h2 id="invite-title" style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Invite a friend</h2>
         <p style={{ margin: 0, fontSize: '12px', lineHeight: '16px', fontWeight: 600, color: 'var(--ink-2)', textAlign: 'center' }}>Send this link to a friend. Opening it lets them make an avatar and join your circle ({cloud.members.length}/6).</p>
@@ -286,7 +289,7 @@ export function NeedsInvite({ onClose, onCode }: { onClose: () => void; onCode: 
   return (
     <>
       <div class="lk-dim" onClick={onClose} />
-      <div class="lk-pop-in px-panel" role="dialog" aria-modal="true" aria-labelledby="needs-title" style={{ position: 'absolute', left: '212px', top: '60px', width: '420px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '16px 20px 20px' }}>
+      <div class="lk-pop-in px-panel" role="dialog" aria-modal="true" aria-labelledby="needs-title" style={{ position: 'absolute', left: '20px', top: '220px', width: '350px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '16px 20px 20px' }}>
         <img src={asset('icon_locket.png')} alt="" style={{ width: '40px', height: '40px', imageRendering: 'pixelated' }} />
         <h2 id="needs-title" style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Locket is a private circle</h2>
         <p style={{ margin: 0, fontSize: '16px', lineHeight: '20px', fontWeight: 500, color: 'var(--ink-2)', textAlign: 'center' }}>Ask a friend in the circle for their invite link and open it on this phone. Your garden keeps growing here meanwhile.</p>
@@ -316,7 +319,7 @@ export function CodeDialog({ onClose, onDone }: { onClose: () => void; onDone: (
     <>
       <div class="lk-dim" onClick={onClose} />
       {/* Sits high so the phone keyboard doesn't cover it. */}
-      <div class="lk-pop-in px-panel" role="dialog" aria-modal="true" aria-labelledby="code-title" style={{ position: 'absolute', left: '212px', top: '16px', width: '420px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '14px 20px 18px' }}>
+      <div class="lk-pop-in px-panel" role="dialog" aria-modal="true" aria-labelledby="code-title" style={{ position: 'absolute', left: '20px', top: '120px', width: '350px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '14px 20px 18px' }}>
         <h2 id="code-title" style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Moving from another phone?</h2>
         <p style={{ margin: 0, fontSize: '12px', lineHeight: '16px', fontWeight: 600, color: 'var(--ink-2)', textAlign: 'center' }}>On your old phone open your profile → Me → New phone, then type the code here. Your look, garden and place in the circle move over.</p>
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { Look } from '../avatar/catalog';
-import { PLOT_PRICES, PLOTS, STAGE_W, START_POS, WORLD_H, WORLD_W, WORLD_ZOOM } from '../constants';
+import { PLOT_PRICES, PLOTS, START_POS, WORLD_H, WORLD_W, WORLD_ZOOM } from '../constants';
 import { setAvatarStatus } from '../debug';
 import { getProfile, onProfile } from '../state/profile';
 import {
@@ -15,7 +15,7 @@ import { bubbleTexture, countChip, priceChip, starTexture, timerChip } from './p
 
 const asset = (name: string) => `${import.meta.env.BASE_URL}assets/${name}`;
 const GUST_MS = 8000; // one wind gust every 8 s (animation plan)
-const GUST_START = 5600; // the ground sway leans at this point of each cycle
+const GUST_START = 5600; // the wind gust (hair sway) peaks at this point of each cycle
 const WALK_SPEED = 200; // world px per second
 const TAP_SLOP = 10; // a press that moves further than this is not a tap
 const STICK_R = 36; // how far the thumbstick knob travels (stage px); drag further and the base follows
@@ -69,9 +69,8 @@ export class GardenScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.image('ground', asset('world_ground.png'));
-    this.load.spritesheet('sway', asset('world_sway.png'), { frameWidth: 640, frameHeight: 360 });
-    this.load.image('clouds', asset('world_clouds.png'));
+    this.load.image('ground', asset('world_portrait.png'));
+    this.load.spritesheet('trees', asset('trees_portrait.png'), { frameWidth: 32, frameHeight: 40 });
     this.load.image('bed-open', asset('bed_open.png'));
     this.load.image('bed-locked', asset('bed_locked.png'));
     this.load.image('lock-sign', asset('lock_sign.png'));
@@ -88,35 +87,19 @@ export class GardenScene extends Phaser.Scene {
 
   create() {
     this.add.image(0, 0, 'ground').setOrigin(0).setScale(WORLD_ZOOM);
-    this.anims.create({
-      key: 'gust',
-      frames: [
-        { key: 'sway', frame: 0, duration: GUST_START },
-        { key: 'sway', frame: 1, duration: 320 },
-        { key: 'sway', frame: 2, duration: 640 },
-        { key: 'sway', frame: 1, duration: 320 },
-        { key: 'sway', frame: 3, duration: 320 },
-        { key: 'sway', frame: 0, duration: GUST_MS - GUST_START - 1600 },
-      ],
-      repeat: -1,
-    });
-    this.add.sprite(0, 0, 'sway').setOrigin(0).setScale(WORLD_ZOOM).play('gust');
-    // Each tree and bush again, cropped from the same swaying layer and sorted by its trunk, so you walk behind them.
-    for (const [x, y, r] of TREES) {
-      this.add.sprite(0, 0, 'sway').setOrigin(0).setScale(WORLD_ZOOM).play('gust')
-        .setCrop(x - r - 4, y - r - 6, r * 2 + 8, r * 2 + 6).setDepth(ySort((y + r) * 2));
+    // Trees are their own sprites, sorted by their trunks, so you walk behind them.
+    for (const [frame, x, y, trunk] of TREES) {
+      this.add.image(x, y, 'trees', frame).setOrigin(0.5, trunk / 40).setScale(WORLD_ZOOM).setDepth(ySort(y));
     }
     starTexture(this);
 
     this.plots = PLOTS.map((p, i) => this.makePlot(p, i));
     this.makeTools();
 
-    const clouds = this.add.image(-WORLD_W, 0, 'clouds').setOrigin(0).setScale(WORLD_ZOOM).setDepth(20);
-    this.tweens.add({ targets: clouds, x: 0, duration: 220000, repeat: -1 });
 
-    const cam = this.cameras.main;
+    const cam = this.cameras.main; // the whole portrait garden fits the screen: the camera stays put
     cam.setBounds(0, 0, WORLD_W, WORLD_H);
-    cam.centerOn(START_POS.x, START_POS.y);
+    cam.centerOn(WORLD_W / 2, WORLD_H / 2);
 
     // Tap anywhere to walk there (decision 14). Taps on plots and bubbles are handled by those objects.
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
@@ -124,11 +107,11 @@ export class GardenScene extends Phaser.Scene {
       this.walkTo(p.worldX, p.worldY);
     });
 
-    // Dynamic thumbstick (decision 59), like Roblox: touch anywhere on the left half and the stick appears under
+    // Dynamic thumbstick (decision 59), like Roblox: touch anywhere below the cottage and the stick appears under
     // your thumb; drag to walk, and past the edge the base follows your thumb. It starts even on a plot or bubble:
     // a press that doesn't drag is still a tap (on the plot, or tap-to-walk), since only drags move the stick.
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (!this.me || this.care || this.stick || !onCanvas(p, p.downElement) || p.x > STAGE_W / 2 || p.y < 64) return;
+      if (!this.me || this.care || this.stick || !onCanvas(p, p.downElement) || p.y < 200) return; // portrait: anywhere below the cottage
       this.stick = { id: p.id, x: p.x, y: p.y, active: false };
       emit('stick', { x: p.x, y: p.y, kx: 0, ky: 0 });
     });
@@ -162,6 +145,7 @@ export class GardenScene extends Phaser.Scene {
       onProfile(show),
       onGame(() => { if (!this.visit) this.refreshPlots(getGame()); }),
       on('visit', (v) => this.setVisit(v)),
+      on('pause', (p) => (p ? this.scene.pause() : this.scene.resume())),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => offs.forEach((off) => off()));
     this.refreshPlots(getGame());
@@ -344,7 +328,7 @@ export class GardenScene extends Phaser.Scene {
     this.friend = undefined;
     if (v) {
       const { key } = buildAvatarTexture(this, v.look);
-      const at = { x: 262, y: 150 }; // by the cottage door
+      const at = { x: 140, y: 252 }; // on the path by the cottage
       this.friend = {
         shadow: this.add.ellipse(at.x, at.y, 32, 6, 0x5a3a57, 0.22).setDepth(4),
         sprite: this.add.sprite(at.x, at.y, key, FRAME.still).setOrigin(0.5, 0.96).setScale(WORLD_ZOOM).setDepth(ySort(at.y)),
@@ -352,7 +336,7 @@ export class GardenScene extends Phaser.Scene {
       };
     }
     this.updateSolids();
-    this.me?.setPosition(START_POS.x, START_POS.y + (v ? 60 : 0));
+    this.me?.setPosition(START_POS.x, START_POS.y);
     this.seedFor = -2;
     this.refreshPlots(this.view());
   }
@@ -367,7 +351,6 @@ export class GardenScene extends Phaser.Scene {
       if (!this.me) {
         this.shadow = this.add.ellipse(START_POS.x, START_POS.y, 32, 6, 0x5a3a57, 0.22).setDepth(4);
         this.me = this.add.sprite(START_POS.x, START_POS.y, key, FRAME.still).setOrigin(0.5, 0.96).setScale(WORLD_ZOOM).setDepth(5);
-        this.cameras.main.startFollow(this.me, true);
       } else {
         const old = this.me.texture.key;
         this.me.setTexture(key, FRAME.still);
@@ -419,7 +402,7 @@ export class GardenScene extends Phaser.Scene {
     const g = getGame(), plot = g.plots[i];
     if (!plot) return;
     const p = PLOTS[i];
-    const right = this.me.x > p.x + 56, sx = right ? p.x + 128 : p.x - 16, fc = right ? -1 : 1;
+    const right = this.me.x > p.x + 56, sx = right ? p.x + 120 : p.x - 8, fc = right ? -1 : 1; // stand in the gap beside the plot
     const rows = [p.y + 88, p.y + 56, p.y + 24];
     this.walkTo(sx, rows[0], () => {
       const now = getGame().plots[i];

@@ -41,11 +41,17 @@ export function Shop({ initial, onClose, onCoins, toast }: { initial: Tab; onClo
   return (
     <>
       <div class="lk-dim" onClick={onClose} />
-      <div class="lk-pop-in px-panel" role="dialog" aria-label="Shop" style={{ position: 'absolute', left: '84px', top: '26px', width: '676px', height: '340px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px 16px 16px' }}>
+      <div class="lk-sheet" role="dialog" aria-label="Shop" style={{ height: '640px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <img src={asset('tool_basket.png')} alt="" style={{ width: '30px', height: '30px', imageRendering: 'pixelated' }} />
-          <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Shop</h2>
-          <div role="tablist" aria-label="Shop sections" style={{ display: 'flex', gap: '12px', marginLeft: '12px' }}>
+          <h2 style={{ margin: 0, flex: '1 1 auto', fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Shop</h2>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '32px', padding: '0 10px 0 6px', background: '#FFF4D6', boxShadow: R2 }}><Coin size={20} /><Digits value={g.coins} z={3} label={`${g.coins} coins`} /></span>
+          <button type="button" aria-label="Close shop" class="px-icon-btn" onClick={onClose}>
+            <svg width="16" height="16" viewBox="0 0 4 4" aria-hidden="true" shape-rendering="crispEdges"><path fill="#5A3A57" d="M0 0h1v1H0zM3 0h1v1H3zM1 1h2v2H1zM0 3h1v1H0zM3 3h1v1H3z" /></svg>
+          </button>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          <div role="tablist" aria-label="Shop sections" style={{ display: 'flex', gap: '12px' }}>
             {([['sell', 'Sell'], ['seeds', 'Seeds'], ['decor', 'Decor']] as [Tab, string][]).map(([id, label]) => {
               const on = id === tab;
               return (
@@ -56,11 +62,6 @@ export function Shop({ initial, onClose, onCoins, toast }: { initial: Tab; onClo
               );
             })}
           </div>
-          <span style={{ flex: '1 1 auto' }} />
-          <span style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '32px', padding: '0 10px 0 6px', background: '#FFF4D6', boxShadow: R2 }}><Coin size={20} /><Digits value={g.coins} z={3} label={`${g.coins} coins`} /></span>
-          <button type="button" aria-label="Close shop" class="px-icon-btn" onClick={onClose}>
-            <svg width="16" height="16" viewBox="0 0 4 4" aria-hidden="true" shape-rendering="crispEdges"><path fill="#5A3A57" d="M0 0h1v1H0zM3 0h1v1H3zM1 1h2v2H1zM0 3h1v1H0zM3 3h1v1H3z" /></svg>
-          </button>
         </div>
 
         {tab === 'sell' && rows.length === 0 && (
@@ -76,14 +77,14 @@ export function Shop({ initial, onClose, onCoins, toast }: { initial: Tab; onClo
               {rows.map((k) => {
                 const n = g.bag[k] ?? 0, c = CROPS[k];
                 return (
-                  <div key={k} style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: '12px', height: '48px', padding: '0 8px 0 6px', background: '#FCEFF3', boxShadow: R2 }}>
+                  <div key={k} style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: '8px', height: '48px', padding: '0 8px 0 6px', background: '#FCEFF3', boxShadow: R2 }}>
                     <CropIcon crop={k} />
                     <span style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>{c.name}</span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}><Coin size={12} /><Digits value={c.sell} z={2} /> each</span>
                     </span>
-                    <span style={{ width: '48px', display: 'flex', justifyContent: 'flex-end' }}><Digits value={`×${n}`} z={3} /></span>
-                    <span style={{ width: '72px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '4px' }}><Coin size={16} /><Digits value={n * c.sell} z={3} /></span>
+                    <span style={{ width: '36px', display: 'flex', justifyContent: 'flex-end' }}><Digits value={`×${n}`} z={3} /></span>
+                    <span style={{ width: '60px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '4px' }}><Coin size={16} /><Digits value={n * c.sell} z={3} /></span>
                     <button type="button" aria-label={`Sell ${n} ${c.name.toLowerCase()} for ${n * c.sell} coins`} onClick={() => doSell([k])} style={{ height: '32px', padding: '0 12px', border: 0, borderRadius: 0, background: 'var(--cream)', boxShadow: `${R2}, 0 4px 0 0 var(--ink)`, fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink)', cursor: 'pointer' }}>Sell</button>
                   </div>
                 );
@@ -97,7 +98,7 @@ export function Shop({ initial, onClose, onCoins, toast }: { initial: Tab; onClo
         )}
 
         {tab === 'seeds' && (
-          <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '10px 12px', padding: '4px 4px 8px' }}>
+          <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px 12px', padding: '4px 4px 8px' }}>
             <p style={{ gridColumn: '1 / -1', order: -1, margin: 0, fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)', textAlign: 'center' }}>One packet plants a whole plot of 9 · “Earns” is what the full plot sells for</p>
             {SHOP_KEYS.map((k) => {
               const c = CROPS[k], own = !!g.owned[k], have = g.seeds[k] ?? 0, sure = confirm === k;
@@ -122,7 +123,7 @@ export function Shop({ initial, onClose, onCoins, toast }: { initial: Tab; onClo
         )}
 
         {tab === 'decor' && (
-          <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '10px 12px', padding: '4px 4px 8px', alignContent: 'start' }}>
+          <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '10px 12px', padding: '4px 4px 8px', alignContent: 'start' }}>
             {DECOR_KEYS.map((k) => {
               const d = DECOR[k], own = g.decor.includes(k), sure = confirm === k;
               const buyIt = () => {

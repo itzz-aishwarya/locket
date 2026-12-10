@@ -1,0 +1,141 @@
+// The app's home (V2, decisions 61–66): a portrait hideout with a bottom bar Heartbeat · Chat · Games.
+// Heartbeat: your avatar large at the top (tap = your profile) and the circle; polaroids arrive in V2-M4.
+// Chat: the group chat (private chats arrive in V2-M3). Games: the library, with the garden.
+import { useEffect, useState } from 'preact/hooks';
+import { Avatar } from '../../avatar/Avatar';
+import { chatSeenAt, refreshMembers, useCloud } from '../../state/cloud';
+import { useProfile } from '../../state/profile';
+import { Chat, CodeDialog, InviteDialog, NeedsInvite } from '../garden/Friends';
+import { ICONS, Pen, PixelIcon } from '../icons';
+
+export type Tab = 'heartbeat' | 'chat' | 'games';
+const INK = '#5A3A57';
+const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
+const R2 = 'var(--ring-2)';
+
+type Props = { tab: Tab; onTab: (t: Tab) => void; onEditLook: () => void; onPlay: () => void };
+
+export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
+  const cloud = useCloud(), profile = useProfile();
+  const [panel, setPanel] = useState<'invite' | 'code' | null>(null);
+  const [toast, setToast] = useState('');
+  const [inviteNoteSeen, setInviteNoteSeen] = useState(false);
+  const [, rerender] = useState(0);
+  useEffect(() => { void refreshMembers(); }, []);
+  const say = (m: string) => { setToast(m); setTimeout(() => setToast(''), 2600); };
+  const unread = tab !== 'chat' && (cloud.lastChatAt ?? 0) > chatSeenAt();
+
+  const invite = cloud.owner && (
+    <button type="button" class="px-icon-btn" aria-label="Invite a friend" onClick={() => setPanel('invite')} style={{ width: '40px', height: '40px' }}>
+      <PixelIcon {...ICONS.gift} px={3} />
+    </button>
+  );
+  const topBar = (title: string) => (
+    <div style={{ position: 'absolute', left: 0, top: '48px', width: '390px', height: '48px', display: 'flex', alignItems: 'center', gap: '12px', padding: '0 16px', boxSizing: 'border-box' }}>
+      <button type="button" aria-label="Your profile: edit your name, look and options" onClick={onEditLook} style={{ width: '40px', height: '40px', padding: 0, border: 0, overflow: 'hidden', background: 'var(--pink-light)', boxShadow: 'var(--ring-4), 0 6px 0 0 var(--ink)', cursor: 'pointer' }}>
+        {profile && <Avatar look={profile.look} width={40} height={40} viewBox="6 3 22 22" />}
+      </button>
+      <h1 style={{ margin: 0, flex: '1 1 auto', fontSize: '26px', lineHeight: '32px', fontWeight: 700 }}>{title}</h1>
+      {invite}
+    </div>
+  );
+
+  return (
+    <div class="screen" style={{ background: '#FCEFF3' }}>
+      {tab === 'heartbeat' && (
+        <>
+          <div style={{ position: 'absolute', left: 0, top: 0, width: '390px', height: '330px', background: 'linear-gradient(#C7E3F7 0%, #E8DDF4 70%, #FCEFF3 100%)' }} />
+          <div style={{ position: 'absolute', left: 0, top: '48px', width: '390px', height: '48px', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px', boxSizing: 'border-box' }}>
+            <img src={asset('icon_locket.png')} alt="" style={{ width: '32px', height: '32px', imageRendering: 'pixelated' }} />
+            <h1 style={{ margin: 0, flex: '1 1 auto', fontSize: '26px', lineHeight: '32px', fontWeight: 700 }}>Locket</h1>
+            {invite}
+          </div>
+          <div aria-hidden="true" style={{ position: 'absolute', left: '30px', top: '262px', width: '112px', height: '12px', background: 'rgba(90,58,87,.18)' }} />
+          <button type="button" aria-label="Your profile: edit your look" onClick={onEditLook} class="lk-in" style={{ position: 'absolute', left: '36px', top: '114px', padding: 0, border: 0, background: 'transparent', cursor: 'pointer' }}>
+            {profile && <Avatar look={profile.look} width={102} height={150} alive />}
+          </button>
+          <div class="lk-in" style={{ position: 'absolute', left: '160px', top: '120px', width: '214px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+              <span style={{ fontSize: '14px', lineHeight: '18px', fontWeight: 600, color: 'var(--ink-2)' }}>Welcome home</span>
+              <span style={{ fontSize: '24px', lineHeight: '28px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Hi, {profile?.name}!</span>
+            </div>
+            <button type="button" onClick={onEditLook} class="px-btn" style={{ alignSelf: 'flex-start', height: '36px', padding: '0 14px', fontSize: '14px' }}><Pen /><span>Edit look</span></button>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink-2)' }}>{cloud.circle ? `Your circle · ${cloud.members.length}` : cloud.status === 'connecting' ? 'Finding your circle…' : 'Your circle'}</span>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                {cloud.members.filter((m) => m.user_id !== cloud.me).map((m) => (
+                  <span key={m.user_id} title={m.name} style={{ width: '28px', height: '28px', overflow: 'hidden', background: '#FFF3E8', boxShadow: R2 }}><Avatar look={m.look} width={28} height={28} viewBox="6 2 22 22" /></span>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div style={{ position: 'absolute', left: '20px', top: '312px', width: '350px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <PixelIcon {...ICONS.heart} px={3} />
+            <h2 style={{ margin: 0, flex: '1 1 auto', fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Heartbeat</h2>
+            <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 600, color: 'var(--ink-2)' }}>Shared with your circle</span>
+          </div>
+          <div style={{ position: 'absolute', left: '20px', top: '356px', width: '350px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '22px 20px', background: 'var(--cream)', boxShadow: 'var(--ring-4), var(--block-8)', textAlign: 'center' }}>
+            <div style={{ transform: 'rotate(-3deg)', padding: '8px 8px 22px', background: '#FFFFFF', boxShadow: 'var(--ring-2)' }}>
+              <div style={{ width: '96px', height: '96px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F1E6EE' }}><PixelIcon {...ICONS.camera} px={4} /></div>
+            </div>
+            <b style={{ fontSize: '18px', lineHeight: '22px' }}>Polaroids are coming soon</b>
+            <span style={{ fontSize: '14px', lineHeight: '18px', fontWeight: 500, color: 'var(--ink-2)' }}>Soon you'll share little moments here: a photo and a caption, on a board just for your circle.</span>
+          </div>
+        </>
+      )}
+
+      {tab === 'chat' && (
+        <>
+          {topBar('Chats')}
+          <Chat embedded />
+        </>
+      )}
+
+      {tab === 'games' && (
+        <>
+          {topBar('Games')}
+          <div style={{ position: 'absolute', left: '20px', top: '112px', width: '350px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <span style={{ fontSize: '14px', lineHeight: '18px', fontWeight: 600, color: 'var(--ink-2)' }}>Play together in your hideout</span>
+            <div style={{ display: 'flex', flexDirection: 'column', background: 'var(--cream)', boxShadow: 'var(--ring-4), var(--block-8)' }}>
+              <img src={asset('garden_card.png')} alt="Your garden" style={{ width: '350px', height: '162px', display: 'block', objectFit: 'cover', objectPosition: 'top', imageRendering: 'pixelated', borderBottom: `4px solid ${INK}` }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px 14px' }}>
+                <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <b style={{ fontSize: '20px', lineHeight: '24px' }}>Garden</b>
+                  <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 500, color: 'var(--ink-2)' }}>Grow, sell and visit friends' gardens</span>
+                </div>
+                <button type="button" class="px-btn pink" onClick={onPlay} style={{ height: '44px', padding: '0 20px', fontSize: '18px' }}>Play</button>
+              </div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '14px' }}>
+              {[0, 1].map((i) => (
+                <div key={i} style={{ height: '132px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', background: '#F1E6EE', boxShadow: R2 }}>
+                  <PixelIcon {...ICONS.lock} px={4} />
+                  <b style={{ fontSize: '14px', lineHeight: '18px' }}>New game</b>
+                  <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 600, color: 'var(--ink-2)' }}>Coming soon</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      <nav aria-label="Sections" style={{ position: 'absolute', left: 0, bottom: 0, width: '390px', height: '84px', display: 'flex', gap: '10px', padding: '10px 16px 22px', boxSizing: 'border-box', background: 'var(--cream)', boxShadow: '0 -4px 0 0 var(--ink)' }}>
+        {([['heartbeat', 'Heartbeat', ICONS.heart], ['chat', 'Chat', ICONS.chat], ['games', 'Games', ICONS.games]] as const).map(([id, label, ic]) => {
+          const on = tab === id;
+          return (
+            <button key={id} type="button" aria-pressed={on} onClick={() => { onTab(id); rerender((n) => n + 1); }} style={{ position: 'relative', flex: '1 1 0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: 0, border: 0, borderRadius: 0, background: on ? 'var(--pink)' : 'transparent', boxShadow: on ? 'var(--ring-2), 0 4px 0 0 var(--ink)' : 'none', fontFamily: 'inherit', fontSize: '13px', lineHeight: '16px', fontWeight: on ? 700 : 500, color: INK, cursor: 'pointer' }}>
+              <PixelIcon {...ic} px={3} />
+              <span>{label}</span>
+              {id === 'chat' && unread && <span class="px-badge" aria-label="New messages" style={{ top: '-6px', right: '22px', minWidth: '14px', width: '14px', height: '14px', padding: 0 }} />}
+            </button>
+          );
+        })}
+      </nav>
+
+      {panel === 'invite' && <InviteDialog onClose={() => setPanel(null)} toast={say} />}
+      {panel === 'code' && <CodeDialog onClose={() => setPanel(null)} onDone={() => { setPanel(null); say(`Welcome back, ${profile?.name ?? 'friend'}!`); }} />}
+      {cloud.status === 'needs-invite' && !inviteNoteSeen && !panel && <NeedsInvite onClose={() => setInviteNoteSeen(true)} onCode={() => { setInviteNoteSeen(true); setPanel('code'); }} />}
+      {toast && <div class="px-toast lk-pop-in" role="status">{toast}</div>}
+    </div>
+  );
+}

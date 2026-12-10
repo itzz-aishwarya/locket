@@ -1,26 +1,24 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { emit, on } from '../../game/bridge';
-import { friendGarden, type Member, useCloud } from '../../state/cloud';
-import { getProfile } from '../../state/profile';
+import { friendGarden, type Member } from '../../state/cloud';
 import { bagCount, type Game, getGame, giftWaiting } from '../../state/game';
 import { GiftDialog, UnlockDialog } from './Dialogs';
 import { CoinBurst, CropFlies, type Fly } from './Effects';
-import { Chat, CodeDialog, InviteDialog, Leaderboard, LocketOverlay, NeedsInvite, VisitHud } from './Friends';
+import { Leaderboard, LocketOverlay, VisitHud } from './Friends';
 import { Hud } from './Hud';
 import { Shop } from './Shop';
 
 type ShopTab = 'sell' | 'seeds' | 'decor';
-type Panel = 'locket' | 'board' | 'chat' | 'invite' | 'code' | null;
+type Panel = 'locket' | 'board' | null;
 
-/** Everything drawn over the garden: top bar, joystick, gift, unlock, shop, friends, toasts and animations. */
-export function Garden({ onEditLook }: { onEditLook: () => void }) {
+/** Everything drawn over the garden (a game in the Games tab): top bar, joystick, gift, unlock, shop, locket visits,
+ *  leaderboard, toasts and animations. Back returns to Locket. */
+export function Garden({ onExit }: { onExit: () => void }) {
   const [gift, setGift] = useState(() => giftWaiting(getGame()));
   const [unlock, setUnlock] = useState<number | null>(null);
   const [shop, setShop] = useState<ShopTab | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [visiting, setVisiting] = useState<Member | null>(null);
-  const cloud = useCloud();
-  const [inviteNoteSeen, setInviteNoteSeen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState('');
   const [bursts, setBursts] = useState<{ id: number; amount: number }[]>([]);
@@ -75,17 +73,13 @@ export function Garden({ onEditLook }: { onEditLook: () => void }) {
       {visiting ? (
         <VisitHud name={visiting.name} onHome={() => go(null)} onLocket={() => setPanel('locket')} />
       ) : (
-        <Hud busy={busy} shopBump={shopBump} onProfile={onEditLook} onShop={() => setShop(bagCount(getGame()) > 0 ? 'sell' : 'seeds')} onLocket={() => setPanel('locket')} onChat={() => setPanel('chat')} onBoard={() => setPanel('board')} onInvite={() => setPanel('invite')} />
+        <Hud busy={busy} shopBump={shopBump} onBack={onExit} onShop={() => setShop(bagCount(getGame()) > 0 ? 'sell' : 'seeds')} onLocket={() => setPanel('locket')} onBoard={() => setPanel('board')} />
       )}
-      <div class="stage-mid">
+      <div class="stage-mid" style={{ top: 0, height: '844px' }}>
         {unlock !== null && <UnlockDialog plot={unlock} onClose={() => setUnlock(null)} onUnlocked={() => { setUnlock(null); say('Plot unlocked! 9 new spots to grow'); }} />}
         {shop && <Shop initial={shop} onClose={() => setShop(null)} onCoins={coins} toast={say} />}
         {panel === 'locket' && <LocketOverlay here={visiting?.user_id ?? null} onClose={() => setPanel(null)} onPick={go} />}
         {panel === 'board' && <Leaderboard onClose={() => setPanel(null)} />}
-        {panel === 'chat' && <Chat onClose={() => setPanel(null)} />}
-        {panel === 'invite' && <InviteDialog onClose={() => setPanel(null)} toast={say} />}
-        {panel === 'code' && <CodeDialog onClose={() => setPanel(null)} onDone={() => { setPanel(null); say(`Welcome back, ${getProfile()?.name ?? 'friend'}!`); }} />}
-        {cloud.status === 'needs-invite' && !inviteNoteSeen && !panel && !gift && <NeedsInvite onClose={() => setInviteNoteSeen(true)} onCode={() => { setInviteNoteSeen(true); setPanel('code'); }} />}
         {gift && !visiting && <GiftDialog onClaimed={(n, label) => { setGift(false); if (n > 0) coins(n); else say(`You got ${label}!`); }} />}
       </div>
       <CropFlies flies={flies} />
