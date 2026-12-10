@@ -20,6 +20,7 @@ BLOB = {
     'cake': '/_blob/1d798251934f69e61b7cdb3a7db57357',
     'night': '/_blob/03875f44ae47da970cde8fe87139ad32',
     'garden': '/_blob/eda6ed9147b618ee3150b7c5c0a26688',
+    'gardenP': '/_blob/0badec2e0768bffb634788933806f7a2',   # the garden re-arranged for portrait (gen_garden_portrait.py)
     'locket': '/_blob/55cb8899ee7cd8c6094d764c9ab8c415',
 }
 
@@ -53,7 +54,11 @@ LOCK = ['..XXX..', '.X...X.', '.X...X.', 'XXXXXXX', 'XCCXCCX', 'XCCXCCX', 'XXXXX
 ROTATE = ['..XXXX.', '.X....X', 'X......', 'X.....X', 'X....XX', '.X..XXX', '..XX...']
 CROSS = ['X...X', '.X.X.', '..X..', '.X.X.', 'X...X']
 GIFT = ['XXXXXXX', 'XPPXPPX', 'XXXXXXX', '.XCXCX.', '.XCXCX.', '.XXXXX.']
-ic = lambda rows, size=4, c=None, extra='': icon(rows, {'X': INK, 'P': PINKD, 'C': CREAM, **(c or {})}, size, extra)
+BASKET = ['..XXX..', '.X...X.', 'XXXXXXX', 'XWWWWWX', 'XWXWXWX', '.XWWWX.', '..XXX..']
+DROP = ['...X...', '..XBX..', '.XBBBX.', 'XBCBBBX', 'XBBBBBX', '.XBBBX.', '..XXX..']
+TROPHY = ['XXXXXXX', 'XYYCYYX', '.XYYYX.', '..XYX..', '...X...', '..XXX..', '.XXXXX.']
+COIN = ['..XXX..', '.XYYYX.', 'XYYXYYX', 'XYYXYYX', 'XYYXYYX', '.XYYYX.', '..XXX..']
+ic = lambda rows, size=4, c=None, extra='': icon(rows, {'X': INK, 'P': PINKD, 'C': CREAM, 'W': '#E9B87A', 'B': '#8FC8EE', 'Y': '#FFD86A', **(c or {})}, size, extra)
 
 REACT = {  # same reactions as the V1 group chat
     'heart': (['.11.11.', '1111111', '1211111', '.11111.', '..111..', '...1...', '.......'], ['#E98AA8', '#FFFFFF', '#E98AA8']),
@@ -248,7 +253,7 @@ class Component extends DCLogic {
       editing: s.edit, openEdit: set({ edit: true, editTab: 'me' }), closeEdit: set({ edit: false }),
       editTabs: editTabs, isMeTab: et === 'me', isLookTab: et !== 'me', hasStyles: et !== 'me' && et !== 'skin', styles: styles, swatches: swatches, opts: opts,
       editHint: et === 'me' ? 'Your name and options' : et === 'skin' ? 'Pick the tone that feels like you' : (ITEMS[et] ? ITEMS[et][sel[et]] : ''),
-      locketSrc: BLOB.locket, gardenSrc: BLOB.garden
+      locketSrc: BLOB.locket, gardenSrc: BLOB.garden, gardenPSrc: BLOB.gardenP
     };
   }
 }
@@ -265,6 +270,35 @@ def topbar(title):  # the compact top bar on Chat and Games: your face (tap = ed
 <h1 style="margin: 0; flex: 1 1 auto; font-size: 26px; line-height: 32px; font-weight: 700;">{title}</h1>
 <button type="button" aria-label="Invite a friend" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: {CREAM}; box-shadow: {R4}, 0 6px 0 0 {INK}; cursor: pointer;">{ic(GIFT, 3)}</button>
 </div>'''
+
+# The garden, upright (V2): the portrait map from gen_garden_portrait.py with the garden's top bar, care bubbles,
+# timers and the thumbstick drawn over it.
+def _chip(cx, text):
+    return f'<span style="position: absolute; left: {cx - 40}px; top: 388px; width: 80px; display: flex; justify-content: center;"><span style="padding: 1px 6px; background: {CREAM}; box-shadow: {R2}; font-size: 11px; line-height: 14px; font-weight: 700;">{text}</span></span>'
+def _bubble(cx, inner):
+    return f'<span style="position: absolute; left: {cx - 22}px; top: 222px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: #FFFFFF; box-shadow: {R2}, 0 4px 0 0 rgba(90,58,87,.35);">{inner}</span>'
+def _hbtn(inner, label, bg=CREAM):
+    return f'<span aria-label="{label}" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: {bg}; box-shadow: {R2}, 0 4px 0 0 {INK};">{inner}</span>'
+GARDEN_UP = f'''<sc-if value="{{{{game}}}}" hint-placeholder-val="{{{{ false }}}}">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: #ABDB93;"></div>
+<img src="{{{{gardenPSrc}}}}" alt="Your garden, upright" style="position: absolute; left: 0; top: 104px; width: 390px; height: 740px; display: block; image-rendering: pixelated;">
+{STATUS}
+<div style="position: absolute; left: 0; top: 48px; width: 390px; height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px; box-sizing: border-box;">
+<button type="button" aria-label="Back to Locket" onClick="{{{{quitGame}}}}" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: {CREAM}; box-shadow: {R2}, 0 4px 0 0 {INK}; cursor: pointer;">{ic(BACK, 3)}</button>
+<span style="height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: {CREAM}; box-shadow: {R2}, 0 4px 0 0 {INK}; font-size: 18px; font-weight: 700;">{ic(COIN, 3)}1240</span>
+<span style="flex: 1 1 auto;"></span>
+{_hbtn(ic(BASKET, 4), 'Shop', '#FFE7A8')}
+{_hbtn('<img src="' + BLOB['locket'] + '" alt="" style="width: 30px; height: 30px; image-rendering: pixelated;">', 'Open your locket', PINK)}
+{_hbtn(ic(TROPHY, 3), 'Weekly leaderboard')}
+</div>
+{_bubble(66, ic(BASKET, 4))}
+{_bubble(232, ic(DROP, 4))}
+{_chip(66, '+1 READY!')}
+{_chip(194, '0:21')}
+{_chip(322, '4:56')}
+<div aria-hidden="true" style="position: absolute; left: 24px; top: 716px; width: 88px; height: 88px; border-radius: 50%; background: rgba(255,251,246,.35); box-shadow: 0 0 0 4px rgba(90,58,87,.35);"><span style="position: absolute; left: 26px; top: 26px; width: 36px; height: 36px; border-radius: 50%; background: rgba(247,185,203,.6); box-shadow: 0 0 0 3px rgba(90,58,87,.35);"></span></div>
+<span style="position: absolute; left: 124px; top: 748px; padding: 2px 8px; background: rgba(255,251,246,.8); font-size: 12px; line-height: 16px; font-weight: 600; color: {INK2};">Touch and drag down here to walk</span>
+</sc-if>'''
 
 MAIN = f'''<!doctype html>
 <html lang="en">
@@ -353,7 +387,7 @@ MAIN = f'''<!doctype html>
 <img src="{{{{gardenSrc}}}}" alt="Your garden" style="width: 350px; height: 162px; display: block; object-fit: cover; image-rendering: pixelated; border-bottom: 4px solid {INK};">
 <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px 14px;">
 <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px;"><b style="font-size: 20px; line-height: 24px;">Garden</b><span style="font-size: 13px; line-height: 17px; font-weight: 500; color: {INK2};">Grow, sell and visit friends' gardens</span>
-<span style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 700; color: {INK2};">{ic(ROTATE, 2)}Turns sideways to play</span></div>
+<span style="font-size: 12px; line-height: 16px; font-weight: 700; color: {INK2};">Plays upright, like the rest of Locket</span></div>
 <button type="button" onClick="{{{{playGarden}}}}" style="height: 44px; padding: 0 20px; border: 0; background: {PINK}; box-shadow: {R4}, 0 6px 0 0 {INK}, inset 0 4px 0 0 {PINKL}, inset 0 -4px 0 0 {PINKD}; font-family: inherit; font-size: 18px; font-weight: 700; color: {INK}; cursor: pointer;">Play</button>
 </div>
 </div>
@@ -495,13 +529,7 @@ MAIN = f'''<!doctype html>
 {HOME_BAR}
 </sc-if>
 
-<sc-if value="{{{{game}}}}" hint-placeholder-val="{{{{ false }}}}">
-<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: #1E1420;"></div>
-<div style="position: absolute; left: -227px; top: 227px; width: 844px; height: 390px; transform: rotate(90deg);">
-<img src="{{{{gardenSrc}}}}" alt="The garden, turned sideways" style="width: 844px; height: 390px; display: block; image-rendering: pixelated;">
-<button type="button" onClick="{{{{quitGame}}}}" style="position: absolute; right: 20px; bottom: 16px; height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; background: {CREAM}; box-shadow: {R4}, 0 6px 0 0 {INK}; font-family: inherit; font-size: 16px; font-weight: 700; color: {INK}; cursor: pointer;">{ic(BACK, 2)}Back to Locket</button>
-</div>
-</sc-if>
+{GARDEN_UP}
 
 </div>
 </x-dc>
@@ -522,7 +550,7 @@ SCREENS = [
     ('V2-05-GroupChat', 'group', 'Group chat'),
     ('V2-06-DirectChat', 'direct', 'Private chat'),
     ('V2-07-Games', 'games', 'Games'),
-    ('V2-08-GardenSideways', 'garden', 'Garden (turned sideways)'),
+    ('V2-08-GardenSideways', 'garden', 'Garden (portrait)'),
     ('V2-09-ProfileMe', 'me', 'Your profile · Me'),
     ('V2-10-ProfileLook', 'edit', 'Your profile · look'),
 ]
