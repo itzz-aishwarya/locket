@@ -9,6 +9,7 @@ import { Chat, CodeDialog, InviteDialog, NeedsInvite } from '../garden/Friends';
 import { ICONS, Pen, PixelIcon } from '../icons';
 import { ChatList } from './ChatList';
 import { GardenPoster } from './GardenPoster';
+import { PullToRefresh } from './PullToRefresh';
 
 export type Tab = 'heartbeat' | 'chat' | 'games';
 const INK = '#5A3A57';
@@ -45,6 +46,7 @@ export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
 
   return (
     <div class="screen" style={{ background: '#FCEFF3' }}>
+      <PullToRefresh enabled={!(tab === 'chat' && thread)}>
       {/* everything above the tab bar follows the top bar below the phone's clock (--top-shift, main.tsx) */}
       <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0 }}>
       {tab === 'heartbeat' && (
@@ -129,6 +131,7 @@ export function Home({ tab, onTab, onEditLook, onPlay }: Props) {
       )}
 
       </div>
+      </PullToRefresh>
 
       <nav aria-label="Sections" style={{ position: 'absolute', left: 0, bottom: 0, width: 'var(--stage-w, 390px)', height: '84px', display: 'flex', gap: '10px', padding: '10px calc(var(--col-x, 0px) + 16px) 22px', boxSizing: 'border-box', background: 'var(--cream)', boxShadow: '0 -4px 0 0 var(--ink)' }}>
         {([['heartbeat', 'Heartbeat', ICONS.heart], ['chat', 'Chat', ICONS.chat], ['games', 'Games', ICONS.games]] as const).map(([id, label, ic]) => {
