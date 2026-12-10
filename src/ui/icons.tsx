@@ -39,3 +39,20 @@ export const TabIcon = ({ id, size = 28 }: { id: string; size?: number }) => (
     <path fill="#E98AA8" d={pathOf(TAB_ICONS[id], 'P')} />
   </svg>
 );
+
+/** Any small pixel icon from a character grid: each character is one colour ('.' is empty). */
+export const PixelIcon = ({ grid, colours, px = 3 }: { grid: string[]; colours: Record<string, string>; px?: number }) => (
+  <svg width={grid[0].length * px} height={grid.length * px} viewBox={`0 0 ${grid[0].length} ${grid.length}`} shape-rendering="crispEdges" aria-hidden="true" style={{ display: 'block', flex: 'none' }}>
+    {Object.entries(colours).map(([ch, fill]) => <path key={ch} fill={fill} d={pathOf(grid, ch)} />)}
+  </svg>
+);
+const C = { X: '#5A3A57', P: '#E98AA8', C: '#FFFBF6', W: '#E9B87A', B: '#8FC8EE', Y: '#FFD86A' };
+/** The app's bar icons (V2): Heartbeat, Chat, Games, a gift (invite), a camera, a lock. */
+export const ICONS = {
+  heart: { grid: ['.XX.XX.', 'XPPXPPX', 'XPPPPPX', '.XPPPX.', '..XPX..', '...X...'], colours: C },
+  chat: { grid: ['XXXXXXXX', 'XCCCCCCX', 'XCXCXCCX', 'XCCCCCCX', 'XXXXXXXX', '.XX.....', '.X......'], colours: C },
+  games: { grid: ['.XXXXXXXX.', 'XCCCCCCCCX', 'XCXCCCCPCX', 'XXXXCCPCPX', 'XCXCCCCPCX', 'XCCCXXCCCX', '.XXX..XXX.'], colours: C },
+  gift: { grid: ['XXXXXXX', 'XPPXPPX', 'XXXXXXX', '.XCXCX.', '.XCXCX.', '.XXXXX.'], colours: C },
+  camera: { grid: ['...XXX...', 'XXXXXXXXX', 'XCCCCCCCX', 'XCCXXXCCX', 'XCXPPPXCX', 'XCCXXXCCX', 'XCCCCCCCX', 'XXXXXXXXX'], colours: C },
+  lock: { grid: ['..XXX..', '.X...X.', '.X...X.', 'XXXXXXX', 'XCCXCCX', 'XCCXCCX', 'XXXXXXX'], colours: C },
+};

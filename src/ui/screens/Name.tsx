@@ -9,14 +9,14 @@ export function Name({ name, onName, onNext, onCode }: { name: string; onName: (
   const hideWhileTyping = typing ? { display: 'none' } : {};
 
   return (
-    <div class={typing ? '' : 'lk-in'} style={{ position: 'absolute', left: 0, top: typing ? '16px' : '60px', width: '844px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+    <div class={typing ? '' : 'lk-in'} style={{ position: 'absolute', left: 0, top: typing ? '70px' : '170px', width: '390px', boxSizing: 'border-box', padding: '0 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
       <p class="on-scene-ink" style={{ margin: 0, fontSize: '16px', lineHeight: '20px', fontWeight: 600, ...hideWhileTyping }}>Welcome to Locket</p>
       <h1 class="on-scene-title" style={{ margin: typing ? 0 : '12px 0 0', fontSize: typing ? '20px' : '28px', lineHeight: typing ? '28px' : '36px', fontWeight: 700 }}>
         {typing ? 'What should we call you?' : 'Hi! What should we call you?'}
       </h1>
       <p class="on-scene-ink" style={{ margin: '20px 0 0', fontSize: '16px', lineHeight: '20px', fontWeight: 600, ...hideWhileTyping }}>Your friends will see this in the garden and in chat.</p>
-      <div style={{ display: 'flex', flexDirection: typing ? 'row' : 'column', alignItems: 'center', gap: typing ? '20px' : '28px', marginTop: typing ? '16px' : '28px' }}>
-        <label class="px-field" style={{ width: '360px', height: '44px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: typing ? '16px' : '28px', marginTop: typing ? '16px' : '28px' }}>
+        <label class="px-field" style={{ width: '330px', height: '44px' }}>
           <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink-2)' }}>Name</span>
           <input
             type="text"

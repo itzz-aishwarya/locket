@@ -48,13 +48,13 @@ body {
   image-rendering: pixelated;
 }
 
-/* The HTML layer sits exactly over the stage (844 × 390, taller on iPad) and scales with it (see main.tsx). */
+/* The HTML layer sits exactly over the upright 390 × 844 stage and scales with it (see main.tsx). */
 #ui {
   position: absolute;
   left: 0;
   top: 0;
-  width: 844px;
-  height: var(--stage-h, 390px);
+  width: 390px;
+  height: var(--stage-h, 844px);
   transform-origin: 0 0;
   pointer-events: none;
 }
@@ -128,13 +128,13 @@ body {
   pointer-events: none;
 }
 
-/* Screens and menus designed for 844 × 390 sit in a band of that size, centred on taller stages. */
+/* A full-screen layer for menus over the garden (the stage is upright, so it is the whole screen). */
 .stage-mid {
   position: absolute;
   left: 0;
   top: var(--stage-pad, 0px);
-  width: 844px;
-  height: 390px;
+  width: 390px;
+  height: 844px;
 }
 #ui > .garden-ui > .stage-mid {
   pointer-events: none; /* the empty band lets taps reach the garden… */

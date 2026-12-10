@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { emit } from '../game/bridge';
 import type { Look } from '../avatar/catalog';
 import { connect, ensureCircle, makeTransferCode, setAlerts, useCloud } from '../state/cloud';
 import { getGame, setGame, useGame } from '../state/game';
@@ -11,16 +12,18 @@ import { Creator, type CreatorTab } from './screens/Creator';
 import { Entering } from './screens/Entering';
 import { Loading } from './screens/Loading';
 import { Name } from './screens/Name';
+import { Home, type Tab as HomeTab } from './shell/Home';
 
-// First run: Loading → Name → Avatar creator → "Opening your locket…" → garden (decision 32).
-// Returning players: Loading → Tap to start → garden. The avatar button in the garden opens your profile: the creator in edit mode with a Me tab first.
-type Screen = 'loading' | 'name' | 'creator' | 'entering' | 'garden' | 'edit';
+// First run: Loading → Name → Avatar creator → "Opening your locket…" → home (decision 32, V2).
+// Returning players: Loading → Tap to start → home. Home has Heartbeat · Chat · Games; the garden is a game (Play opens it,
+// Back returns home). Your avatar (home, or the top bar) opens your profile: the creator in edit mode with a Me tab first.
+type Screen = 'loading' | 'name' | 'creator' | 'entering' | 'home' | 'game' | 'edit';
 
-/** Development only: open a screen directly with ?screen=name|creator|entering|garden. */
+/** Development only: open a screen directly with ?screen=name|creator|entering|home|garden (&demo for a garden mid-game). */
 function devScreen(): Screen | null {
   if (!import.meta.env.DEV) return null;
   const s = new URLSearchParams(location.search).get('screen');
-  if (s === 'garden' && !getProfile()) saveProfile({ ...newProfile(), name: 'Mira' });
+  if ((s === 'garden' || s === 'home') && !getProfile()) saveProfile({ ...newProfile(), name: 'Mira' });
   if (s === 'garden' && new URLSearchParams(location.search).has('demo')) {
     // A garden mid-game: coins, an unlocked third plot, crops at every stage, one thirsty and one with bugs.
     const now = Date.now(), g = getGame();
@@ -35,7 +38,7 @@ function devScreen(): Screen | null {
       ],
     });
   }
-  return s === 'name' || s === 'creator' || s === 'entering' || s === 'garden' ? s : null;
+  return s === 'garden' ? 'game' : s === 'name' || s === 'creator' || s === 'entering' || s === 'home' ? s : null;
 }
 
 const DEV_SCREEN = devScreen(); // once: it may set up a demo garden
@@ -45,6 +48,8 @@ export function App() {
   const [screen, setScreen] = useState<Screen>(DEV_SCREEN ?? 'loading');
   const [draft, setDraft] = useState(() => ({ ...newProfile(), name: DEV_SCREEN ? 'Mira' : '' }));
   const [tab, setTab] = useState<CreatorTab>('hair');
+  const [homeTab, setHomeTab] = useState<HomeTab>('heartbeat');
+  const [editFrom, setEditFrom] = useState<Screen>('home');
   const [opts, setOpts] = useState<Options>(getOptions);
   const [note, setNote] = useState('');
   const [codeOpen, setCodeOpen] = useState(false);
@@ -53,6 +58,7 @@ export function App() {
   const days = joined ? Math.max(1, Math.ceil((Date.now() - Date.parse(joined)) / 86_400_000)) : null;
 
   useEffect(() => { void connect(); }, []);
+  useEffect(() => { emit('pause', screen !== 'game'); }, [screen]); // the garden only runs while you're in it
 
   const finish = () => {
     saveProfile({ name: draft.name.trim(), look: draft.look });
@@ -65,18 +71,20 @@ export function App() {
     setOpts(getOptions());
     setNote('');
     setTab('me');
+    setEditFrom(screen);
     setScreen('edit');
   };
 
-  if (screen === 'garden' && profile) return <Garden onEditLook={startEdit} />;
+  if (screen === 'game' && profile) return <Garden onExit={() => setScreen('home')} />;
+  if (screen === 'home' && profile) return <Home tab={homeTab} onTab={setHomeTab} onEditLook={startEdit} onPlay={() => setScreen('game')} />;
   return (
-    // On taller screens the sky and grass colours fill above and below the 844 × 390 meadow.
-    <div class="screen" style={{ background: 'linear-gradient(#c7e3f7 50%, #abdb93 50%)' }}>
-      <div class="stage-mid">
-        <Meadow />
-        {screen === 'loading' && <Loading onStart={() => setScreen(getProfile() ? 'garden' : 'name')} />}
+    // The meadow sits at the bottom of the upright screen with its sky colour above it.
+    <div class="screen" style={{ background: '#c7e3f7' }}>
+      <div style={{ position: 'absolute', left: '-227px', bottom: 0, width: '844px', height: '392px' }}><Meadow /></div>
+      <div style={{ position: 'absolute', inset: 0 }}>
+        {screen === 'loading' && <Loading onStart={() => setScreen(getProfile() ? 'home' : 'name')} />}
         {screen === 'name' && <Name name={draft.name} onName={(name) => setDraft({ ...draft, name })} onNext={() => setScreen('creator')} onCode={() => setCodeOpen(true)} />}
-        {screen === 'name' && codeOpen && <CodeDialog onClose={() => setCodeOpen(false)} onDone={() => { setCodeOpen(false); setScreen('garden'); }} />}
+        {screen === 'name' && codeOpen && <CodeDialog onClose={() => setCodeOpen(false)} onDone={() => { setCodeOpen(false); setScreen('home'); }} />}
         {(screen === 'creator' || screen === 'edit') && (
           <Creator
             name={screen === 'edit' ? profile?.name ?? '' : draft.name.trim()}
@@ -89,7 +97,7 @@ export function App() {
               // A blank name falls back to the previous one (decision 54).
               saveProfile({ name: draft.name.trim() || profile!.name, look: draft.look });
               saveOptions(opts);
-              setScreen('garden');
+              setScreen(editFrom);
             } : finish}
             me={screen === 'edit' ? {
               draftName: draft.name, onName: (name) => setDraft({ ...draft, name }), options: opts, note,
@@ -106,10 +114,10 @@ export function App() {
               onTransferCode: cloud.circle ? makeTransferCode : undefined,
               harvests: game.harvests, plots: game.unlocked.filter(Boolean).length, days,
             } : undefined}
-            onCancel={() => setScreen('garden')}
+            onCancel={() => setScreen(editFrom)}
           />
         )}
-        {screen === 'entering' && <Entering name={draft.name.trim()} onDone={() => setScreen('garden')} />}
+        {screen === 'entering' && <Entering name={draft.name.trim()} onDone={() => setScreen('home')} />}
       </div>
     </div>
   );

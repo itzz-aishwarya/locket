@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Avatar } from '../../avatar/Avatar';
 import { on } from '../../game/bridge';
 import { bagCount, useGame } from '../../state/game';
-import { useProfile } from '../../state/profile';
 import { Coin, Digits } from '../Digits';
-import { chatSeenAt, useCloud } from '../../state/cloud';
-import { boardSvg, chatSvg, inviteSvg, joyBaseSvg, joyKnobSvg } from '../hud/svgs';
+import { arrowLSvg, boardSvg, joyBaseSvg, joyKnobSvg } from '../hud/svgs';
 
 const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
 const Svg = ({ html }: { html: string }) => <span aria-hidden="true" style={{ display: 'flex', lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: html }} />;
@@ -33,24 +30,22 @@ function useCountUp(value: number) {
   return { shown, bump };
 }
 
-type Props = { busy: boolean; onProfile: () => void; onShop: () => void; onLocket: () => void; onChat: () => void; onBoard: () => void; onInvite: () => void; shopBump: boolean };
+type Props = { busy: boolean; onBack: () => void; onShop: () => void; onLocket: () => void; onBoard: () => void; shopBump: boolean };
 
-/** Garden top bar (decision 34/45): you and your coins on the left; Shop, Locket, Chat, Leaderboard on the right. */
-export function Hud({ busy, onProfile, onShop, onLocket, onChat, onBoard, onInvite, shopBump }: Props) {
-  const g = useGame(), profile = useProfile(), cloud = useCloud();
+/** The garden's top bar (decisions 34/45, portrait in V2): Back to Locket and your coins on the left; Shop, Locket and the
+ *  leaderboard on the right. Chat, invite and your profile live in the app around the garden. */
+export function Hud({ busy, onBack, onShop, onLocket, onBoard, shopBump }: Props) {
+  const g = useGame();
   const coins = useCountUp(g.coins);
   const waiting = bagCount(g);
-  const unread = (cloud.lastChatAt ?? 0) > chatSeenAt();
   return (
     <>
-      <button type="button" aria-label="Your profile: edit your name, look and options" onClick={onProfile} class="lk-in" style={{ position: 'absolute', left: '20px', top: '16px', width: '44px', height: '44px', padding: 0, border: 0, borderRadius: 0, overflow: 'hidden', background: 'var(--pink-light)', boxShadow: 'var(--ring-4), var(--block-8)', cursor: 'pointer' }}>
-        {profile && <Avatar look={profile.look} width={44} height={44} viewBox="6 3 22 22" />}
-      </button>
-      <div class="lk-in px-panel" style={{ position: 'absolute', left: '80px', top: '16px', height: '44px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: '8px', padding: '0 16px 0 10px' }}>
+      <button type="button" aria-label="Back to Locket" onClick={onBack} class="lk-in px-icon-btn" style={{ position: 'absolute', left: '12px', top: '50px' }}><Svg html={arrowLSvg} /></button>
+      <div class="lk-in px-panel" style={{ position: 'absolute', left: '68px', top: '50px', height: '44px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: '8px', padding: '0 12px 0 8px' }}>
         <span class={coins.bump ? 'lk-bump' : ''} style={{ display: 'inline-flex' }}><Coin size={28} /></span>
         <span class={coins.bump ? 'lk-bump' : ''} style={{ display: 'inline-flex' }}><Digits value={coins.shown} z={4} label={`${g.coins} coins`} /></span>
       </div>
-      <div class="lk-in" style={{ position: 'absolute', right: '24px', top: '16px', display: 'flex', gap: '16px' }}>
+      <div class="lk-in" style={{ position: 'absolute', right: '12px', top: '50px', display: 'flex', gap: '12px' }}>
         <button type="button" class={`px-icon-btn ${shopBump ? 'lk-bump' : ''}`} aria-label={`Shop${waiting ? `, ${waiting} crops ready to sell` : ''}`} onClick={onShop} style={{ background: '#FFE7A8', boxShadow: 'var(--ring-4), var(--block-8), inset 0 4px 0 0 #FFF3CF, inset 0 -4px 0 0 #F2C46B' }}>
           <img src={asset('tool_basket.png')} alt="" style={{ width: '30px', height: '30px', imageRendering: 'pixelated' }} />
           {waiting > 0 && <span class="px-badge"><Digits value={waiting} z={2} /></span>}
@@ -58,12 +53,7 @@ export function Hud({ busy, onProfile, onShop, onLocket, onChat, onBoard, onInvi
         <button type="button" class="px-icon-btn" aria-label="Open your locket" onClick={onLocket} style={{ background: 'var(--pink)', boxShadow: 'var(--ring-4), var(--block-8), inset 0 4px 0 0 var(--pink-light), inset 0 -4px 0 0 var(--pink-dark)' }}>
           <img src={asset('icon_locket.png')} alt="" style={{ width: '40px', height: '40px', imageRendering: 'pixelated' }} />
         </button>
-        <button type="button" class="px-icon-btn" aria-label={unread ? 'Group chat, new messages' : 'Group chat'} onClick={onChat}>
-          <Svg html={chatSvg} />
-          {unread && <span class="px-badge" aria-hidden="true" style={{ minWidth: '14px', width: '14px', height: '14px', padding: 0 }} />}
-        </button>
         <button type="button" class="px-icon-btn" aria-label="Weekly leaderboard" onClick={onBoard}><Svg html={boardSvg} /></button>
-        {cloud.owner && <button type="button" class="px-icon-btn" aria-label="Invite a friend" onClick={onInvite}><Svg html={inviteSvg} /></button>}
       </div>
       {!busy && <Joystick />}
     </>

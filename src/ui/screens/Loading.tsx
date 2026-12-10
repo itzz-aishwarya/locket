@@ -21,10 +21,10 @@ export function Loading({ onStart }: { onStart: () => void }) {
 
   const done = progress >= 100;
   return (
-    <div class="lk-in" style={{ position: 'absolute', left: 0, top: '36px', width: '844px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+    <div class="lk-in" style={{ position: 'absolute', left: 0, top: '150px', width: '390px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       <Emblem />
       <h1 class="on-scene-title" style={{ margin: '8px 0 0', fontSize: '48px', lineHeight: '56px', fontWeight: 700 }}>Locket</h1>
-      <p class="on-scene-ink" style={{ margin: '16px 0 0', fontSize: '16px', lineHeight: '20px', fontWeight: 600 }}>A tiny garden for your circle</p>
+      <p class="on-scene-ink" style={{ margin: '16px 0 0', fontSize: '16px', lineHeight: '20px', fontWeight: 600 }}>A cozy hideout for your circle</p>
       <div style={{ height: '100px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         {done ? (
           <button class="px-btn pink lk-pop-in" type="button" onClick={onStart} style={{ width: '200px', height: '44px', marginTop: '24px', fontSize: '20px' }}>

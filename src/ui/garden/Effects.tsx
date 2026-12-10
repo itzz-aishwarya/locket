@@ -2,12 +2,12 @@ import { Coin } from '../Digits';
 import { CropIcon } from './Shop';
 import type { CropKey } from '../../game/crops';
 
-// Coin counter and Shop button positions on the 844×390 stage (see Hud.tsx).
-const COIN_TARGET = { x: 96, y: 24 };
-const SHOP_TARGET = { x: 542, y: 22 };
+// Coin counter and Shop button positions on the 390×844 stage (see Hud.tsx).
+const COIN_TARGET = { x: 74, y: 58 };
+const SHOP_TARGET = { x: 226, y: 56 };
 
 /** A burst of pixel coins arcing into the coin counter, plus a floating "+amount" (animation plan). */
-export function CoinBurst({ amount, from = { x: 410, y: 280 } }: { amount: number; from?: { x: number; y: number } }) {
+export function CoinBurst({ amount, from = { x: 195, y: 420 } }: { amount: number; from?: { x: number; y: number } }) {
   const n = Math.min(8, Math.max(3, Math.round(Math.log10(Math.max(10, amount)) * 2.5)));
   return (
     <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
@@ -19,7 +19,7 @@ export function CoinBurst({ amount, from = { x: 410, y: 280 } }: { amount: numbe
           </div>
         );
       })}
-      <span class="lk-plus on-scene-ink" style={{ position: 'absolute', left: '192px', top: '20px', fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>+{amount}</span>
+      <span class="lk-plus on-scene-ink" style={{ position: 'absolute', left: '150px', top: '104px', fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>+{amount}</span>
     </div>
   );
 }

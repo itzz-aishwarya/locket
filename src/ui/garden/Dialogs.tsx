@@ -21,12 +21,12 @@ export function GiftDialog({ onClaimed }: { onClaimed: (coins: number, label: st
   return (
     <>
       <div class="lk-dim" />
-      <div class="lk-pop-in px-panel" role="dialog" aria-modal="true" aria-labelledby="gift-title" style={{ position: 'absolute', left: '164px', top: '52px', width: '516px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', padding: '16px 24px 20px' }}>
+      <div class="lk-pop-in px-panel" role="dialog" aria-modal="true" aria-labelledby="gift-title" style={{ position: 'absolute', left: '16px', top: '170px', width: '358px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', padding: '16px 16px 20px' }}>
         <h2 id="gift-title" style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Daily gift</h2>
         <p style={{ margin: 0, fontSize: '12px', lineHeight: '16px', fontWeight: 600, color: 'var(--ink-2)', textAlign: 'center' }}>
           {first ? 'Welcome! Your first gift is 1000 coins. A new gift every day, and missing a day never resets you.' : 'A new gift every day. Missing a day never resets you.'}
         </p>
-        <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '12px 8px', marginTop: '12px' }}>
           {days.map((d, i) => {
             const on = i === today;
             return (
@@ -56,7 +56,7 @@ export function UnlockDialog({ plot, onClose, onUnlocked }: { plot: number; onCl
   return (
     <>
       <div class="lk-dim" onClick={onClose} />
-      <div class="lk-pop-in px-panel" role="dialog" aria-modal="true" aria-labelledby="unlock-title" style={{ position: 'absolute', left: '252px', top: '96px', width: '340px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', padding: '16px 20px 20px' }}>
+      <div class="lk-pop-in px-panel" role="dialog" aria-modal="true" aria-labelledby="unlock-title" style={{ position: 'absolute', left: '25px', top: '280px', width: '340px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', padding: '16px 20px 20px' }}>
         <img src={asset('lock_sign.png')} alt="" style={{ width: '54px', height: '60px', imageRendering: 'pixelated' }} />
         <h2 id="unlock-title" style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Unlock this plot?</h2>
         <p style={{ margin: 0, fontSize: '12px', lineHeight: '16px', fontWeight: 600, color: 'var(--ink-2)', textAlign: 'center' }}>Clear the weeds and get 9 new spots to grow.</p>

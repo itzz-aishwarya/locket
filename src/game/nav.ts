@@ -1,26 +1,23 @@
 // Walkable map of the garden (decision 35): plots, the pond, the cottage, tree trunks and the fence are solid.
-// A* on a 16 px grid (8 directions, no corner cutting), then string-pulled into straight runs.
+// A* on an 8 px grid (8 directions, no corner cutting), then string-pulled into straight runs.
 import { PLOTS, WORLD_H, WORLD_W } from '../constants';
 
-const C = 16;
+const C = 8;
 const GW = WORLD_W / C;
 const GH = WORLD_H / C;
 
 export type Rect = [number, number, number, number];
-/** Trees and bushes in world_sway.png (art px: canopy centre x, y, radius). The trunk sits at y + r. */
-export const TREES = [[24, 160, 14], [612, 190, 13], [590, 316, 15], [26, 312, 12], [130, 318, 11], [470, 330, 12], [618, 120, 10]];
+/** Trees (frames of trees_portrait.png): world x of the trunk, world y where it meets the ground, the frame's trunk row (art px). */
+export const TREES: [number, number, number, number][] = [[0, 34, 766, 28], [1, 356, 752, 30], [2, 334, 842, 30], [3, 14, 846, 32]];
 const rects: Rect[] = [
-  [0, 0, WORLD_W, 30], [0, 0, 22, WORLD_H], [WORLD_W - 22, 0, WORLD_W, WORLD_H], [0, WORLD_H - 26, WORLD_W, WORLD_H], // fence
-  [116, 36, 224, 140], // cottage
-  ...PLOTS.map((p): Rect => [p.x - 10, p.y - 10, p.x + 122, p.y + 118]),
-  // tree trunks (art px: x, y, canopy radius)
-  ...TREES.map(
-    ([x, y, r]): Rect => [x * 2 - 16, (y + r) * 2 - 22, x * 2 + 16, (y + r) * 2 + 10],
-  ),
+  [0, 0, WORLD_W, 204], // the cottage, the pond and the area under the top bar
+  [0, 0, 4, WORLD_H], [WORLD_W - 4, 0, WORLD_W, WORLD_H], [0, WORLD_H - 14, WORLD_W, WORLD_H], // edges
+  ...PLOTS.map((p): Rect => [p.x + 2, p.y + 2, p.x + 110, p.y + 110]),
+  ...TREES.map(([, x, y]): Rect => [x - 10, y - 12, x + 10, y + 4]), // trunks
 ];
 
 export function isBlocked(x: number, y: number) {
-  const px = (x - 1120) / 112, py = (y - 140) / 72;
+  const px = (x - 376) / 122, py = (y - 152) / 80;
   if (px * px + py * py <= 1) return true; // pond and its shore
   const inside = ([x0, y0, x1, y1]: Rect) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
   return rects.some(inside) || solids.some(inside);
