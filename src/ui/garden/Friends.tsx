@@ -7,8 +7,7 @@ import {
 } from '../../state/cloud';
 import { useProfile } from '../../state/profile';
 import { Coin, Digits } from '../Digits';
-import { ChallengeCard } from '../wrap/ChallengeCard';
-import { readChallenge } from '../../wrap/engine';
+import { ChallengeCard, isGameCard } from '../wrap/ChallengeCard';
 import { Loader } from '../icons';
 import { arrowLSvg, boardSvg, chatSvg } from '../hud/svgs';
 
@@ -269,8 +268,8 @@ export function Chat({ onClose, embedded = false, thread = 'group', onBack }: { 
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: mine ? 'flex-end' : 'flex-start', gap: '4px', maxWidth: '260px' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: 'var(--ink-2)' }}>{mine ? 'You' : who?.name ?? 'Friend'}<Digits value={hhmm(m.created_at)} z={2} /></span>
                   {m.photo && <button type="button" onClick={() => setPicking(picking === m.id ? null : m.id)} aria-label={`${mine ? 'You' : who?.name} sent a photo. Tap to react`} style={{ padding: 0, border: 0, background: 'transparent', cursor: 'pointer' }}><ChatPhoto path={m.photo} /></button>}
-                  {m.text && readChallenge(m.text) && <ChallengeCard text={m.text} msg={m.id} mine={mine} from={who?.name ?? 'Friend'} thread={thread} />}
-                  {m.text && !readChallenge(m.text) && <button type="button" onClick={() => setPicking(picking === m.id ? null : m.id)} aria-label={`${mine ? 'You' : who?.name}: ${m.text}. Tap to react`} style={{ textAlign: 'left', padding: '6px 10px', border: 0, borderRadius: 0, background: mine ? 'var(--pink)' : 'var(--cream)', boxShadow: `var(--ring-2), 0 4px 0 0 ${INK}`, fontSize: '16px', lineHeight: '20px', fontWeight: 500, color: INK, cursor: 'pointer', wordBreak: 'break-word' }}>{m.text}</button>}
+                  {m.text && isGameCard(m.text) && <ChallengeCard text={m.text} msg={m.id} mine={mine} from={who?.name ?? 'Friend'} thread={thread} />}
+                  {m.text && !isGameCard(m.text) && <button type="button" onClick={() => setPicking(picking === m.id ? null : m.id)} aria-label={`${mine ? 'You' : who?.name}: ${m.text}. Tap to react`} style={{ textAlign: 'left', padding: '6px 10px', border: 0, borderRadius: 0, background: mine ? 'var(--pink)' : 'var(--cream)', boxShadow: `var(--ring-2), 0 4px 0 0 ${INK}`, fontSize: '16px', lineHeight: '20px', fontWeight: 500, color: INK, cursor: 'pointer', wordBreak: 'break-word' }}>{m.text}</button>}
                   {counts.length > 0 && (
                     <div style={{ display: 'flex', gap: '8px', paddingTop: '2px' }}>
                       {counts.map((r) => <button key={r.k} type="button" aria-pressed={r.me} onClick={() => toggleReaction(m, r.k)} style={{ height: '22px', display: 'flex', alignItems: 'center', gap: '4px', padding: '0 6px', border: 0, borderRadius: 0, background: r.me ? '#FCDCE6' : 'var(--cream)', boxShadow: 'var(--ring-2)', color: INK, cursor: 'pointer' }}><ReactIcon k={r.k} size={14} /><Digits value={r.n} z={2} /></button>)}

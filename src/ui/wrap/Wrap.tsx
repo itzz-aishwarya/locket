@@ -1,5 +1,5 @@
 // Wrap It Up! (decisions 71–73): the game's screens. Home has two tabs, Solo (World 1's levels) and With friends (the
-// Daily gift with the circle's results, the live race (coming next) and challenges friends sent). Playing a level:
+// Daily gift with the circle's results, the live race and challenges friends sent). Playing a level:
 // moves, par and gifts wrapped at the top, the board in the middle (tap to walk there; push by tapping a gift next to you or swiping),
 // Undo and Restart below; arrow buttons are an option (the arrow at the top right).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -15,6 +15,8 @@ import {
 import type { WrapStart } from '../../wrap/nav';
 import { ICONS, Loader, PixelIcon } from '../icons';
 import { Board, boardSize, CELL, PAD } from './Board';
+import { LevelPicker, RaceScreen } from './Race';
+import { inviteText, newRoom, useOpenRaces } from '../../wrap/race';
 
 export const NAME = 'Wrap It Up!';
 const INK = '#5A3A57';
@@ -51,9 +53,10 @@ function Header({ title, sub, onBack, right, backLabel = 'Back' }: { title: stri
 }
 
 type Mode = { kind: 'level' } | { kind: 'daily'; day: string } | { kind: 'challenge'; msg: number; from: string; thread: string; moves: number };
-type View = { v: 'home'; tab: 'solo' | 'friends' } | { v: 'play'; puzzle: Puzzle; mode: Mode };
+type View = { v: 'home'; tab: 'solo' | 'friends' } | { v: 'play'; puzzle: Puzzle; mode: Mode } | { v: 'race'; room: string; level: string; host: boolean };
 
 function startView(s: WrapStart): View {
+  if (s.race) return { v: 'race', room: s.race.room, level: s.race.level, host: false };
   const level = s.level ? levelById(s.level) : null;
   if (level && s.challenge) return { v: 'play', puzzle: level, mode: { kind: 'challenge', ...s.challenge } };
   if (level) return { v: 'play', puzzle: level, mode: { kind: 'level' } };
@@ -69,12 +72,17 @@ export function Wrap({ start, onExit }: { start: WrapStart; onExit: () => void }
   return (
     <div class="screen" style={{ background: '#FCEFF3' }}>
       <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0, display: 'flex', flexDirection: 'column', paddingTop: '44px', paddingBottom: '22px', boxSizing: 'border-box' }}>
-        {view.v === 'home'
-          ? <Home tab={view.tab} onTab={(tab) => setView({ v: 'home', tab })} onExit={onExit}
-              onPlay={(puzzle, mode) => setView({ v: 'play', puzzle, mode })} />
-          : <Play key={view.puzzle.id + view.mode.kind} puzzle={view.puzzle} mode={view.mode} say={say}
-              onBack={() => home(view.mode.kind === 'level' ? 'solo' : 'friends')}
-              onNext={(p) => setView({ v: 'play', puzzle: p, mode: { kind: 'level' } })} />}
+        {view.v === 'home' && (
+          <Home tab={view.tab} onTab={(tab) => setView({ v: 'home', tab })} onExit={onExit}
+            onPlay={(puzzle, mode) => setView({ v: 'play', puzzle, mode })}
+            onRace={(room, level, host) => setView({ v: 'race', room, level, host })} />
+        )}
+        {view.v === 'play' && (
+          <Play key={view.puzzle.id + view.mode.kind} puzzle={view.puzzle} mode={view.mode} say={say}
+            onBack={() => home(view.mode.kind === 'level' ? 'solo' : 'friends')}
+            onNext={(p) => setView({ v: 'play', puzzle: p, mode: { kind: 'level' } })} />
+        )}
+        {view.v === 'race' && <RaceScreen key={view.room} room={view.room} level={view.level} host={view.host} say={say} onExit={() => home('friends')} />}
       </div>
       {toast && <div class="px-toast lk-pop-in" role="status">{toast}</div>}
     </div>
@@ -82,7 +90,8 @@ export function Wrap({ start, onExit }: { start: WrapStart; onExit: () => void }
 }
 
 // ---------- home: Solo · With friends ----------
-function Home({ tab, onTab, onExit, onPlay }: { tab: 'solo' | 'friends'; onTab: (t: 'solo' | 'friends') => void; onExit: () => void; onPlay: (p: Puzzle, m: Mode) => void }) {
+type OnRace = (room: string, level: string, host: boolean) => void;
+function Home({ tab, onTab, onExit, onPlay, onRace }: { tab: 'solo' | 'friends'; onTab: (t: 'solo' | 'friends') => void; onExit: () => void; onPlay: (p: Puzzle, m: Mode) => void; onRace: OnRace }) {
   const total = totalStars();
   return (
     <>
@@ -96,7 +105,7 @@ function Home({ tab, onTab, onExit, onPlay }: { tab: 'solo' | 'friends'; onTab: 
         ))}
       </div>
       <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '4px 20px 20px' }}>
-        {tab === 'solo' ? <Solo onPlay={onPlay} /> : <Friends onPlay={onPlay} />}
+        {tab === 'solo' ? <Solo onPlay={onPlay} /> : <Friends onPlay={onPlay} onRace={onRace} />}
       </div>
     </>
   );
@@ -145,7 +154,7 @@ function Solo({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
   );
 }
 
-function Friends({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
+function Friends({ onPlay, onRace }: { onPlay: (p: Puzzle, m: Mode) => void; onRace: OnRace }) {
   const cloud = useCloud(), profile = useProfile();
   const day = today(), daily = useMemo(() => dailyFor(day), [day]);
   const thumb = useMemo(() => load(daily), [daily]);
@@ -157,6 +166,14 @@ function Friends({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
     void myChallenges().then(setChals);
   }, [cloud.circle, day]);
   const mine = best(daily.id);
+  const open = useOpenRaces();
+  const [picking, setPicking] = useState(false);
+  const host = (p: Puzzle) => {
+    setPicking(false);
+    const room = newRoom();
+    void sendMessage(inviteText(room, p), 'group');
+    onRace(room, p.id, true);
+  };
   const ranked = rows?.some((r) => r.member.user_id === cloud.me) ? rows : [...(rows ?? []), ...(profile ? [{ member: { user_id: cloud.me ?? 'me', name: profile.name, look: profile.look, joined_at: '' }, moves: mine ?? 0 }] : [])];
   const { w, h } = boardSize(thumb.board), k = Math.min(104 / w, 108 / h);
 
@@ -192,12 +209,24 @@ function Friends({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
       </div>
 
       <div style={card}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <h2 style={{ margin: 0, flex: '1 1 auto', fontSize: '20px', lineHeight: '24px' }}>Live race</h2>
-          <span style={{ padding: '2px 8px', background: '#FFE6A1', boxShadow: R2, fontSize: '13px', fontWeight: 700 }}>Coming next</span>
-        </div>
+        <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Live race</h2>
         <p style={{ ...note, margin: '6px 0 0' }}>2 to 4 of you, the same puzzle at the same time. First to wrap every gift wins.</p>
+        {open.map((r) => {
+          const lv = levelById(r.level);
+          return (
+            <div key={r.room} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '12px', padding: '8px 10px', background: '#FCDCE6', boxShadow: R2 }}>
+              <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                <b style={{ fontSize: '15px', lineHeight: '19px' }}>{r.host}'s race</b>
+                <span style={note}>{lv ? `${lv.id} · ${lv.name}` : r.level} · {r.count} of 4</span>
+              </div>
+              <button type="button" class="px-btn pink" disabled={r.count >= 4} onClick={() => onRace(r.room, r.level, false)} style={{ height: '40px', padding: '0 14px', fontSize: '16px' }}>Join</button>
+            </div>
+          );
+        })}
+        <button type="button" class="px-btn" disabled={!cloud.circle} onClick={() => setPicking(true)} style={{ width: '100%', height: '44px', marginTop: '12px', fontSize: '17px', background: '#FFE6A1' }}>Start a race</button>
+        {!cloud.circle && <p style={{ ...note, margin: '8px 0 0' }}>Join your circle to race your friends.</p>}
       </div>
+      {picking && <LevelPicker onClose={() => setPicking(false)} onPick={host} />}
 
       <div style={card}>
         <h2 style={{ margin: 0, fontSize: '18px', lineHeight: '22px' }}>Challenges for you</h2>
@@ -240,7 +269,11 @@ function PadBtn({ label, onAct, repeat = false, children, w = 60 }: { label: str
   );
 }
 
-function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mode; onBack: () => void; onNext: (p: Puzzle) => void; say: (m: string) => void }) {
+/** In a live race the race screen puts its own bar on top, hears about every move and the finish, and keeps the board
+ *  still during the countdown. */
+export type RaceHooks = { top: preact.ComponentChildren; frozen: boolean; onMove: (wrapped: number, moves: number) => void; onSolved: (moves: number) => void };
+
+export function Play({ puzzle, mode, onBack, onNext, say, race }: { puzzle: Puzzle; mode: Mode; onBack: () => void; onNext: (p: Puzzle) => void; say: (m: string) => void; race?: RaceHooks }) {
   const cloud = useCloud();
   const { board, state: start } = useMemo(() => load(puzzle), [puzzle]);
   const [s, setS] = useState(start);
@@ -250,6 +283,7 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
   const total = start.boxes.length;
 
   const finish = (moves: number) => {
+    if (race) { play('win'); race.onSolved(moves); return; }
     const newBest = record(puzzle.id, moves);
     if (mode.kind === 'daily') {
       if (newBest) void submitDaily(mode.day, moves);
@@ -265,6 +299,7 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
     const n = move(board, was, d);
     if (!n) { play('bump'); return false; }
     cur.current = n; setS(n);
+    race?.onMove(wrapped(board, n), n.moves);
     if (wrapped(board, n) > wrapped(board, was)) play('wrap'); else play(n.pushes > was.pushes ? 'push' : 'step');
     if (solved(board, n)) finish(n.moves);
     return true;
@@ -275,7 +310,7 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
   const stopAuto = () => { clearInterval(auto.current); auto.current = 0; };
   useEffect(() => stopAuto, []);
   const step = (d: Dir) => {
-    if (done) return;
+    if (done || race?.frozen) return;
     stopAuto();
     actions.current.push(cur.current.moves);
     if (!stepOnce(d)) actions.current.pop();
@@ -292,7 +327,7 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
   // Tapping only walks (around gifts, never pushing); every push is yours: tap a gift right next to you, or swipe.
   const tap = (cell: number) => {
     const st = cur.current;
-    if (done || solved(board, st)) return;
+    if (done || race?.frozen || solved(board, st)) return;
     const mx = st.me % board.w, my = Math.floor(st.me / board.w), cx = cell % board.w, cy = Math.floor(cell / board.w);
     if (st.boxes.includes(cell)) {
       const next = Math.abs(cx - mx) + Math.abs(cy - my) === 1;
@@ -310,8 +345,13 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
     let u = cur.current;
     while (u.moves > Math.max(0, to)) u = undo(u);
     cur.current = u; setS(u); play('tap');
+    race?.onMove(wrapped(board, u), u.moves);
   };
-  const restart = () => { stopAuto(); actions.current = []; setDone(null); cur.current = start; setS(start); play('tap'); };
+  const restart = () => {
+    if (race?.frozen || (race && solved(board, cur.current))) return;
+    stopAuto(); actions.current = []; setDone(null); cur.current = start; setS(start); play('tap');
+    race?.onMove(0, 0);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -376,13 +416,17 @@ function Play({ puzzle, mode, onBack, onNext, say }: { puzzle: Puzzle; mode: Mod
 
   return (
     <>
-      <Header title={title} sub={sub} onBack={onBack} backLabel="Back to the levels"
-        right={<button type="button" class="px-icon-btn" aria-label="Arrow buttons" aria-pressed={arrows} onClick={toggleArrows} style={{ width: '44px', height: '44px', background: arrows ? 'var(--pink)' : undefined }}><PixelIcon grid={G.arrow} colours={ink} px={3} /></button>} />
-      <div style={{ flex: 'none', display: 'flex', gap: '8px', margin: '4px 20px 0' }}>
-        {stat('MOVES', String(s.moves))}
-        {mode.kind === 'challenge' ? stat('TO BEAT', String(mode.moves)) : stat('3 STARS AT', String(puzzle.par))}
-        {stat('WRAPPED', `${wrapped(board, s)} / ${total}`)}
-      </div>
+      {race ? race.top : (
+        <>
+        <Header title={title} sub={sub} onBack={onBack} backLabel="Back to the levels"
+          right={<button type="button" class="px-icon-btn" aria-label="Arrow buttons" aria-pressed={arrows} onClick={toggleArrows} style={{ width: '44px', height: '44px', background: arrows ? 'var(--pink)' : undefined }}><PixelIcon grid={G.arrow} colours={ink} px={3} /></button>} />
+        <div style={{ flex: 'none', display: 'flex', gap: '8px', margin: '4px 20px 0' }}>
+          {stat('MOVES', String(s.moves))}
+          {mode.kind === 'challenge' ? stat('TO BEAT', String(mode.moves)) : stat('3 STARS AT', String(puzzle.par))}
+          {stat('WRAPPED', `${wrapped(board, s)} / ${total}`)}
+        </div>
+        </>
+      )}
       <div ref={area} aria-label="The puzzle: tap where to walk; tap a gift next to you or swipe to push it" role="application"
         onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, swiped: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}
