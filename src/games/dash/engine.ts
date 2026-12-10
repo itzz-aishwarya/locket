@@ -88,7 +88,7 @@ export type Hero = {
 };
 export type Enemy = { kind: EnemyKind; x: number; y: number; vx: number; vy: number; x0: number; y0: number; t: number; dir: 1 | -1; alive: boolean; onGround: boolean; state: number; timer: number; awake: boolean };
 export type Pickup = { x: number; y: number; got: boolean };
-export type PowerItem = { kind: GiftKind; x: number; y: number; t: number; got: boolean };
+export type PowerItem = { kind: GiftKind; x: number; y: number; t: number; got: boolean; fy: number; vy: number; rest: boolean }; // fy/vy: where it is as it pops and falls
 export type Fx = { kind: 'puff' | 'sparkle' | 'dust' | 'pop' | 'splash' | 'petal'; x: number; y: number; vx: number; vy: number; t: number; life: number; c?: string };
 export type Shot = { kind: 'drop' | 'bolt'; x: number; y: number; vy: number; alive: boolean };
 export type Boss = { x: number; y: number; hp: number; max: number; name: string; state: 'wait' | 'enter' | 'hover' | 'dip' | 'rise' | 'hurt' | 'down' | 'gone'; st: number; t: number; inv: number; dropT: number; boltT: number; vx: number };
@@ -363,7 +363,7 @@ function bump(r: Run, cx: number, cy: number) {
     gotHeart(r);
     r.fx.push({ kind: 'pop', x: cx * T + 2, y: cy * T - 12, vx: 0, vy: -150, t: 0, life: 0.45 });
   } else {
-    r.items.push({ kind: what, x: cx * T, y: cy * T, t: 0, got: false });
+    r.items.push({ kind: what, x: cx * T, y: cy * T, t: 0, got: false, fy: cy * T, vy: -170, rest: false }); // springs up, then falls to you
     r.events.push('gift');
   }
 }
@@ -387,13 +387,26 @@ function collect(r: Run) {
 }
 
 function tickItems(r: Run, dt: number) {
-  const h = r.hero;
+  const h = r.hero, lv = r.lv;
   for (const it of r.items) {
     if (it.got) continue;
     it.t += dt;
-    const rise = Math.min(1, it.t / 0.35) * 16;
-    const y = it.y - rise + (it.t > 0.35 ? Math.sin((it.t - 0.35) * 4) * 1.5 : 0);
-    if (it.t > 0.3 && overlap(h.x, h.y, HW, HH, it.x + 2, y + 2, 12, 12)) {
+    // A popped power-up springs up out of its block, then falls and lands on the nearest solid below (usually the ground
+    // beside you), so it always comes down to where a thumb can reach it; then it sits there and bobs.
+    if (!it.rest) {
+      it.vy = Math.min(TERMINAL, it.vy + 900 * dt);
+      const ny = it.fy + it.vy * dt;
+      const c = Math.floor((it.x + T / 2) / T);
+      if (it.vy > 0) {
+        const r0 = Math.floor((it.fy + T) / T), r1 = Math.floor((ny + T) / T);
+        let hit = -1;
+        for (let rr = Math.max(0, r0); rr <= r1 && rr < ROWS; rr++) { const k = tileAt(lv, r.tiles, c, rr); if (SOLID.has(k) || k === ONEWAY) { hit = rr; break; } }
+        if (hit >= 0 && hit * T >= it.fy + T - 0.01) { it.fy = hit * T - T; it.vy = 0; it.rest = true; it.t = 0; } else it.fy = ny;
+        if (!it.rest && it.fy > ROWS * T + 40) { it.got = true; continue; } // fell out of the level: gone
+      } else it.fy = ny;
+    }
+    const y = itemY(it);
+    if (it.t > 0.2 && overlap(h.x, h.y, HW, HH, it.x + 2, y + 2, 12, 12)) {
       it.got = true;
       if (it.kind === 'life') { if (r.lives < LIFE_MAX) r.lives++; r.events.push('life'); }
       else { h.power = it.kind === 'wand' ? 'wand' : 'umbrella'; if (h.power === 'wand') h.extra = 1; }
@@ -402,7 +415,11 @@ function tickItems(r: Run, dt: number) {
     }
   }
 }
-export const itemY = (it: PowerItem) => it.y - Math.min(1, it.t / 0.35) * 16 + (it.t > 0.35 ? Math.sin((it.t - 0.35) * 4) * 1.5 : 0);
+/** Where a popped power-up sits: it springs up out of its block, then settles to rest on top of it (a tile above, like
+ *  Mario's mushroom) and bobs there, so a normal jump from below reaches it. (It used to float a further tile higher,
+ *  which put wand blocks near the ceiling out of reach of a real thumb.) */
+/** Where a popped power-up is drawn: wherever it has popped/fallen to, bobbing once it has landed. */
+export const itemY = (it: PowerItem) => it.fy + (it.rest ? Math.sin(it.t * 4) * 1.5 : 0);
 
 // ---------- enemies ----------
 const ENEMY_W = 12, ENEMY_H = 12;
