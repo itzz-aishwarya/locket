@@ -2,7 +2,7 @@
 // style thumbnails and colour swatches. It edits a copy of the look; skin stays your own.
 import { useMemo, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
-import { COLOURS, ITEMS, type Look } from '../../avatar/catalog';
+import { COLOURS, itemsFor, type Look } from '../../avatar/catalog';
 import { play } from '../../lib/sound';
 import { Tick } from '../../ui/icons';
 import { INK } from './art';
@@ -17,7 +17,7 @@ export function Styler({ look, onLook, hint }: { look: Look; onLook: (l: Look) =
   const [tab, setTab] = useState<Part>('outfit');
   const part = look[tab];
   const set = (patch: Partial<Look[Part]>) => { play('tap'); onLook({ ...look, [tab]: { ...part, ...patch } }); };
-  const items = useMemo(() => ITEMS[tab].map((label, i) => ({ label, i, look: { ...look, [tab]: { ...look[tab], style: i } } as Look })), [tab, look]);
+  const items = useMemo(() => itemsFor(look.body)[tab].map((label, i) => ({ label, i, look: { ...look, [tab]: { ...look[tab], style: i } } as Look })), [tab, look]);
   const [vb, w, h] = THUMB[tab];
   return (
     <div style={{ flex: 'none', display: 'flex', flexDirection: 'column', margin: '0 12px' }}>
@@ -54,7 +54,7 @@ export function Styler({ look, onLook, hint }: { look: Look; onLook: (l: Look) =
           })}
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', lineHeight: '16px', fontWeight: 600, color: 'var(--ink-2)' }}>
-          <span>{ITEMS[tab][part.style]} · {COLOURS[tab][part.color].name}</span>
+          <span>{itemsFor(look.body)[tab][part.style]} · {COLOURS[tab][part.color].name}</span>
           {tab === 'outfit' && <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span aria-hidden="true" style={{ width: '8px', height: '8px', background: '#FFD86A', boxShadow: ring(INK, 2) }} />theme colour</span>}
         </div>
         <div role="radiogroup" aria-label={`${TABS.find((t) => t.id === tab)!.label} colour`} style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: '2px 8px' }}>

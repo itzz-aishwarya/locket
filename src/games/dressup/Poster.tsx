@@ -3,7 +3,7 @@
 // hanging sign. The top-left corner stays clear for the card's title. With reduced motion it stays on your own look.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
-import { COLOURS, ITEMS, type Look } from '../../avatar/catalog';
+import { COLOURS, itemsFor, type Look } from '../../avatar/catalog';
 import { useProfile } from '../../state/profile';
 import { Crown, INK, Sparkle } from './art';
 import { dayKey, themeFor } from './themes';
@@ -15,8 +15,8 @@ function tries(look: Look, hint: string[]): Look[] {
   const col = (name: string) => Math.max(0, COLOURS.outfit.findIndex((s) => s.name === name));
   return [look, ...hint.map((h, i) => ({
     ...look,
-    outfit: { style: (look.outfit.style + 3 * (i + 1)) % ITEMS.outfit.length, color: col(h) },
-    hair: i === 1 ? { ...look.hair, style: (look.hair.style + 4) % ITEMS.hair.length } : look.hair,
+    outfit: { style: (look.outfit.style + 3 * (i + 1)) % itemsFor(look.body).outfit.length, color: col(h) },
+    hair: i === 1 ? { ...look.hair, style: (look.hair.style + 4) % itemsFor(look.body).hair.length } : look.hair,
   }))];
 }
 

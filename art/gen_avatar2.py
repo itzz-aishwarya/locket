@@ -345,14 +345,126 @@ def gingham():
     mary_janes(d); return d, sk
 OUT["Gingham"], _sk = gingham(); OLOOSE["Gingham"] = hem_loose(_sk) | {(x, 41) for x in range(6, 27, 2)}
 
+
+# ---------------- boys (decision 92): the same body, short hair styles and boyish outfits ----------------
+# A short fringe that shows more forehead, with a jagged edge and short sides.
+boy_bangs = {7: 17, 8: 16, 9: 11, 10: 10, 11: 11, 12: 10, 13: 11, 14: 10, 15: 11, 16: 10, 17: 11, 18: 10, 19: 11, 20: 10, 21: 11, 22: 16, 23: 17, 24: 17}
+FRONT["boy"] = rows(front_hair(boy_bangs, side_to=17))
+boy_back = {(x, y) for (x, y) in short_m if y <= 19 and not (y >= 18 and abs(x + .5 - 16) > 10.5)}
+BHAIR, BHLOOSE = {}, {}
+# Short: a neat crop
+BHAIR["Short"] = {"back": rows(back(boy_back)), "front": "boy", "extra": rows({})}
+# Spiky: short spikes standing up all along the crown's edge (each one rooted where the hair's top is at that column)
+spikes = set()
+top_of = {x: min(y for (xx, y) in boy_back if xx == x) for x in range(W) if any(xx == x for (xx, _) in boy_back)}
+for cx in (6, 9, 12, 15, 18, 21, 24, 27):
+    base = top_of.get(cx, 99)
+    if base > 20: continue
+    for k, hw in enumerate((1, 1, 0)):
+        spikes |= {(x, base - 1 - k) for x in range(cx - hw, cx + hw + 1) if 0 <= x < W and base - 1 - k >= 0}
+BHAIR["Spiky"] = {"back": rows(back(boy_back | spikes)), "front": "boy", "extra": rows(hair_shape(spikes))}
+# Side part: the swept fringe on short sides
+BHAIR["Side part"] = {"back": rows(back(boy_back)), "front": "swept", "extra": rows({})}
+# Curly top: a row of ringlets over the crown
+ex = {}
+for (cx, cy) in ((7.2, 8.6), (10.2, 5.8), (13.6, 4.4), (17.4, 4.1), (21, 5.3), (24.2, 7.6)): curl(ex, cx, cy, 2.2)
+BHAIR["Curly top"] = {"back": rows(back(boy_back)), "front": "boy", "extra": rows(ex)}
+# Mop: shaggy, down over the ears with a jagged edge, bangs over the brows
+mop = {(x, y) for (x, y) in short_m if y <= 22 and not (y >= 21 and (x + y) % 3 == 0)}
+BHAIR["Mop"] = {"back": rows(back(mop)), "front": "std", "extra": rows({})}
+# Cap: a short crop under a cap (the accent colour) with a brim to the left
+cap_m = {(x, y) for (x, y) in ell(16, 10, 11.2, 7.2) if y <= 10}
+brim = rect(2, 10, 12, 11)
+ex = ribbon(cap_m | brim)
+for (x, y) in brim: ex[(x, y)] = "r" if y == 11 or x <= 3 else "q"
+ex[(16, 3)] = "r"; ex[(15, 3)] = "r"
+for x in range(5, 28):
+    if (x, 10) in cap_m: ex[(x, 10)] = "r"
+BHAIR["Cap"] = {"back": rows(back(boy_back)), "front": "boy", "extra": rows(ex)}
+for k in BHAIR: BHLOOSE[k] = loose_rows(set())
+
+# boy outfits: tops on the same torso, short or long sleeves, shorts or trousers, sneakers
+short_sl = rect(8, 26, 10, 28) | rect(21, 26, 23, 28)
+long_sl = rect(8, 26, 10, 32) | rect(21, 26, 23, 32)
+shorts_m = rect(11, 33, 20, 40) - {(15, 39), (16, 39), (15, 40), (16, 40)}
+trousers_m = rect(11, 33, 20, 43) - {(15, y) for y in range(37, 44)} - {(16, y) for y in range(37, 44)}
+def sneakers(d):
+    for (x, y) in mary: d[(x, y)] = "u" if y == 44 else "w" if y == 45 else "2"
+    put(d, {(12, 43), (13, 43), (18, 43), (19, 43)}, "u")
+def legs_in(d, m, mat="o"):
+    s = enc(shade(m), mat)
+    for (x, y) in m:
+        if x in (14, 17) and y >= 37: s[(x, y)] = CODES[mat][2]       # the inner seam of each leg
+    d.update(s)
+BOUT, BOLOOSE = {}, {}
+# Tee & shorts: a ringer tee (cream with coloured sleeves and collar) over coloured shorts
+def tee():
+    d = enc(shade(top), "c"); d.update(enc(shade(short_sl), "o"))
+    for x in range(12, 20): d[(x, 25)] = "2"
+    put(d, {(14, 26), (15, 26), (16, 26), (17, 26)}, "3")
+    put(d, {(15, 28), (14, 29), (15, 29), (16, 29), (17, 29), (15, 30)}, "Y")   # a little star print
+    legs_in(d, shorts_m); sneakers(d); return d
+BOUT["Tee & shorts"] = tee(); BOLOOSE["Tee & shorts"] = set()
+# Hoodie: long sleeves, a hood folded at the neck, drawstrings, a kangaroo pocket; cream joggers
+def hoodie():
+    hood = {(x, y) for x in range(9, 23) for y in (24, 25) if not (14 <= x <= 17 and y == 24)}
+    d = enc(shade(top | long_sl | hood), "o")
+    for (x, y) in hood:
+        if y == 25: d[(x, y)] = "3"
+    put(d, {(14, 26), (17, 26), (14, 27), (17, 27), (14, 28), (17, 28), (13, 29), (18, 29)}, "p")
+    for x in range(12, 20): d[(x, 30)] = "3"
+    put(d, {(12, 31), (12, 32), (19, 31), (19, 32)}, "3")
+    legs_in(d, trousers_m, "c"); sneakers(d); return d
+BOUT["Hoodie"] = hoodie(); BOLOOSE["Hoodie"] = {(13, 29), (18, 29)}
+# Overalls: a cream tee under a coloured bib with straps and a pocket, trousers to the ankles
+def overalls():
+    d = enc(shade(top | short_sl), "c")
+    bib = rect(13, 27, 18, 32) | rect(12, 25, 13, 26) | rect(18, 25, 19, 26)
+    d.update(enc(shade(bib), "o"))
+    put(d, {(14, 29), (15, 29), (16, 29), (17, 29), (14, 30), (17, 30), (14, 31), (15, 31), (16, 31), (17, 31)}, "3")
+    put(d, {(13, 27), (18, 27)}, "Y")
+    legs_in(d, trousers_m); sneakers(d); return d
+BOUT["Overalls"] = overalls(); BOLOOSE["Overalls"] = set()
+# Striped tee: cream and colour stripes, coloured shorts
+def striped():
+    m = top | short_sl
+    base = shade(m); d = {}
+    for (x, y) in m:
+        d[(x, y)] = ("u" if base[(x, y)] != 3 else "v") if y % 2 == 0 else ("2" if base[(x, y)] != 3 else "3")
+    for x in range(12, 20): d[(x, 25)] = "3"
+    legs_in(d, shorts_m); sneakers(d); return d
+BOUT["Striped tee"] = striped(); BOLOOSE["Striped tee"] = set()
+# Polo: a coloured polo with a cream collar and placket, cream shorts
+def polo():
+    d = enc(shade(top | short_sl), "o")
+    put(d, {(12, 25), (13, 25), (18, 25), (19, 25), (12, 26), (13, 26), (18, 26), (19, 26), (13, 27), (18, 27)}, "u")
+    put(d, {(14, 25), (17, 25)}, "v")
+    put(d, {(15, 26), (16, 26), (15, 27), (16, 27), (15, 28), (16, 28)}, "3"); put(d, {(16, 26), (16, 28)}, "u")
+    legs_in(d, shorts_m, "c"); sneakers(d); return d
+BOUT["Polo"] = polo(); BOLOOSE["Polo"] = set()
+# Jacket: an open coloured jacket with lapels over a cream tee, coloured shorts
+def jacket():
+    d = enc(shade(top | long_sl), "o")
+    tee_m = rect(14, 26, 17, 32)
+    d.update(enc(shade(tee_m), "c"))
+    put(d, {(13, 26), (13, 27), (18, 26), (18, 27), (12, 25), (19, 25)}, "1")
+    put(d, {(13, 28), (18, 28)}, "3")
+    put(d, {(12, 31), (13, 31), (18, 31), (19, 31)}, "3")        # pocket lines
+    put(d, {(15, 27), (15, 29), (15, 31)}, "w")                    # the tee's seam
+    legs_in(d, shorts_m); sneakers(d); return d
+BOUT["Jacket"] = jacket(); BOLOOSE["Jacket"] = set()
+
 data = {
     "skin": rows(skin), "hands": rows(hands), "legs": rows(legs),
     "front": FRONT, "hair": HAIR, "hloose": HLOOSE,
     "outfit": {k: rows(v) for k, v in OUT.items()},
     "oloose": {k: loose_rows(v) for k, v in OLOOSE.items()},
     "face": {k: face(k) for k in EYE},
+    "boyhair": BHAIR, "boyhloose": BHLOOSE,
+    "boyoutfit": {k: rows(v) for k, v in BOUT.items()},
+    "boyoloose": {k: loose_rows(v) for k, v in BOLOOSE.items()},
 }
 open(os.path.join(HERE, "avatar_data.js"), "w", encoding="utf-8").write("var AV = " + json.dumps(data, separators=(",", ":")) + ";\n")
 # the app reads the same data as JSON
 open(os.path.join(HERE, "..", "src", "avatar", "avatarData.json"), "w", encoding="utf-8").write(json.dumps(data, separators=(",", ":")))
-print("ok", list(HAIR), list(OUT))
+print("ok", list(HAIR), list(OUT), list(BHAIR), list(BOUT))

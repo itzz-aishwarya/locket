@@ -1,7 +1,7 @@
 // Dress-Up Day on the server (010_dress_up.sql): today's entries and votes, yesterday's result and the Hall of crowns.
 // Without the server (or a circle) you can still style and preview; your look for the day is kept on the phone.
 import { useEffect, useState } from 'preact/hooks';
-import { COLOURS, ITEMS, type Look } from '../../avatar/catalog';
+import { COLOURS, itemsFor, type Look } from '../../avatar/catalog';
 import { supabase } from '../../lib/supabase';
 import { getCloud, useCloud } from '../../state/cloud';
 import { dayKey, yesterdayKey } from './themes';
@@ -21,12 +21,14 @@ const EMPTY: DressData = { status: 'offline', today: [], yesterday: [], votes: [
 /** Never trust a look from the server blindly: clamp every index into the catalogue. */
 const idx = (v: unknown, n: number) => (Number.isInteger(v) && (v as number) >= 0 && (v as number) < n ? (v as number) : 0);
 export function cleanLook(raw: unknown): Look {
-  const l = (raw ?? {}) as Record<string, Record<string, unknown> | undefined>;
+  const l = (raw ?? {}) as Record<string, Record<string, unknown> | undefined> & { body?: unknown };
+  const body = l.body === 'boy' ? 'boy' : undefined, items = itemsFor(body);
   return {
+    ...(body ? { body } : {}),
     skin: { color: idx(l.skin?.color, COLOURS.skin.length) },
-    hair: { style: idx(l.hair?.style, ITEMS.hair.length), color: idx(l.hair?.color, COLOURS.hair.length) },
-    eyes: { style: idx(l.eyes?.style, ITEMS.eyes.length), color: idx(l.eyes?.color, COLOURS.eyes.length) },
-    outfit: { style: idx(l.outfit?.style, ITEMS.outfit.length), color: idx(l.outfit?.color, COLOURS.outfit.length) },
+    hair: { style: idx(l.hair?.style, items.hair.length), color: idx(l.hair?.color, COLOURS.hair.length) },
+    eyes: { style: idx(l.eyes?.style, items.eyes.length), color: idx(l.eyes?.color, COLOURS.eyes.length) },
+    outfit: { style: idx(l.outfit?.style, items.outfit.length), color: idx(l.outfit?.color, COLOURS.outfit.length) },
   };
 }
 

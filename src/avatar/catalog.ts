@@ -15,8 +15,20 @@ export const COLOURS = {
   outfit: sw([['Pink', '#F7B9CB'], ['Rose', '#E98AA8'], ['Peach', '#FFC9A8'], ['Butter', '#FFE6A1'], ['Mint', '#C3E8D2'], ['Sage', '#A9CBA0'], ['Sky', '#C7E3F7'], ['Denim', '#7FA3D1'], ['Lavender', '#DCCBF2'], ['Lilac', '#B9A0E0'], ['Cream', '#FFF0D6'], ['Cocoa', '#A07862']]),
 };
 
-/** A player's look: style and colour indices into ITEMS and COLOURS. Skin is colour only. */
+/** Boys (decision 92): the same body, eyes and colours, with their own hair styles and outfits. */
+export const BOY_ITEMS = {
+  hair: ['Short', 'Spiky', 'Side part', 'Curly top', 'Mop', 'Cap'],
+  eyes: ITEMS.eyes,
+  outfit: ['Tee & shorts', 'Hoodie', 'Overalls', 'Striped tee', 'Polo', 'Jacket'],
+} as const;
+export type Body = 'girl' | 'boy';
+export type Items = { hair: readonly string[]; eyes: readonly string[]; outfit: readonly string[] };
+/** The styles a look can pick from: a girl's or a boy's. */
+export const itemsFor = (body?: Body): Items => (body === 'boy' ? BOY_ITEMS : ITEMS);
+
+/** A player's look: style and colour indices into itemsFor(body) and COLOURS. Skin is colour only; no body means girl. */
 export type Look = {
+  body?: Body;
   skin: { color: number };
   hair: { style: number; color: number };
   eyes: { style: number; color: number };
@@ -29,6 +41,12 @@ export const DEFAULT_LOOK: Look = {
   eyes: { style: 1, color: 0 },
   outfit: { style: 0, color: 4 },
 };
+/** The same look as a girl or a boy: hair and outfit styles start over (the other set's indices mean nothing), colours stay. */
+export function withBody(look: Look, body: Body): Look {
+  if ((look.body ?? 'girl') === body) return look;
+  const hair = body === 'boy' ? 0 : 1, hairColor = body === 'boy' && look.hair.color >= 6 ? 1 : look.hair.color; // pink pigtails → espresso crop
+  return { ...look, body, hair: { style: hair, color: hairColor }, outfit: { style: 0, color: look.outfit.color } };
+}
 
 // Every colour slot an avatar can paint, in drawing order.
 export const SLOTS = ['h1', 'h2', 'h3', 'h4', 's1', 's2', 's3', 's4', 'o1', 'o2', 'o3', 'o4', 'c1', 'c2', 'c3', 'c4', 'r1', 'r2', 'r3', 'r4', 'K', 'W', 'E', 'F', 'b', 'm', 'g', 'L', 'l', 'R', 'Y'] as const;
