@@ -4,11 +4,12 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Look } from '../../avatar/catalog';
 import { play } from '../../lib/sound';
-import { sendMessage, useCloud } from '../../state/cloud';
+import { useCloud } from '../../state/cloud';
 import { Loader } from '../../ui/icons';
 import { Header } from '../../ui/wrap/Wrap';
 import { BOTS, BUTTER, CREAM, HOT, INK, KART_IDS, KARTS, type KartId, MINT, PINK, PINKL, pickBots, TRACK_IDS, TRACKS, type TrackId } from './data';
 import { type GridSpot, inviteText, joinRoom, MAX_RACERS, type Room, type RoomApi } from './live';
+import { InvitePicker } from '../../ui/InvitePicker';
 import { type Entrant, Race } from './Race';
 import { Face, G, Icon, KartPic, LABEL, NOTE, RAISED, REACTS, SKY_X, useTrackThumb, WALLPAPER } from './ui';
 
@@ -21,7 +22,6 @@ export function LiveScreen({ room, host, kart, track, look, onExit, say }: { roo
   useEffect(() => {
     const a = joinRoom(room, host, kart, track, setSt);
     api.current = a;
-    if (host) void sendMessage(inviteText(TRACKS[track].title, room), 'group').then((ok) => say(ok ? 'Invite sent to the group chat!' : "Couldn't post the invite, but friends can still join from Games."));
     return () => a.leave();
   }, [room]);
   const me = cloud.me ?? 'me';
@@ -85,6 +85,7 @@ const Wall = ({ children }: { children: preact.ComponentChildren }) => (
 );
 
 export function LobbyView({ st, api, host, me, lookOf, onExit, say }: { st: Room; api: RoomApi; host: boolean; me: string; lookOf: (id: string) => Look | undefined; onExit: () => void; say: (m: string) => void }) {
+  const [inviting, setInviting] = useState(false);
   const thumb = useTrackThumb(st.track, PREVIEW, 2600, SKY_X[st.track]);
   const players = st.players.slice(0, MAX_RACERS);
   const mine = players.find((p) => p.id === me);
@@ -152,7 +153,7 @@ export function LobbyView({ st, api, host, me, lookOf, onExit, say }: { st: Room
             <button key={label} type="button" class="px-icon-btn" aria-label={`Send ${label}`} onClick={() => { play('tap'); api.react(k); }} style={{ width: '54px', height: '40px', boxShadow: 'var(--ring-2), 0 4px 0 0 var(--ink)' }}><Icon g={g} px={3} c={c} /></button>
           ))}
         </div>
-        {host && <button type="button" onClick={() => void sendMessage(inviteText(TRACKS[st.track].title, st.room), 'group').then((ok) => say(ok ? 'Invite sent again!' : "Couldn't send the invite."))}
+        {host && <button type="button" onClick={() => setInviting(true)}
           style={{ alignSelf: 'center', padding: '4px', border: 0, background: 'none', fontFamily: 'inherit', fontWeight: 700, fontSize: '15px', color: '#C94E7C', textDecoration: 'underline', cursor: 'pointer' }}>Invite the group again</button>}
       </div>
       <div style={{ flex: 'none', padding: '10px 16px 12px' }}>
@@ -164,6 +165,7 @@ export function LobbyView({ st, api, host, me, lookOf, onExit, say }: { st: Room
             {mine?.ready ? `Ready! Waiting for ${players.find((p) => p.host)?.name ?? 'the host'}` : "I'm ready!"}
           </button>}
       </div>
+      {inviting && <InvitePicker title="Invite again" text={inviteText(TRACKS[st.track].title, st.room)} onClose={() => setInviting(false)} onSent={(who) => say(who ? `Invite sent to ${who}!` : "Couldn't send the invite.")} />}
     </Wall>
   );
 }

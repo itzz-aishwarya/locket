@@ -20,6 +20,7 @@ import { Leaderboard } from './Leaderboard';
 import { LevelPicker, RaceScreen } from './Race';
 import { coopText } from '../../wrap/coop';
 import { inviteText, newRoom, useOpenRaces } from '../../wrap/race';
+import { InvitePicker } from '../InvitePicker';
 
 export const NAME = 'Wrap It Up!';
 const INK = '#5A3A57';
@@ -181,13 +182,8 @@ function Friends({ onPlay, onRace }: { onPlay: (p: Puzzle, m: Mode) => void; onR
   const mine = best(daily.id);
   const open = useOpenRaces();
   const [picking, setPicking] = useState<'race' | 'coop' | null>(null);
-  const host = (p: Puzzle) => {
-    const coop = picking === 'coop';
-    setPicking(null);
-    const room = newRoom();
-    void sendMessage(coop ? coopText(room, p) : inviteText(room, p), 'group');
-    onRace(room, p.id, true, coop);
-  };
+  const [inviting, setInviting] = useState<{ room: string; p: Puzzle; coop: boolean } | null>(null); // the new room, while you pick who to invite
+  const host = (p: Puzzle) => { const coop = picking === 'coop'; setPicking(null); setInviting({ room: newRoom(), p, coop }); };
   const ranked = rows?.some((r) => r.member.user_id === cloud.me) ? rows : [...(rows ?? []), ...(profile ? [{ member: { user_id: cloud.me ?? 'me', name: profile.name, look: profile.look, joined_at: '' }, moves: mine ?? 0 }] : [])];
   const { w, h } = boardSize(thumb.board), k = Math.min(104 / w, 108 / h);
 
@@ -247,6 +243,7 @@ function Friends({ onPlay, onRace }: { onPlay: (p: Puzzle, m: Mode) => void; onR
         <button type="button" class="px-btn" disabled={!cloud.circle} onClick={() => setPicking('coop')} style={{ width: '100%', height: '44px', marginTop: '12px', fontSize: '17px', background: '#C7E3F7' }}>Invite a friend to play</button>
       </div>
       {picking && <LevelPicker onClose={() => setPicking(null)} onPick={host} />}
+      {inviting && <InvitePicker title={inviting.coop ? 'Who do you play with?' : 'Who do you race?'} text={inviting.coop ? coopText(inviting.room, inviting.p) : inviteText(inviting.room, inviting.p)} onClose={() => setInviting(null)} onSent={() => { onRace(inviting.room, inviting.p.id, true, inviting.coop); setInviting(null); }} />}
 
       <div style={card}>
         <h2 style={{ margin: 0, fontSize: '18px', lineHeight: '22px' }}>Challenges for you</h2>
