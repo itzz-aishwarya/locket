@@ -55,7 +55,7 @@ function scenery(w: number, h: number, dpr: number) {
   const r = seeded(7);
   for (let i = 0; i < Math.round(w / 26); i++) { // little flowers in the grass and on the near hill
     const x = Math.round((r() * (w - 6)) / 3) * 3, y = Math.round((groundY - 18 + r() * (h - groundY + 6)) / 3) * 3;
-    const petal = ['#FFFBF6', '#F7B9CB', '#FFD86A'][i % 3];
+    const petal = ['var(--cream)', 'var(--pink)', '#FFD86A'][i % 3];
     g.fillStyle = petal; g.fillRect(x + 3, y, 3, 3); g.fillRect(x, y + 3, 9, 3); g.fillRect(x + 3, y + 6, 3, 3);
     g.fillStyle = i % 3 === 2 ? '#E9A94F' : '#FFD86A'; g.fillRect(x + 3, y + 3, 3, 3);
   }
@@ -295,7 +295,7 @@ export function Game({ onExit }: { onExit: () => void }) {
           </button>
         ) : (
           <button type="button" class="px-icon-btn" aria-label="Leaderboard" onClick={() => go('board')} style={{ width: '44px', height: '44px', background: '#FFE6A1' }}>
-            <PixelIcon grid={G.trophy} colours={{ X: INK, Y: '#FFD86A', C: '#FFFBF6' }} px={4} />
+            <PixelIcon grid={G.trophy} colours={{ X: INK, Y: '#FFD86A', C: 'var(--cream)' }} px={4} />
           </button>
         )} />
       <div ref={area} class="pt-area" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
@@ -366,7 +366,7 @@ export function Game({ onExit }: { onExit: () => void }) {
       </div>
       {/* the leaderboard covers the game rather than replacing it, so the canvases keep their size and drawing */}
       {phase === 'board' && (
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', paddingTop: '44px', paddingBottom: '22px', boxSizing: 'border-box', background: '#FCEFF3' }}>
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', paddingTop: '44px', paddingBottom: '22px', boxSizing: 'border-box', background: 'var(--bg)' }}>
           <Board onBack={() => go(result ? 'over' : 'start')} />
         </div>
       )}
@@ -388,7 +388,7 @@ const CSS = `
 
 /** The screen scaffolding shared by the game and its leaderboard. */
 const Shell = ({ children }: { children: preact.ComponentChildren }) => (
-  <div class="screen" style={{ background: '#FCEFF3' }}>
+  <div class="screen" style={{ background: 'var(--bg)' }}>
     <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0, display: 'flex', flexDirection: 'column', paddingTop: '44px', paddingBottom: '22px', boxSizing: 'border-box' }}>
       {children}
     </div>
@@ -411,7 +411,7 @@ const Icons = ({ grids }: { grids: string[][] }) => (
 const Bests = ({ week, ever }: { week?: number; ever?: number }) => (
   <div style={{ display: 'flex', gap: '8px' }}>
     {([['This week', week], ['All time', ever]] as const).map(([label, v]) => (
-      <span key={label} style={{ flex: '1 1 0', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '6px 4px 8px', background: '#FCDCE6', boxShadow: 'var(--ring-2)' }}>
+      <span key={label} style={{ flex: '1 1 0', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '6px 4px 8px', background: 'var(--pink-light)', boxShadow: 'var(--ring-2)' }}>
         <span style={NOTE}>{label}</span>
         <b style={{ fontSize: '22px', lineHeight: '26px' }}>{v ?? '–'}</b>
       </span>

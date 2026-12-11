@@ -16,16 +16,16 @@ import { MatchStyles, type Mode, periodOf, Play } from './play';
 export { Poster } from './poster';
 export const META = { id: 'match', name: 'Pastel Match', tagline: 'Swap sweets to make rows of three' };
 
-const INK = '#5A3A57';
+const INK = 'var(--ink)';
 const R2 = 'var(--ring-2)';
 const RAISED = 'var(--ring-4), 0 6px 0 0 var(--ink)';
 const card = { background: 'var(--cream)', boxShadow: RAISED, padding: '14px', boxSizing: 'border-box' } as const;
 const note = { fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' } as const;
 const MEDAL = ['#FFD86A', '#DCDCE6', '#E8B48A'];
-const trophy = <PixelIcon grid={G.trophy} colours={{ X: INK, Y: '#FFD86A', C: '#FFFBF6' }} px={4} />;
+const trophy = <PixelIcon grid={G.trophy} colours={{ X: INK, Y: '#FFD86A', C: 'var(--cream)' }} px={4} />;
 
 const Face = ({ look, size }: { look?: Member['look']; size: number }) => (
-  <span aria-hidden="true" style={{ flex: 'none', width: `${size}px`, height: `${size}px`, overflow: 'hidden', background: '#FCDCE6', boxShadow: R2 }}>{look && <Avatar look={look} width={size} height={size} viewBox="6 2 22 22" />}</span>
+  <span aria-hidden="true" style={{ flex: 'none', width: `${size}px`, height: `${size}px`, overflow: 'hidden', background: 'var(--pink-light)', boxShadow: R2 }}>{look && <Avatar look={look} width={size} height={size} viewBox="6 2 22 22" />}</span>
 );
 
 type View = { v: 'menu' } | { v: 'play'; mode: Mode } | { v: 'board'; tab: 'daily' | 'all'; from?: Mode };
@@ -35,7 +35,7 @@ const SWEET_NAMES = ['strawberry macaron', 'heart candy', 'bow', 'cupcake', 'sta
 export function Game({ onExit }: { onExit: () => void }) {
   const [view, setView] = useState<View>({ v: 'menu' });
   return (
-    <div class="screen" style={{ background: '#FCEFF3' }}>
+    <div class="screen" style={{ background: 'var(--bg)' }}>
       <MatchStyles />
       <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0, display: 'flex', flexDirection: 'column', paddingTop: '44px', paddingBottom: '22px', boxSizing: 'border-box' }}>
         {view.v === 'menu' && <Menu onExit={onExit} onPlay={(mode) => setView({ v: 'play', mode })} onBoard={() => setView({ v: 'board', tab: 'daily' })} />}
@@ -71,7 +71,7 @@ function Menu({ onExit, onPlay, onBoard }: { onExit: () => void; onPlay: (m: Mod
 
         <LevelMap onPlay={(id) => onPlay({ kind: 'level', id })} />
 
-        <div style={{ ...card, flex: 'none', background: 'linear-gradient(#FCDCE6 0 52px, var(--cream) 52px)' }}>
+        <div style={{ ...card, flex: 'none', background: 'linear-gradient(var(--pink-light) 0 52px, var(--cream) 52px)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '16px' }}>
             <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Daily sweets</h2>
             <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>{MOVES} moves</span>
@@ -85,7 +85,7 @@ function Menu({ onExit, onPlay, onBoard }: { onExit: () => void; onPlay: (m: Mod
               : top.map((r, i) => {
                 const me = r.member.user_id === cloud.me;
                 return (
-                  <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '6px 8px', background: me ? '#FCDCE6' : 'transparent' }}>
+                  <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '6px 8px', background: me ? 'var(--pink-light)' : 'transparent' }}>
                     <b style={{ width: '16px', fontSize: '16px' }}>{i + 1}</b>
                     <Face look={r.member.look} size={30} />
                     <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: '15px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me ? 'You' : r.member.name}</span>
@@ -155,7 +155,7 @@ function Leaderboard({ tab, onTab, onBack }: { tab: 'daily' | 'all'; onTab: (t: 
           : rows.map((r, i) => {
             const me = r.member.user_id === cloud.me;
             return (
-              <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: me ? '#FCDCE6' : 'var(--cream)', boxShadow: 'var(--ring-4)' }}>
+              <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: me ? 'var(--pink-light)' : 'var(--cream)', boxShadow: 'var(--ring-4)' }}>
                 <span style={{ width: '30px', height: '30px', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: MEDAL[i] ?? 'transparent', boxShadow: i < 3 ? R2 : 'none', fontSize: '17px', fontWeight: 700 }}>{i + 1}</span>
                 <Face look={r.member.look} size={40} />
                 <b style={{ flex: '1 1 auto', minWidth: 0, fontSize: '16px', lineHeight: '20px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me ? 'You' : r.member.name}</b>
@@ -175,7 +175,7 @@ function LevelMap({ onPlay }: { onPlay: (id: string) => void }) {
   const total = totalStars(save);
   return (
     <div style={{ ...card, flex: 'none', padding: 0, overflow: 'hidden' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '14px 14px 10px', background: '#FCDCE6' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '14px 14px 10px', background: 'var(--pink-light)' }}>
         <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Levels</h2>
         <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>{total} of {LEVELS.length * 3} <Stars n={1} px={2} gap={0} /></span>
       </div>
@@ -183,7 +183,7 @@ function LevelMap({ onPlay }: { onPlay: (id: string) => void }) {
         const levels = LEVELS.filter((l) => l.world === w.n);
         const open = unlocked(save, LEVELS.indexOf(levels[0]));
         return (
-          <div key={w.n} style={{ padding: '10px 14px 12px', borderTop: '2px solid #F1E6EE' }}>
+          <div key={w.n} style={{ padding: '10px 14px 12px', borderTop: '2px solid var(--shade)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
               <span style={{ padding: '1px 8px', background: w.colour, boxShadow: 'var(--ring-2)', fontSize: '13px', fontWeight: 700 }}>World {w.n}</span>
               <b style={{ fontSize: '15px' }}>{w.name}</b>
@@ -195,11 +195,11 @@ function LevelMap({ onPlay }: { onPlay: (id: string) => void }) {
                 const label = `Level ${l.id}, ${l.name}: ${goalText(l.goal, SWEET_NAMES)} in ${l.moves} moves${ok ? `, ${st} stars` : ', locked'}`;
                 return ok ? (
                   <button key={l.id} type="button" aria-label={label} title={goalText(l.goal, SWEET_NAMES)} onClick={() => onPlay(l.id)}
-                    style={{ width: '58px', height: '64px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: 0, border: 0, borderRadius: 0, fontFamily: 'inherit', color: 'var(--ink)', background: isCur ? 'var(--pink)' : cleared(save, l.id) ? 'var(--cream)' : '#FFF4EA', boxShadow: 'var(--ring-4), 0 6px 0 0 var(--ink)', cursor: 'pointer' }}>
+                    style={{ width: '58px', height: '64px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: 0, border: 0, borderRadius: 0, fontFamily: 'inherit', color: 'var(--ink)', background: isCur ? 'var(--pink)' : cleared(save, l.id) ? 'var(--cream)' : 'var(--cream-2)', boxShadow: 'var(--ring-4), 0 6px 0 0 var(--ink)', cursor: 'pointer' }}>
                     <b style={{ fontSize: '20px', lineHeight: '22px' }}>{l.n}</b><Stars n={st} px={2} gap={1} />
                   </button>
                 ) : (
-                  <span key={l.id} role="img" aria-label={label} style={{ width: '58px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#EFE3EA', boxShadow: 'var(--ring-2)' }}><PixelIcon {...ICONS.lock} px={3} /></span>
+                  <span key={l.id} role="img" aria-label={label} style={{ width: '58px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--shade-4)', boxShadow: 'var(--ring-2)' }}><PixelIcon {...ICONS.lock} px={3} /></span>
                 );
               })}
             </div>

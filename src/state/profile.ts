@@ -1,6 +1,7 @@
 // The player's own profile. Kept on the device for now (M1); moves to the server in M5.
 import { useEffect, useState } from 'preact/hooks';
 import { DEFAULT_LOOK, type Look } from '../avatar/catalog';
+import { applyTheme, themeOf } from '../ui/theme';
 
 export type Profile = { name: string; look: Look };
 
@@ -18,6 +19,7 @@ function read(): Profile | null {
 }
 
 let current: Profile | null = read();
+applyTheme(themeOf(current?.look));
 const listeners = new Set<(p: Profile | null) => void>();
 
 export function getProfile() {
@@ -26,6 +28,7 @@ export function getProfile() {
 
 export function saveProfile(p: Profile) {
   current = p;
+  applyTheme(themeOf(p.look));
   try {
     localStorage.setItem(KEY, JSON.stringify(p));
   } catch {

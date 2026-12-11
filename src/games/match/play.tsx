@@ -253,7 +253,7 @@ export function Play({ mode, onBack, onBoard, onNext }: { mode: Mode; onBack: ()
 
   const stars = starsFor(score);
   const stat = (k: string, v: string, hot = false) => (
-    <div style={{ flex: '1 1 0', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '6px 0', background: hot ? '#FCDCE6' : 'var(--cream)', boxShadow: R2 }}>
+    <div style={{ flex: '1 1 0', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '6px 0', background: hot ? 'var(--pink-light)' : 'var(--cream)', boxShadow: R2 }}>
       <span style={{ fontSize: '12px', lineHeight: '14px', fontWeight: 700, color: 'var(--ink-2)' }}>{k}</span>
       <b style={{ fontSize: '20px', lineHeight: '24px' }}>{v}</b>
     </div>
@@ -270,15 +270,15 @@ export function Play({ mode, onBack, onBoard, onNext }: { mode: Mode; onBack: ()
       </div>
       {level && prog && (
         /* the goal meter: fills as the goal comes together */
-        <div role="img" aria-label={`${prog.done} of ${prog.need}`} style={{ flex: 'none', position: 'relative', height: '14px', margin: '14px 28px 4px', background: '#FFF4EA', boxShadow: R2 }}>
+        <div role="img" aria-label={`${prog.done} of ${prog.need}`} style={{ flex: 'none', position: 'relative', height: '14px', margin: '14px 28px 4px', background: 'var(--cream-2)', boxShadow: R2 }}>
           <i style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(1, prog.done / prog.need) * 100}%`, background: 'repeating-linear-gradient(90deg, #9FDDB8 0 12px, #7CCB9C 12px 16px)', transition: rm ? 'none' : 'width 0.3s steps(4)' }} />
         </div>
       )}
-      {!level && <div role="img" aria-label={`${stars} of 3 stars so far`} style={{ flex: 'none', position: 'relative', height: '14px', margin: '14px 28px 4px', background: '#FFF4EA', boxShadow: R2 }}>
-        <i style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${fill * 100}%`, background: 'repeating-linear-gradient(90deg, var(--pink) 0 12px, #F49AB8 12px 16px)', transition: rm ? 'none' : 'width 0.3s steps(4)' }} />
+      {!level && <div role="img" aria-label={`${stars} of 3 stars so far`} style={{ flex: 'none', position: 'relative', height: '14px', margin: '14px 28px 4px', background: 'var(--cream-2)', boxShadow: R2 }}>
+        <i style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${fill * 100}%`, background: 'repeating-linear-gradient(90deg, var(--pink) 0 12px, var(--pink-mid) 12px 16px)', transition: rm ? 'none' : 'width 0.3s steps(4)' }} />
         {STAR_AT.map((s, i) => (
           <span key={s} style={{ position: 'absolute', left: `calc(${(s / STAR_AT[2]) * 100}% - 12px)`, top: '-6px' }}>
-            <PixelIcon grid={['...1...', '..111..', '1111111', '.11211.', '.11111.', '.11.11.', '.1...1.']} colours={{ 1: score >= s ? '#F2C46B' : '#E2D2DF', 2: score >= s ? '#FFFFFF' : '#E2D2DF' }} px={i === 2 ? 4 : 3} />
+            <PixelIcon grid={['...1...', '..111..', '1111111', '.11211.', '.11111.', '.11.11.', '.1...1.']} colours={{ 1: score >= s ? '#F2C46B' : 'var(--shade-3)', 2: score >= s ? '#FFFFFF' : 'var(--shade-3)' }} px={i === 2 ? 4 : 3} />
           </span>
         ))}
       </div>}
@@ -322,7 +322,7 @@ export function Play({ mode, onBack, onBoard, onNext }: { mode: Mode; onBack: ()
                   );
                 }
                 if (f.t === 'row') return <span key={f.key} class="pm-row" style={{ position: 'absolute', left: 0, top: `${f.y * C + 12}px`, width: `${W * C}px`, height: `${C - 24}px`, background: '#FFFFFF', boxShadow: '0 -4px 0 0 #FFE27A, 0 4px 0 0 #FFE27A', pointerEvents: 'none' }} />;
-                if (f.t === 'rainbow') return <span key={f.key} class="pm-flash" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(#F49AB8, #FFD86A, #9FDDB8, #8FC8EE, #C9A3EC)', pointerEvents: 'none' }} />;
+                if (f.t === 'rainbow') return <span key={f.key} class="pm-flash" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(var(--pink-mid), #FFD86A, #9FDDB8, #8FC8EE, #C9A3EC)', pointerEvents: 'none' }} />;
                 return null;
               })}
             </div>

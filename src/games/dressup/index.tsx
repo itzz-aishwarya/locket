@@ -94,7 +94,7 @@ export function Game({ onExit }: { onExit: () => void }) {
   };
 
   return (
-    <div class="screen" style={{ background: '#FCEFF3' }}>
+    <div class="screen" style={{ background: 'var(--bg)' }}>
       <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0, display: 'flex', flexDirection: 'column', paddingTop: '44px', paddingBottom: '22px', boxSizing: 'border-box' }}>
         {view === 'home' && <Home theme={theme} data={data} me={me} look={mine ?? draft ?? base} entered={!!mine} myVote={myVote} nameOf={nameOf}
           onExit={onExit} onStyle={() => { setDraft(local.draft ?? mine ?? base); setView('style'); }} onVote={() => setView('vote')} onHall={() => setView('hall')} />}
@@ -172,7 +172,7 @@ function StatusCard({ data, others, circle }: { data: DressData; others: number;
             : others === 0 ? 'Nobody else has entered yet. Their looks appear here as they enter.'
               : `${others} ${others === 1 ? 'friend has' : 'friends have'} entered today.`;
   return (
-    <div style={{ flex: 'none', minHeight: '56px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 14px', background: '#F1E6EE', boxShadow: 'var(--ring-2)' }}>
+    <div style={{ flex: 'none', minHeight: '56px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 14px', background: 'var(--shade)', boxShadow: 'var(--ring-2)' }}>
       {text === null ? <Loader label="Loading today’s looks…" /> : <b style={{ fontSize: '14px', lineHeight: '18px' }}>{text}</b>}
     </div>
   );
@@ -218,7 +218,7 @@ function StyleView({ theme, look, base, entered, locked, onLook, onEnter, onBack
             style={{ position: 'absolute', right: '10px', top: '10px', display: 'flex', alignItems: 'center', gap: '6px', padding: '2px 8px', fontSize: '13px', lineHeight: '18px', fontWeight: 700, background: left ? 'var(--cream)' : '#FFE6A1', boxShadow: 'var(--ring-2)' }}>
             {left ? `0:${String(left).padStart(2, '0')}` : 'Time’s up! Enter when ready'}
           </span>
-          <span aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, height: '4px', width: `${(left / STYLE_SECONDS) * 100}%`, background: '#E98AA8', transition: 'width 1s steps(2)' }} /></>}
+          <span aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, height: '4px', width: `${(left / STYLE_SECONDS) * 100}%`, background: 'var(--pink-dark)', transition: 'width 1s steps(2)' }} /></>}
         </Stage>}
       </div>
       {locked ? (
@@ -271,7 +271,7 @@ function EntryCard({ tag, theme, entry, mineEntry, picked, revealed, name, votes
 }) {
   const who = mineEntry ? 'You' : revealed ? name : tag;
   return (
-    <div style={{ ...card, display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: picked ? `0 -4px 0 0 #E98AA8, 0 4px 0 0 #E98AA8, -4px 0 0 0 #E98AA8, 4px 0 0 0 #E98AA8, 0 10px 0 0 ${INK}` : RAISED }}>
+    <div style={{ ...card, display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: picked ? `0 -4px 0 0 var(--pink-dark), 0 4px 0 0 var(--pink-dark), -4px 0 0 0 var(--pink-dark), 4px 0 0 0 var(--pink-dark), 0 10px 0 0 ${INK}` : RAISED }}>
       <Stage theme={theme} look={entry.look} px={2} height={150} crown={leading} label={`${who}'s look`} />
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 8px 8px 10px', borderTop: `4px solid ${INK}` }}>
         <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
@@ -282,7 +282,7 @@ function EntryCard({ tag, theme, entry, mineEntry, picked, revealed, name, votes
           <span style={{ flex: 'none', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 700, color: 'var(--ink-2)' }}>yours</span>
         ) : (
           <button type="button" class="px-icon-btn" aria-pressed={picked} aria-label={picked ? `Your vote: ${who}. Tap to take it back` : `Vote for ${who}`} onClick={onVote}
-            style={{ flex: 'none', width: '44px', height: '44px', background: picked ? '#FCDCE6' : 'var(--cream)' }}>
+            style={{ flex: 'none', width: '44px', height: '44px', background: picked ? 'var(--pink-light)' : 'var(--cream)' }}>
             <Heart on={picked} px={4} />
           </button>
         )}
@@ -334,7 +334,7 @@ function Hall({ data, me, day, nameOf, onBack }: { data: DressData; me: string; 
         {people.length > 0 && (
           <div style={{ ...card, padding: '6px 14px' }}>
             {people.map((p, i) => (
-              <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 0', borderTop: i ? '2px solid #F1E6EE' : 0 }}>
+              <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 0', borderTop: i ? '2px solid var(--shade)' : 0 }}>
                 <Face look={p.look} size={40} />
                 <b style={{ flex: '1 1 auto', minWidth: 0, fontSize: '16px', lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.id === me ? `${p.name} (you)` : p.name}</b>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '18px', fontWeight: 700 }}><Crown px={2} dim={!p.n} />× {p.n}</span>

@@ -6,8 +6,9 @@ export const BASE = `${import.meta.env.BASE_URL}assets/`;
 export const LAPS = 3;
 
 // ---------- the colours of the app's pixel UI ----------
-export const INK = '#5A3A57', K = '#3A2230', CREAM = '#FFFBF6', PINK = '#F7B9CB', PINKD = '#E98AA8', PINKL = '#FCDCE6';
-export const INK2 = '#8A6A87', MINT = '#C3E8D2', BUTTER = '#FFE6A1', HOT = '#F06C9B', BG = '#FCEFF3';
+// the screens' colours follow the app theme (CSS variables, decision 93); K is a sprite outline and stays
+export const INK = 'var(--ink)', K = '#3A2230', CREAM = 'var(--cream)', PINK = 'var(--pink)', PINKD = 'var(--pink-dark)', PINKL = 'var(--pink-light)';
+export const INK2 = 'var(--ink-2)', MINT = '#C3E8D2', BUTTER = '#FFE6A1', HOT = 'var(--pink-hot)', BG = 'var(--bg)';
 
 // ---------- karts (rally_karts.png, see games/rally/rally_karts.json) ----------
 export type KartId = 'strawberry' | 'cupcake' | 'swan' | 'teacup';

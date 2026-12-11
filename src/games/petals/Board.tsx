@@ -43,7 +43,7 @@ export function Board({ onBack }: { onBack: () => void }) {
             const me = r.member.user_id === cloud.me;
             const look = me && profile ? profile.look : r.member.look;
             return (
-              <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: me ? '#FCDCE6' : 'var(--cream)', boxShadow: 'var(--ring-4)' }}>
+              <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: me ? 'var(--pink-light)' : 'var(--cream)', boxShadow: 'var(--ring-4)' }}>
                 <span style={{ width: '30px', height: '30px', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: MEDAL[i] ?? 'transparent', boxShadow: i < 3 ? 'var(--ring-2)' : 'none', fontSize: '17px', fontWeight: 700 }}>{i + 1}</span>
                 <span aria-hidden="true" style={{ width: '40px', height: '40px', flex: 'none', overflow: 'hidden', background: '#FFF3E8', boxShadow: 'var(--ring-2)' }}><Avatar look={look} width={40} height={40} viewBox="6 2 22 22" /></span>
                 <b style={{ flex: '1 1 auto', minWidth: 0, fontSize: '16px', lineHeight: '20px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me ? 'You' : r.member.name}</b>

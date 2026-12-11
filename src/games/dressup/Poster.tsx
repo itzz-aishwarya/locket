@@ -42,16 +42,16 @@ export function Poster() {
       {/* spotlight */}
       <span aria-hidden="true" style={{ position: 'absolute', left: `${AX - 40}px`, top: 0, width: '182px', height: '172px', background: 'linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.15))', clipPath: 'polygon(40% 0, 60% 0, 100% 100%, 0 100%)' }} />
       {/* curtains and valance */}
-      <span aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width: '26px', height: '200px', background: 'repeating-linear-gradient(90deg, #E98AA8 0 8px, #D9708F 8px 12px)', boxShadow: `4px 0 0 0 ${INK}` }} />
-      <span aria-hidden="true" style={{ position: 'absolute', right: 0, top: 0, width: '26px', height: '200px', background: 'repeating-linear-gradient(90deg, #D9708F 0 4px, #E98AA8 4px 12px)', boxShadow: `-4px 0 0 0 ${INK}` }} />
-      <span aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '8px', background: '#E98AA8', boxShadow: `0 4px 0 0 ${INK}` }} />
+      <span aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width: '26px', height: '200px', background: 'repeating-linear-gradient(90deg, var(--pink-dark) 0 8px, #D9708F 8px 12px)', boxShadow: `4px 0 0 0 ${INK}` }} />
+      <span aria-hidden="true" style={{ position: 'absolute', right: 0, top: 0, width: '26px', height: '200px', background: 'repeating-linear-gradient(90deg, #D9708F 0 4px, var(--pink-dark) 4px 12px)', boxShadow: `-4px 0 0 0 ${INK}` }} />
+      <span aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '8px', background: 'var(--pink-dark)', boxShadow: `0 4px 0 0 ${INK}` }} />
 
       {/* the theme on a sign hung from two nails (below the card's title) */}
       <span aria-hidden="true" style={{ position: 'absolute', left: '58px', top: '46px', width: '8px', height: '6px', background: INK }} />
       <span aria-hidden="true" style={{ position: 'absolute', left: '134px', top: '46px', width: '8px', height: '6px', background: INK }} />
       <span aria-hidden="true" style={{ position: 'absolute', left: '60px', top: '50px', width: '4px', height: '28px', background: INK }} />
       <span aria-hidden="true" style={{ position: 'absolute', left: '136px', top: '50px', width: '4px', height: '28px', background: INK }} />
-      <div style={{ position: 'absolute', left: '36px', top: '74px', width: '128px', boxSizing: 'border-box', padding: '6px 8px 8px', background: '#FFFBF6', boxShadow: `var(--ring-4), 0 6px 0 0 ${INK}`, display: 'flex', flexDirection: 'column', gap: '2px', textAlign: 'center' }}>
+      <div style={{ position: 'absolute', left: '36px', top: '74px', width: '128px', boxSizing: 'border-box', padding: '6px 8px 8px', background: 'var(--cream)', boxShadow: `var(--ring-4), 0 6px 0 0 ${INK}`, display: 'flex', flexDirection: 'column', gap: '2px', textAlign: 'center' }}>
         <span style={{ fontSize: '10px', lineHeight: '12px', fontWeight: 700, letterSpacing: '1px', color: '#C06A8A' }}>TODAY'S THEME</span>
         <b style={{ fontSize: '16px', lineHeight: '18px', color: INK }}>{theme.name}</b>
         <span style={{ display: 'flex', justifyContent: 'center', gap: '6px', marginTop: '3px' }}>
@@ -60,7 +60,7 @@ export function Poster() {
       </div>
 
       {/* the runway */}
-      <span aria-hidden="true" style={{ position: 'absolute', left: '26px', right: '26px', bottom: 0, height: '30px', background: '#F7B9CB', boxShadow: `0 -4px 0 0 ${INK}, inset 0 8px 0 0 #FFFBF6, inset 0 12px 0 0 ${INK}` }} />
+      <span aria-hidden="true" style={{ position: 'absolute', left: '26px', right: '26px', bottom: 0, height: '30px', background: 'var(--pink)', boxShadow: `0 -4px 0 0 ${INK}, inset 0 8px 0 0 var(--cream), inset 0 12px 0 0 ${INK}` }} />
       {[0, 1, 2, 3, 4, 5, 6].map((i) => (
         <span key={i} class="dd-bulb" aria-hidden="true" style={{ position: 'absolute', left: `${44 + i * 42}px`, bottom: '7px', width: '8px', height: '8px', background: '#FFD86A', boxShadow: 'var(--ring-2)', animationDelay: `${(i % 2) * 0.6}s` }} />
       ))}

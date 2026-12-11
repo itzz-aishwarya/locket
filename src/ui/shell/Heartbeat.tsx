@@ -11,17 +11,17 @@ import { useProfile } from '../../state/profile';
 import { Digits } from '../Digits';
 import { ICONS, Loader, PixelIcon } from '../icons';
 
-const INK = '#5A3A57';
+const INK = 'var(--ink)';
 // Each polaroid leans its own way (by id, so it keeps its tilt when the board reloads).
 const TILT = [-2.5, 2, -1.2, 2.6, -1.8, 1.4, -2.2, 0.8];
 const tilt = (id: number) => TILT[id % TILT.length];
 
 // The same four reactions as the chat (Friends.tsx).
 const REACT: Record<Reaction, { name: string; g: string[]; c: string[] }> = {
-  heart: { name: 'heart', g: ['.11.11.', '1111111', '1211111', '.11111.', '..111..', '...1...', '.......'], c: ['#E98AA8', '#FFFFFF', '#E98AA8'] },
+  heart: { name: 'heart', g: ['.11.11.', '1111111', '1211111', '.11111.', '..111..', '...1...', '.......'], c: ['var(--pink-dark)', '#FFFFFF', 'var(--pink-dark)'] },
   star: { name: 'star', g: ['...1...', '..111..', '1111111', '.11211.', '.11111.', '.11.11.', '.1...1.'], c: ['#F2C46B', '#FFFFFF', '#F2C46B'] },
-  laugh: { name: 'laughing face', g: ['.11111.', '1111111', '1212121', '1111111', '1233321', '1123211', '.11111.'], c: ['#FFD86A', INK, '#E98AA8'] },
-  flower: { name: 'flower', g: ['..1.1..', '.11111.', '1112111', '.11111.', '..131..', '...3...', '..33...'], c: ['#F49AB8', '#FFD86A', '#8ED07A'] },
+  laugh: { name: 'laughing face', g: ['.11111.', '1111111', '1212121', '1111111', '1233321', '1123211', '.11111.'], c: ['#FFD86A', INK, 'var(--pink-dark)'] },
+  flower: { name: 'flower', g: ['..1.1..', '.11111.', '1112111', '.11111.', '..131..', '...3...', '..33...'], c: ['var(--pink-mid)', '#FFD86A', '#8ED07A'] },
 };
 const KINDS = Object.keys(REACT) as Reaction[];
 const ReactIcon = ({ k, size }: { k: Reaction; size: number }) => {
@@ -34,7 +34,7 @@ const Cross = () => (
   <svg width="16" height="16" viewBox="0 0 4 4" aria-hidden="true" shape-rendering="crispEdges"><path fill={INK} d="M0 0h1v1H0zM3 0h1v1H3zM1 1h2v2H1zM0 3h1v1H0zM3 3h1v1H3z" /></svg>
 );
 const Gallery = () => (
-  <svg width="18" height="14" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><path fill={INK} d="M0 0h9v1H0zM0 6h9v1H0zM0 1h1v5H0zM8 1h1v5H8zM1 4h1v1H1zM1 5h3v1H1zM2 3h1v1H2zM3 4h1v1H3zM4 3h2v1H4zM3 2h1v1H3z" /><path fill="#E98AA8" d="M5 1h2v2H5z" /></svg>
+  <svg width="18" height="14" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><path fill={INK} d="M0 0h9v1H0zM0 6h9v1H0zM0 1h1v5H0zM8 1h1v5H8zM1 4h1v1H1zM1 5h3v1H1zM2 3h1v1H2zM3 4h1v1H3zM4 3h2v1H4zM3 2h1v1H3z" /><path fill="var(--pink-dark)" d="M5 1h2v2H5z" /></svg>
 );
 
 /** Closes an overlay with Escape (keyboards and desktop browsers). */
@@ -66,7 +66,7 @@ function PostPhoto({ path, size }: { path: string; size: number }) {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => { let on = true; void photoUrl(path).then((u) => on && setUrl(u)); return () => { on = false; }; }, [path]);
   const box = { width: `${size}px`, height: `${size}px`, display: 'block', boxShadow: '0 0 0 2px #EFE4EC' };
-  return url ? <img src={url} alt="" draggable={false} style={{ ...box, objectFit: 'cover' }} /> : <span style={{ ...box, background: '#F1E6EE' }} />;
+  return url ? <img src={url} alt="" draggable={false} style={{ ...box, objectFit: 'cover' }} /> : <span style={{ ...box, background: 'var(--shade)' }} />;
 }
 
 // ---------- the board's data ----------
@@ -136,7 +136,7 @@ export function PolaroidBoard({ board, onOpen, onNew }: { board: Board; onOpen: 
     return (
       <div class="lk-in" style={{ ...wrap, ...card }}>
         <div style={{ transform: 'rotate(-3deg)', padding: '8px 8px 22px', background: '#FFFFFF', boxShadow: 'var(--ring-2)' }}>
-          <div style={{ width: '96px', height: '96px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F1E6EE' }}><PixelIcon {...ICONS.camera} px={4} /></div>
+          <div style={{ width: '96px', height: '96px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--shade)' }}><PixelIcon {...ICONS.camera} px={4} /></div>
         </div>
         <b style={{ fontSize: '18px', lineHeight: '22px' }}>Share your first polaroid with the circle</b>
         <span style={note}>A photo and a few words: a little moment, just for your friends.</span>
@@ -164,7 +164,7 @@ export function PolaroidBoard({ board, onOpen, onNew }: { board: Board; onOpen: 
                 {KINDS.filter((k) => p.reactions.some((r) => r.kind === k)).map((k) => {
                   const by = p.reactions.filter((r) => r.kind === k);
                   return (
-                    <span key={k} style={{ display: 'flex', alignItems: 'center', gap: '3px', padding: '2px 4px', background: by.some((r) => r.user_id === cloud.me) ? '#FCDCE6' : 'var(--cream)', boxShadow: 'var(--ring-2)' }}>
+                    <span key={k} style={{ display: 'flex', alignItems: 'center', gap: '3px', padding: '2px 4px', background: by.some((r) => r.user_id === cloud.me) ? 'var(--pink-light)' : 'var(--cream)', boxShadow: 'var(--ring-2)' }}>
                       <ReactIcon k={k} size={12} /><Digits value={by.length} z={1} />
                     </span>
                   );
@@ -234,12 +234,12 @@ export function NewPolaroid({ onClose, onPosted }: { onClose: () => void; onPost
         <div style={{ width: '200px', display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 10px 8px', background: '#FFFFFF', boxShadow: 'var(--ring-2), 0 6px 0 0 rgba(90,58,87,.35)', transform: 'rotate(-2deg)', boxSizing: 'border-box' }}>
           {preview
             ? <img src={preview} alt="Your photo" style={{ width: '180px', height: '180px', display: 'block', objectFit: 'cover' }} />
-            : <span style={{ width: '180px', height: '180px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px', background: '#F1E6EE' }}><PixelIcon {...ICONS.camera} px={4} /><b style={{ fontSize: '13px', lineHeight: '16px', color: 'var(--ink-2)', textAlign: 'center' }}>Take or choose a photo below</b></span>}
+            : <span style={{ width: '180px', height: '180px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px', background: 'var(--shade)' }}><PixelIcon {...ICONS.camera} px={4} /><b style={{ fontSize: '13px', lineHeight: '16px', color: 'var(--ink-2)', textAlign: 'center' }}>Take or choose a photo below</b></span>}
           {/* 16 px text: smaller makes iPhones zoom the page in when you start typing */}
           <textarea aria-label="Caption" rows={2} maxLength={CAPTION_MAX} placeholder="Write a caption…" value={caption} disabled={busy} enterkeyhint="done"
             onInput={(e) => setCaption((e.target as HTMLTextAreaElement).value.replace(/\n/g, ' ').slice(0, CAPTION_MAX))}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }}
-            style={{ width: '100%', height: '42px', margin: 0, padding: '2px 0', border: 0, borderBottom: '2px dashed #E2D2DF', borderRadius: 0, outline: 'none', resize: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: '16px', lineHeight: '19px', fontWeight: 600, color: INK, boxSizing: 'border-box' }} />
+            style={{ width: '100%', height: '42px', margin: 0, padding: '2px 0', border: 0, borderBottom: '2px dashed var(--shade-3)', borderRadius: 0, outline: 'none', resize: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: '16px', lineHeight: '19px', fontWeight: 600, color: INK, boxSizing: 'border-box' }} />
           <span style={{ alignSelf: 'flex-end', display: 'flex' }} aria-label={`${caption.length} of ${CAPTION_MAX} characters`}><Digits value={`${caption.length}/${CAPTION_MAX}`} z={2} /></span>
         </div>
         <div style={{ alignSelf: 'stretch', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '14px' }}>
@@ -301,7 +301,7 @@ export function PolaroidView({ post, onClose, onChanged, onReact, toast }: { pos
               return (
                 <button key={k} type="button" aria-pressed={mine} disabled={!cloud.circle} onClick={() => void react(k)} title={names || undefined}
                   aria-label={`${mine ? 'Take back your' : 'React with a'} ${REACT[k].name}${by.length ? ` · ${by.length}${names ? `: ${names}` : ''}` : ''}`}
-                  style={{ flex: '1 1 0', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: 0, border: 0, borderRadius: 0, background: mine ? '#FCDCE6' : 'var(--cream)', boxShadow: `var(--ring-2), 0 4px 0 0 ${INK}`, color: INK, cursor: 'pointer' }}>
+                  style={{ flex: '1 1 0', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: 0, border: 0, borderRadius: 0, background: mine ? 'var(--pink-light)' : 'var(--cream)', boxShadow: `var(--ring-2), 0 4px 0 0 ${INK}`, color: INK, cursor: 'pointer' }}>
                   <ReactIcon k={k} size={21} />
                   {by.length > 0 && <Digits value={by.length} z={2} />}
                 </button>

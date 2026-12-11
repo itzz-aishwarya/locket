@@ -35,7 +35,7 @@ export function Game({ onExit }: { onExit: () => void }) {
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(''), 2600); };
   const menu = () => setView({ v: 'menu' });
   return (
-    <div class="screen" style={{ background: '#FCEFF3' }}>
+    <div class="screen" style={{ background: 'var(--bg)' }}>
       <CardStyles />
       <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0, display: 'flex', flexDirection: 'column', paddingTop: '44px', paddingBottom: '22px', boxSizing: 'border-box' }}>
         {view.v === 'menu' && <Menu onExit={onExit} onBoard={() => setBoard(16)} say={say}
@@ -69,9 +69,9 @@ function Menu({ onExit, onBoard, onSolo, onDuel, say }: { onExit: () => void; on
   return (
     <>
       <Header title="Memory Locket" sub={`${total} of 9 stars`} onBack={onExit} backLabel="Back to Games"
-        right={<button type="button" class="px-icon-btn" aria-label="Leaderboard" onClick={onBoard} style={{ width: '44px', height: '44px', background: '#FFE6A1' }}><PixelIcon grid={G.trophy} colours={{ X: INK, Y: '#FFD86A', C: '#FFFBF6' }} px={4} /></button>} />
+        right={<button type="button" class="px-icon-btn" aria-label="Leaderboard" onClick={onBoard} style={{ width: '44px', height: '44px', background: '#FFE6A1' }}><PixelIcon grid={G.trophy} colours={{ X: INK, Y: '#FFD86A', C: 'var(--cream)' }} px={4} /></button>} />
       <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '8px 20px 20px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
-        <section style={{ ...card, background: 'linear-gradient(#FCDCE6 0 52px, var(--cream) 52px)' }} aria-label="Solo">
+        <section style={{ ...card, background: 'linear-gradient(var(--pink-light) 0 52px, var(--cream) 52px)' }} aria-label="Solo">
           <h2 style={{ margin: '0 0 18px', fontSize: '20px', lineHeight: '24px' }}>Solo</h2>
           <div style={{ display: 'flex', gap: '12px' }}>
             {SIZE_IDS.map((s) => {
@@ -91,7 +91,7 @@ function Menu({ onExit, onBoard, onSolo, onDuel, say }: { onExit: () => void; on
             <span style={{ fontSize: '14px', fontWeight: 700, marginRight: '4px' }}>Pictures</span>
             {[false, true].map((f) => (
               <button key={String(f)} type="button" role="radio" aria-checked={useFaces === f} disabled={f && !canFaces} onClick={() => pickFaces(f)}
-                style={{ flex: '1 1 0', height: '44px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, color: f && !canFaces ? '#B9A5B6' : INK, background: useFaces === f ? 'var(--pink)' : 'var(--cream)', boxShadow: 'var(--ring-2)', cursor: f && !canFaces ? 'default' : 'pointer' }}>
+                style={{ flex: '1 1 0', height: '44px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, color: f && !canFaces ? 'var(--muted-2)' : INK, background: useFaces === f ? 'var(--pink)' : 'var(--cream)', boxShadow: 'var(--ring-2)', cursor: f && !canFaces ? 'default' : 'pointer' }}>
                 {f ? "Friends' faces" : 'Cute things'}
               </button>
             ))}
@@ -109,7 +109,7 @@ function Menu({ onExit, onBoard, onSolo, onDuel, say }: { onExit: () => void; on
               <span style={note}>You get a room code and an invite goes to the group chat. Take turns; find a pair and go again. Most pairs wins!</span>
               <b style={{ fontSize: '16px', marginTop: '4px' }}>Open duels</b>
               {open.length === 0 ? <span style={note}>No one is waiting right now.</span> : open.map((d) => (
-                <div key={d.room} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 8px 8px 12px', background: '#FFFBF6', boxShadow: 'var(--ring-4)' }}>
+                <div key={d.room} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 8px 8px 12px', background: 'var(--cream)', boxShadow: 'var(--ring-4)' }}>
                   <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                     <b style={{ fontSize: '16px', lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.host} is waiting</b>
                     <span style={note}>Room {d.room}</span>

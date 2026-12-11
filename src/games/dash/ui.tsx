@@ -3,7 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { spriteCss, type SpriteName } from './assets';
 
-export const INK = '#5A3A57', CREAM = '#FFFBF6', PINK = '#F7B9CB', PINK_D = '#E98AA8', PINK_L = '#FCDCE6', BUTTER = '#FFE6A1';
+export const INK = 'var(--ink)', CREAM = 'var(--cream)', PINK = 'var(--pink)', PINK_D = 'var(--pink-dark)', PINK_L = 'var(--pink-light)', BUTTER = '#FFE6A1';
 export const ring = (c = INK, w = 2) => `0 -${w}px 0 0 ${c}, 0 ${w}px 0 0 ${c}, -${w}px 0 0 0 ${c}, ${w}px 0 0 0 ${c}`;
 export const raised = (d = 2) => `${ring()}, 0 ${2 + d}px 0 0 ${INK}`;
 
@@ -25,7 +25,7 @@ export const ICON = {
 
 /** A pixel icon from a char grid (K ink, C cream, H/W/Y take colours). */
 export function Px({ grid, colours = {}, style }: { grid: string[]; colours?: Record<string, string>; style?: Record<string, string | number> }) {
-  const pal: Record<string, string> = { K: INK, C: CREAM, W: '#FFFFFF', H: '#F06C9B', Y: '#FFD86A', ...colours };
+  const pal: Record<string, string> = { K: INK, C: CREAM, W: '#FFFFFF', H: 'var(--pink-hot)', Y: '#FFD86A', ...colours };
   const runs: preact.JSX.Element[] = [];
   grid.forEach((row, y) => {
     let x = 0;
@@ -51,7 +51,7 @@ export const Chip = ({ children, face = CREAM, style, label }: { children: Compo
 
 export const Btn = ({ children, onClick, pink, label, style, disabled }: { children: ComponentChildren; onClick: () => void; pink?: boolean; label?: string; style?: Record<string, string | number>; disabled?: boolean }) => (
   <button type="button" class="db-btn" aria-label={label} disabled={disabled} onClick={onClick}
-    style={{ background: pink ? PINK : CREAM, boxShadow: `${raised()}, inset 0 -2px 0 0 ${pink ? PINK_D : '#F1E6EE'}`, ...style }}>{children}</button>
+    style={{ background: pink ? PINK : CREAM, boxShadow: `${raised()}, inset 0 -2px 0 0 ${pink ? PINK_D : 'var(--shade)'}`, ...style }}>{children}</button>
 );
 
 export const CSS = `

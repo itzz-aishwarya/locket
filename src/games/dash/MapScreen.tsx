@@ -12,6 +12,7 @@ import type { Layout } from './Game';
 import { LEVELS } from './levels';
 import { current, fmtTime, GAME_ID, type Save, totalLockets, totalStars, unlocked } from './progress';
 import { Btn, BUTTER, Chip, CREAM, ICON, INK, PINK, PINK_D, PINK_L, Px, raised, ring, Sprite } from './ui';
+import { themeHex } from '../../ui/theme';
 
 // the level nodes on the map (the same list as games/dash/gen_dash_extra.py NODES)
 const NODES: [number, number][] = [[30, 128], [52, 116], [74, 132], [98, 118], [130, 118], [150, 134], [172, 122], [196, 114],
@@ -51,7 +52,7 @@ export function MapScreen({ L, save, onPlay, onExit }: { L: Layout; save: Save; 
           return (
             <button key={`${l.id}-${shake?.i === i ? shake.n : 0}`} type="button" class={`db-btn${shake?.i === i ? ' db-shake' : ''}`} aria-label={label} onClick={() => tap(i)}
               style={{ position: 'absolute', left: `${ox + x - Math.floor(w / 2)}px`, top: `${oy + y - Math.floor(h / 2)}px`, width: `${w}px`, height: `${h}px`, background: 'none', filter: 'drop-shadow(0 2px 0 rgba(58,34,48,.28))' }}>
-              <Px grid={grid} colours={{ F: face, S: mix(face, INK, 0.15) }} style={{ position: 'absolute', left: 0, top: 0 }} />
+              <Px grid={grid} colours={{ F: face, S: mix(face, themeHex('ink'), 0.15) }} style={{ position: 'absolute', left: 0, top: 0 }} />
               {boss
                 ? <Px grid={ICON.cloud} colours={{ C: open ? '#D2C8E8' : '#B3A6CF' }} style={{ position: 'relative', top: '1px' }} />
                 : <span class="db-t" style={{ position: 'relative', fontSize: '9px', top: '-1px', color: open ? INK : '#8A7488' }}>{(i % 4) + 1}</span>}
@@ -99,7 +100,7 @@ function Board({ save, vh, onClose }: { save: Save; vh: number; onClose: () => v
     return () => { gone = true; };
   }, [cloud.circle]);
   const mine = totalStars(save);
-  const note = (t: string) => <span class="db-t" style={{ whiteSpace: 'normal', fontWeight: 600, color: '#765473', lineHeight: '11px', textTransform: 'none' }}>{t}</span>;
+  const note = (t: string) => <span class="db-t" style={{ whiteSpace: 'normal', fontWeight: 600, color: 'var(--ink-2)', lineHeight: '11px', textTransform: 'none' }}>{t}</span>;
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(90,58,87,.45)' }} onClick={onClose}>
       <div class="db-in" role="dialog" aria-label="Leaderboard" onClick={(e) => e.stopPropagation()}

@@ -124,7 +124,7 @@ export function LobbyView({ st, api, host, me, lookOf, onExit, say }: { st: Room
         {players.map((p) => (
           <div key={p.id} style={{ flex: 'none', position: 'relative', height: '62px', display: 'flex', alignItems: 'center', gap: '12px', padding: '0 12px', background: p.id === me ? PINKL : CREAM, boxShadow: RAISED }}>
             <span style={{ position: 'relative' }}>
-              <Face look={lookOf(p.id)} size={44} bg={p.id === me ? PINK : '#FCEFF3'} />
+              <Face look={lookOf(p.id)} size={44} bg={p.id === me ? PINK : 'var(--bg)'} />
               {p.host && <span style={{ position: 'absolute', right: '-10px', top: '-10px' }}><Icon g={G.crown} px={2} c={{ X: INK, Y: '#FFD86A' }} /></span>}
             </span>
             <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>

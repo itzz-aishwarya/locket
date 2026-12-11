@@ -6,15 +6,51 @@
   --pink: #f7b9cb;
   --pink-light: #fcdce6;
   --pink-dark: #e98aa8;
+  --pink-hot: #f06c9b;
+  --pink-mid: #f49ab8;
+  --pink-pale: #ffe3ec;
   --lilac: #dccbf2;
+  --lilac-light: #eee6fa;
+  --lilac-dark: #cbb4ee;
   --mint: #d6f0c6;
-  --bg:#fceff3;
+  --bg: #fceff3;
+  --cream-2: #fff4ea;
+  --shade: #f1e6ee;
+  --shade-2: #ebdce8;
+  --shade-3: #e2d2df;
+  --shade-4: #efe3ea;
+  --muted: #c9b3c5;
+  --muted-2: #b9a5b6;
   --ring-4: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink);
   --ring-2: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink);
   --block-8: 0 8px 0 0 var(--ink);
   font-family: 'Pixelify Sans', system-ui, sans-serif;
   font-variant-ligatures: none;
   color: var(--ink);
+}
+/* A boy's hideout (decision 93): the same shapes in sky blue, navy and mint. Set from the avatar (theme.ts). */
+:root[data-theme='boy'] {
+  --ink: #2f3b5c;
+  --ink-2: #55658a;
+  --cream: #fbfdff;
+  --pink: #8fc1ea;
+  --pink-light: #d3e7f7;
+  --pink-dark: #5e9ad6;
+  --pink-hot: #3f7fd0;
+  --pink-mid: #74ade3;
+  --pink-pale: #e4f0fa;
+  --lilac: #c9d8ee;
+  --lilac-light: #e6eef8;
+  --lilac-dark: #a9bee0;
+  --mint: #cfefd9;
+  --bg: #e9f2fa;
+  --cream-2: #f2f7fc;
+  --shade: #e3ecf5;
+  --shade-2: #d8e3ee;
+  --shade-3: #cbd8e6;
+  --shade-4: #dce6f0;
+  --muted: #a9b8cc;
+  --muted-2: #93a4bb;
 }
 
 html,
@@ -95,7 +131,7 @@ body {
 .dot {
   width: 8px;
   height: 8px;
-  background: #c9b3c5;
+  background: var(--muted);
 }
 .dot-online {
   background: #8ed07a;

@@ -18,7 +18,7 @@ import { WrapPoster } from '../wrap/WrapPoster';
 import { MINI_GAMES } from '../../games/registry';
 
 export type Tab = 'heartbeat' | 'chat' | 'games';
-const INK = '#5A3A57';
+const INK = 'var(--ink)';
 const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
 const R2 = 'var(--ring-2)';
 
@@ -57,7 +57,7 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, onMini, openThrea
   );
 
   return (
-    <div class="screen" style={{ background: '#FCEFF3' }}>
+    <div class="screen" style={{ background: 'var(--bg)' }}>
       <PullToRefresh enabled={!(tab === 'chat' && thread) && !overlay} onRefresh={async () => { void checkForUpdate(); await refreshMembers(); setFresh((n) => n + 1); }}>
       <Fragment key={fresh}>
       {/* everything above the tab bar follows the top bar below the phone's clock (--top-shift, main.tsx) */}
@@ -66,7 +66,7 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, onMini, openThrea
         <div style={{ position: 'absolute', left: 'calc(-1 * var(--col-x, 0px))', top: 0, width: 'var(--stage-w, 390px)', bottom: '84px', overflowY: 'auto', overflowX: 'hidden', scrollbarWidth: 'none' }}>
           <div style={{ position: 'relative', left: 'var(--col-x, 0px)', width: '390px' }}>
           <div style={{ position: 'relative', height: '356px' }}>
-          <div style={{ position: 'absolute', left: 'calc(-1 * var(--col-x, 0px))', top: '-120px', width: 'var(--stage-w, 390px)', height: '450px', background: 'linear-gradient(#C7E3F7 0%, #C7E3F7 30%, #E8DDF4 75%, #FCEFF3 100%)' }} />
+          <div style={{ position: 'absolute', left: 'calc(-1 * var(--col-x, 0px))', top: '-120px', width: 'var(--stage-w, 390px)', height: '450px', background: 'linear-gradient(#C7E3F7 0%, #C7E3F7 30%, #E8DDF4 75%, var(--bg) 100%)' }} />
           <div style={{ position: 'absolute', left: 0, top: '48px', width: '390px', height: '48px', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px', boxSizing: 'border-box' }}>
             <img src={asset('icon_locket.png')} alt="" style={{ width: '32px', height: '32px', imageRendering: 'pixelated' }} />
             <h1 style={{ margin: 0, flex: '1 1 auto', fontSize: '26px', lineHeight: '32px', fontWeight: 700 }}>Locket</h1>
@@ -158,7 +158,7 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, onMini, openThrea
                 </div>
               </div>
             ))}
-            <div style={{ flex: 'none', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', background: '#F1E6EE', boxShadow: R2 }}>
+            <div style={{ flex: 'none', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', background: 'var(--shade)', boxShadow: R2 }}>
               <PixelIcon {...ICONS.lock} px={3} />
               <b style={{ fontSize: '14px', lineHeight: '18px', color: 'var(--ink-2)' }}>More games coming soon</b>
             </div>

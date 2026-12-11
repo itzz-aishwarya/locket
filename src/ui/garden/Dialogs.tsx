@@ -4,7 +4,7 @@ import { claimGift, getGame, giftDays, unlockPlot, useGame } from '../../state/g
 import { Coin, Digits } from '../Digits';
 
 const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
-const INK = '#5A3A57';
+const INK = 'var(--ink)';
 const ring = (c: string, w: number) => `0 -${w}px 0 0 ${c}, 0 ${w}px 0 0 ${c}, -${w}px 0 0 0 ${c}, ${w}px 0 0 0 ${c}`;
 
 /** A seed packet from packets.png (18×22 art px) at 2×. */
@@ -30,7 +30,7 @@ export function GiftDialog({ onClaimed }: { onClaimed: (coins: number, label: st
           {days.map((d, i) => {
             const on = i === today;
             return (
-              <div key={i} aria-label={`Day ${i + 1}: ${d.label}${on ? ', ready to claim' : ''}`} style={{ width: '60px', height: '96px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '6px 0 8px', background: on ? 'var(--pink)' : '#FFF4EA', boxShadow: on ? `${ring(INK, 4)}, 0 8px 0 0 ${INK}` : ring('#C9B3C5', 4), opacity: on ? 1 : 0.75 }}>
+              <div key={i} aria-label={`Day ${i + 1}: ${d.label}${on ? ', ready to claim' : ''}`} style={{ width: '60px', height: '96px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '6px 0 8px', background: on ? 'var(--pink)' : 'var(--cream-2)', boxShadow: on ? `${ring(INK, 4)}, 0 8px 0 0 ${INK}` : ring('var(--muted)', 4), opacity: on ? 1 : 0.75 }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px', height: '16px', fontSize: '12px', lineHeight: '16px', fontWeight: 700 }}>Day <Digits value={i + 1} z={2} /></span>
                 {d.icon.kind === 'packet' ? <Packet crop={d.icon.crop!} /> : <img src={asset(d.icon.kind === 'coin' ? 'rw_coin.png' : 'rw_pot.png')} alt="" style={{ width: '40px', height: '40px', imageRendering: 'pixelated' }} />}
                 <span style={{ display: 'flex', alignItems: 'center', height: '16px', fontSize: '12px', lineHeight: '16px', fontWeight: 700, color: 'var(--ink-2)' }}>

@@ -12,7 +12,7 @@ import { Loader, PixelIcon } from '../icons';
 import { Board, boardSize } from './Board';
 import { Play } from './Wrap';
 
-const INK = '#5A3A57';
+const INK = 'var(--ink)';
 const R2 = 'var(--ring-2)';
 const RAISED = 'var(--ring-4), 0 6px 0 0 var(--ink)';
 const note = { fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' } as const;
@@ -26,7 +26,7 @@ export const raceLevels = () => ALL_LEVELS.filter(isOpen);
 function Face({ id, size }: { id: string; size: number }) {
   const cloud = useCloud();
   const look = cloud.members.find((m) => m.user_id === id)?.look;
-  return <span aria-hidden="true" style={{ flex: 'none', width: `${size}px`, height: `${size}px`, overflow: 'hidden', background: '#FCDCE6', boxShadow: R2 }}>{look && <Avatar look={look} width={size} height={size} viewBox="6 2 22 22" />}</span>;
+  return <span aria-hidden="true" style={{ flex: 'none', width: `${size}px`, height: `${size}px`, overflow: 'hidden', background: 'var(--pink-light)', boxShadow: R2 }}>{look && <Avatar look={look} width={size} height={size} viewBox="6 2 22 22" />}</span>;
 }
 
 /** Choose a level: any you have opened, or a surprise. */
@@ -105,7 +105,7 @@ export function RaceScreen({ room, level, host, onExit, say }: { room: string; l
         <Top title="Live race" sub={race.status === 'started' ? 'Already racing: you join the next round' : host ? 'Waiting for friends' : `Waiting for ${hostName} to start`} onBack={onExit} />
         <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', padding: '8px 20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center', padding: '14px', background: 'var(--cream)', boxShadow: RAISED }}>
-            <div style={{ width: '76px', height: '76px', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#FCDCE6', boxShadow: R2 }}><Board board={thumb.board} state={thumb.state} scale={k} /></div>
+            <div style={{ width: '76px', height: '76px', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--pink-light)', boxShadow: R2 }}><Board board={thumb.board} state={thumb.state} scale={k} /></div>
             <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: '4px' }}>
               <b style={{ fontSize: '18px', lineHeight: '22px' }}>{puzzle.id} · {puzzle.name}</b>
               <span style={note}>{host ? 'You pick the level; everyone plays the same one.' : `${hostName} picks the level.`}</span>
@@ -179,11 +179,11 @@ function Top({ title, sub, onBack }: { title: string; sub?: string; onBack: () =
 function Bar({ r, total, me, place, react }: { r: Racer; total: number; me: boolean; place: number; react: Race['react'] }) {
   const bubble = useReaction(react, r.id);
   return (
-    <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 8px', background: me ? '#FCDCE6' : 'var(--cream)', boxShadow: R2, opacity: r.left ? 0.5 : 1 }}>
+    <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 8px', background: me ? 'var(--pink-light)' : 'var(--cream)', boxShadow: R2, opacity: r.left ? 0.5 : 1 }}>
       <ReactionBubble r={bubble} left={28} top={-18} />
       <Face id={r.id} size={26} />
       <b style={{ width: '70px', fontSize: '14px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{me ? 'You' : r.name}</b>
-      <div style={{ flex: '1 1 auto', height: '12px', background: '#EFE3EA', boxShadow: R2 }}><div style={{ width: `${(100 * r.wrapped) / total}%`, height: '100%', background: 'var(--pink-dark)' }} /></div>
+      <div style={{ flex: '1 1 auto', height: '12px', background: 'var(--shade-4)', boxShadow: R2 }}><div style={{ width: `${(100 * r.wrapped) / total}%`, height: '100%', background: 'var(--pink-dark)' }} /></div>
       <span style={{ width: '74px', textAlign: 'right', fontSize: '13px', fontWeight: 700 }}>{place ? `#${place} · ${r.moves}` : r.left ? 'left' : `${r.wrapped}/${total} · ${r.moves}`}</span>
     </div>
   );
@@ -195,13 +195,13 @@ function Results({ race, done, total, host, onRematch, onExit }: { race: Race; d
   const winner = done[0];
   const order = [done[1], done[0], done[2]]; // the podium: 2nd, 1st, 3rd
   const heights = [110, 150, 76];
-  const bg = ['#FCDCE6', '#FFE6A1', '#EFE3EA'];
+  const bg = ['var(--pink-light)', '#FFE6A1', 'var(--shade-4)'];
   return (
     <>
       <div class="lk-dim" style={{ top: 'calc(-1 * var(--top-shift, 0px))' }} />
       <div class="lk-pop-in" role="dialog" aria-label="Race results" style={{ position: 'absolute', left: '16px', right: '16px', top: '50%', transform: 'translateY(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '20px 16px', background: 'var(--cream)', boxShadow: 'var(--ring-4), 0 8px 0 0 var(--ink)', zIndex: 70 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <PixelIcon grid={TROPHY} colours={{ X: INK, Y: '#FFD86A', C: '#FFFBF6' }} px={5} />
+          <PixelIcon grid={TROPHY} colours={{ X: INK, Y: '#FFD86A', C: 'var(--cream)' }} px={5} />
           <h2 style={{ margin: 0, fontSize: '24px', lineHeight: '28px' }}>{winner?.id === cloud.me ? 'You win!' : `${winner?.name} wins!`}</h2>
         </div>
         <div style={{ width: '100%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: '8px', minHeight: '220px' }}>

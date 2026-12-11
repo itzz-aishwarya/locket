@@ -16,7 +16,7 @@ const CSS = `
 @keyframes rlp-bump { 50% { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .rlp-petal, .rlp-streak, .rlp-kart { animation: none; } .rlp-streak { opacity: 0; } }
 `;
-const PETALS: [number, number, string, number][] = [[300, 40, '#F7B9CB', 0], [340, 70, '#FFFFFF', -1.2], [250, 52, '#E98AA8', -2.6], [320, 110, '#F7B9CB', -3.4], [226, 90, '#FFE6A1', -4.1], [290, 126, '#FFFFFF', -0.6]];
+const PETALS: [number, number, string, number][] = [[300, 40, 'var(--pink)', 0], [340, 70, '#FFFFFF', -1.2], [250, 52, 'var(--pink-dark)', -2.6], [320, 110, 'var(--pink)', -3.4], [226, 90, '#FFE6A1', -4.1], [290, 126, '#FFFFFF', -0.6]];
 const DRIFT_RIGHT = 4; // the kart frame the approved poster uses
 
 /** The kart you last picked in the game (the strawberry convertible until you pick one). */

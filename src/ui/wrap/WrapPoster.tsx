@@ -16,7 +16,7 @@ const Sparkle = ({ left, top, d = 0, size = 12 }: { left: number; top: number; d
 );
 const Heart = ({ left, top, d }: { left: number; top: number; d: number }) => (
   <span class="lk-bob" style={{ position: 'absolute', left: `${left}px`, top: `${top}px`, display: 'flex', animationDelay: `${d}s` }}>
-    <svg width="18" height="16" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#F49AB8" d="M1 0h2v1H1zM6 0h2v1H6zM0 1h9v3H0zM1 4h7v1H1zM2 5h5v1H2zM3 6h3v1H3zM4 7h1v1H4z" /><path fill="#FFE3EC" d="M1 1h1v1H1z" /></svg>
+    <svg width="18" height="16" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="var(--pink-mid)" d="M1 0h2v1H1zM6 0h2v1H6zM0 1h9v3H0zM1 4h7v1H1zM2 5h5v1H2zM3 6h3v1H3zM4 7h1v1H4z" /><path fill="var(--pink-pale)" d="M1 1h1v1H1z" /></svg>
   </span>
 );
 const tile = (i: number) => `url(${asset('wrap_tiles.png')}) ${-i * S}px 0 / ${13 * S}px ${S}px no-repeat`;

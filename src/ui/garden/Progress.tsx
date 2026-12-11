@@ -15,8 +15,8 @@ export function LevelBadge() {
   return (
     <div class="lk-in" role="img" aria-label={`Garden level ${level}: ${xp - from} of ${to - from} XP to level ${level + 1}`}
       style={{ position: 'absolute', left: '12px', top: '106px', display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 10px 4px 6px', background: 'var(--cream)', boxShadow: 'var(--ring-2), 0 4px 0 0 var(--ink)', pointerEvents: 'none' }}>
-      <span style={{ padding: '0 6px', background: '#CBB4EE', boxShadow: 'var(--ring-2)', fontSize: '13px', lineHeight: '18px', fontWeight: 700 }}>Lv {level}</span>
-      <span style={{ width: '92px', height: '10px', background: '#EFE3EA', boxShadow: 'var(--ring-2)' }}><span style={{ display: 'block', width: `${pct}%`, height: '100%', background: '#B9A0E0' }} /></span>
+      <span style={{ padding: '0 6px', background: 'var(--lilac-dark)', boxShadow: 'var(--ring-2)', fontSize: '13px', lineHeight: '18px', fontWeight: 700 }}>Lv {level}</span>
+      <span style={{ width: '92px', height: '10px', background: 'var(--shade-4)', boxShadow: 'var(--ring-2)' }}><span style={{ display: 'block', width: `${pct}%`, height: '100%', background: '#B9A0E0' }} /></span>
     </div>
   );
 }
