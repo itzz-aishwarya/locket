@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import { play } from '../../lib/sound';
-import { sendMessage, useCloud } from '../../state/cloud';
+import { useCloud } from '../../state/cloud';
 import { type Coop, coopText, joinCoop } from '../../wrap/coop';
+import { InvitePicker } from '../InvitePicker';
 import { ReactionBar, ReactionBubble, useReaction } from '../Reactions';
 import { ALL_LEVELS, type Dir, duoStart, isOpen, levelById, load, replay, starsFor, walkPath, worldOf, WORLD1 } from '../../wrap/engine';
 import { Loader, PixelIcon } from '../icons';
@@ -28,6 +29,7 @@ export function CoopScreen({ room, level, host, onExit, say }: { room: string; l
   const api = useRef<ReturnType<typeof joinCoop> | null>(null);
   useEffect(() => { const a = joinCoop(room, level, host, setSt); api.current = a; return () => a.leave(); }, [room]);
   const [picking, setPicking] = useState(false);
+  const [inviting, setInviting] = useState(false);
 
   const puzzle = (st && levelById(st.level)) || WORLD1[0];
   const { board, state } = useMemo(() => load(puzzle), [puzzle]);
@@ -143,7 +145,7 @@ export function CoopScreen({ room, level, host, onExit, say }: { room: string; l
               <span style={{ padding: '2px 8px', background: '#C3E8D2', boxShadow: R2, fontSize: '13px', fontWeight: 700 }}>Ready</span>
             </div>
           ))}
-          {host && <button type="button" class="px-btn" onClick={() => { void sendMessage(coopText(room, puzzle), 'group'); say('Invite sent to the group chat!'); }} style={{ height: '52px', fontSize: '16px' }}>+ Invite the circle again</button>}
+          {host && <button type="button" class="px-btn" onClick={() => setInviting(true)} style={{ height: '52px', fontSize: '16px' }}>+ Invite again</button>}
           <ReactionBar onReact={(k) => { play('tap'); api.current?.react(k); }} />
         </div>
         {host && (
@@ -152,6 +154,7 @@ export function CoopScreen({ room, level, host, onExit, say }: { room: string; l
           </div>
         )}
         {picking && <LevelPicker onClose={() => setPicking(false)} onPick={(p) => { setPicking(false); api.current?.setLevel(p.id); }} />}
+        {inviting && <InvitePicker title="Invite again" text={coopText(room, puzzle)} onClose={() => setInviting(false)} onSent={(who) => say(who ? `Invite sent to ${who}!` : "Couldn't send the invite.")} />}
       </>
     );
   }

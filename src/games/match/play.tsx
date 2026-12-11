@@ -1,19 +1,22 @@
-// Pastel Match, playing: score, moves left and a star meter at the top, the board in the middle (swipe a sweet, or tap
-// one then a neighbour). A swap that makes no row of three slides back with a little nudge. Matches pop with sparkles,
+// Pastel Match, playing: a level's goal (or the Daily/Free star meter), score and moves left at the top, the board in
+// the middle (swipe a sweet, or tap one then a neighbour). A swap that makes no row of three slides back with a little nudge. Matches pop with sparkles,
 // sweets fall, new ones drop in and cascades chain ("Sweet! ×2"). After the last move: the score, stars and Play again.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { play } from '../../lib/sound';
 import { PixelIcon } from '../../ui/icons';
 import { Header, Stars } from '../../ui/wrap/Wrap';
 import { myBest, submitScore } from '../scores';
-import { Sparkle, Sweet } from './art';
+import { Sparkle, Sweet, SWEETS } from './art';
 import {
-  adjacent, at, clearRuns, type Clear, findMove, type Grid, H, MOVES, newBoard, points, rainbowSwap, rng, settle, shuffle,
+  adjacent, at, CHERRY, clearRuns, type Clear, findMove, type Grid, H, MOVES, newBoard, points, rainbowSwap, rng, settle, shuffle,
   STAR_AT, starsFor, swapWorks, W, xy,
 } from './engine';
+import { cherriesWanted, count, goalMet, goalText, type LevelDef, levelById, LEVELS, levelStars, progressOf } from './levels';
+import { loadSave, recordClear } from './progress';
 
-export type Mode = { kind: 'daily'; day: string } | { kind: 'play' };
-export const periodOf = (m: Mode) => (m.kind === 'daily' ? m.day : 'all');
+export type Mode = { kind: 'daily'; day: string } | { kind: 'play' } | { kind: 'level'; id: string };
+export const periodOf = (m: Mode) => (m.kind === 'daily' ? m.day : m.kind === 'level' ? m.id : 'all');
+const SWEET_NAMES = SWEETS.map((a) => a.name);
 
 const C = 48, PAD = 8; // a cell is a 12-px sweet at 4×
 const BW = W * C + PAD * 2, BH = H * C + PAD * 2;
@@ -56,9 +59,11 @@ const CSS = `
 `;
 export const MatchStyles = () => <style>{CSS}</style>;
 
-export function Play({ mode, onBack, onBoard }: { mode: Mode; onBack: () => void; onBoard: () => void }) {
+export function Play({ mode, onBack, onBoard, onNext }: { mode: Mode; onBack: () => void; onBoard: () => void; onNext?: (id: string) => void }) {
   const period = periodOf(mode);
-  const seed = mode.kind === 'daily' ? `pastel-match|${mode.day}` : `free|${Date.now()}|${Math.random()}`;
+  const level: LevelDef | null = mode.kind === 'level' ? levelById(mode.id) : null;
+  const moves = level ? level.moves : MOVES;
+  const seed = mode.kind === 'daily' ? `pastel-match|${mode.day}` : `free|${Date.now()}|${Math.random()}`; // levels get a fresh board every try
   const [round, setRound] = useState(0); // Play again starts a new round (the same board again for the Daily)
   const r = useRef(rng(seed));
   const [grid, setGrid] = useState<Grid>(() => newBoard(r.current));
@@ -67,20 +72,27 @@ export function Play({ mode, onBack, onBoard }: { mode: Mode; onBack: () => void
   const [fx, setFx] = useState<Fx[]>([]);
   const [combo, setCombo] = useState<{ key: number; text: string } | null>(null);
   const [score, setScore] = useState(0);
-  const [left, setLeft] = useState(MOVES);
+  const [left, setLeft] = useState(moves);
+  // a level's goal: what's been collected, made and chained, the jelly still there, cherries dropped
+  const goal = useRef({ collected: [] as number[], specials: 0, combos: 0, jelly: new Set<number>(level?.jelly ?? []), dropped: 0 });
+  const [prog, setProg] = useState(() => (level ? progressOf(level.goal, { score: 0, ...goal.current, jellyLeft: goal.current.jelly.size }) : null));
+  const [jelly, setJelly] = useState<Set<number>>(() => new Set(level?.jelly ?? []));
   const [sel, setSel] = useState<number | null>(null);
   const [hint, setHint] = useState<[number, number] | null>(null);
-  const [done, setDone] = useState<{ score: number; newBest: boolean } | null>(null);
+  const [done, setDone] = useState<{ score: number; newBest: boolean; won?: boolean; stars?: number } | null>(null);
   const [toast, setToast] = useState('');
-  const busy = useRef(false), alive = useRef(true), n = useRef(1), totals = useRef({ score: 0, left: MOVES });
+  const busy = useRef(false), alive = useRef(true), n = useRef(1), totals = useRef({ score: 0, left: moves });
   const best = myBest('match', period);
   useEffect(() => () => { alive.current = false; }, []);
 
   const restart = () => {
     r.current = rng(mode.kind === 'daily' ? seed : `free|${Date.now()}|${Math.random()}`);
     const b = newBoard(r.current);
-    totals.current = { score: 0, left: MOVES };
-    setGrid(b); setAnims({}); setFx([]); setCombo(null); setScore(0); setLeft(MOVES); setSel(null); setHint(null); setDone(null);
+    totals.current = { score: 0, left: moves };
+    goal.current = { collected: [], specials: 0, combos: 0, jelly: new Set(level?.jelly ?? []), dropped: 0 };
+    setJelly(new Set(level?.jelly ?? []));
+    if (level) setProg(progressOf(level.goal, { score: 0, ...goal.current, jellyLeft: goal.current.jelly.size }));
+    setGrid(b); setAnims({}); setFx([]); setCombo(null); setScore(0); setLeft(moves); setSel(null); setHint(null); setDone(null);
     busy.current = false; setRound((x) => x + 1); play('tap');
   };
 
@@ -99,6 +111,7 @@ export function Play({ mode, onBack, onBoard }: { mode: Mode; onBack: () => void
   const showClear = async (res: { grid: Grid; clear: Clear }, chain: number) => {
     const c = res.clear, pts = points(c, chain);
     totals.current.score += pts; setScore(totals.current.score);
+    if (level) { count(c, chain, goal.current); setJelly(new Set(goal.current.jelly)); }
     const k = n.current;
     const cx = c.gone.reduce((s, q) => s + xy(q.i)[0], 0) / c.gone.length, cy = c.gone.reduce((s, q) => s + xy(q.i)[1], 0) / c.gone.length;
     setFx([
@@ -113,7 +126,8 @@ export function Play({ mode, onBack, onBoard }: { mode: Mode; onBack: () => void
     setGrid(res.grid);
     await wait(T.pop);
     if (!alive.current) return;
-    const s = settle(res.grid, r.current);
+    const s = settle(res.grid, r.current, level ? cherriesWanted(level.goal, res.grid, goal.current.dropped) : 0);
+    if (level) { goal.current.dropped += s.dropped; setProg(progressOf(level.goal, { score: totals.current.score, ...goal.current, jellyLeft: goal.current.jelly.size })); }
     const a: Record<number, Anim> = {};
     let far = 0;
     s.fell.forEach((d, id) => { a[id] = { dx: 0, dy: -d, ms: T.fall + d * T.cell, n: n.current }; far = Math.max(far, d); });
@@ -159,13 +173,21 @@ export function Play({ mode, onBack, onBoard }: { mode: Mode; onBack: () => void
     }
     if (!alive.current) return;
     setTimeout(() => setFx([]), 500);
-    if (totals.current.left <= 0) {
-      const sc = totals.current.score;
-      const newBest = submitScore('match', period, sc);
+    const sc = totals.current.score;
+    const won = level && goalMet(progressOf(level.goal, { score: sc, ...goal.current, jellyLeft: goal.current.jelly.size }));
+    if (won) {
+      const stars = levelStars(level.moves, totals.current.left);
+      const { newStars } = recordClear(loadSave(), level.id, stars);
       await wait(500);
       if (!alive.current) return;
       play('win');
-      setDone({ score: sc, newBest });
+      setDone({ score: sc, newBest: newStars, won: true, stars });
+    } else if (totals.current.left <= 0) {
+      const newBest = level ? false : submitScore('match', period, sc);
+      await wait(500);
+      if (!alive.current) return;
+      play(level ? 'bump' : 'win');
+      setDone({ score: sc, newBest, won: false });
     } else if (!findMove(cur)) {
       // stuck: mix the sweets up (each slides from where it was)
       setToast('No swaps left: shuffling!');
@@ -240,21 +262,26 @@ export function Play({ mode, onBack, onBoard }: { mode: Mode; onBack: () => void
 
   return (
     <>
-      <Header title={mode.kind === 'daily' ? 'Daily sweets' : 'Free play'} sub={mode.kind === 'daily' ? 'The same board for the whole circle today' : 'A new board every game'} onBack={onBack} backLabel="Back to Pastel Match" />
+      <Header title={level ? `${level.id} · ${level.name}` : mode.kind === 'daily' ? 'Daily sweets' : 'Free play'} sub={level ? goalText(level.goal, SWEET_NAMES) : mode.kind === 'daily' ? 'The same board for the whole circle today' : 'A new board every game'} onBack={onBack} backLabel="Back to Pastel Match" />
       <div style={{ flex: 'none', display: 'flex', gap: '8px', margin: '4px 20px 0' }}>
-        {stat('SCORE', String(score))}
+        {level && prog ? stat('GOAL', `${prog.done} / ${prog.need}`, goalMet(prog)) : stat('SCORE', String(score))}
         {stat('MOVES LEFT', String(left), left <= 5)}
-        {stat('BEST', best === undefined ? '–' : String(best))}
+        {level ? stat('SCORE', String(score)) : stat('BEST', best === undefined ? '–' : String(best))}
       </div>
-      {/* the star meter: fills towards three stars */}
-      <div role="img" aria-label={`${stars} of 3 stars so far`} style={{ flex: 'none', position: 'relative', height: '14px', margin: '14px 28px 4px', background: '#FFF4EA', boxShadow: R2 }}>
+      {level && prog && (
+        /* the goal meter: fills as the goal comes together */
+        <div role="img" aria-label={`${prog.done} of ${prog.need}`} style={{ flex: 'none', position: 'relative', height: '14px', margin: '14px 28px 4px', background: '#FFF4EA', boxShadow: R2 }}>
+          <i style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(1, prog.done / prog.need) * 100}%`, background: 'repeating-linear-gradient(90deg, #9FDDB8 0 12px, #7CCB9C 12px 16px)', transition: rm ? 'none' : 'width 0.3s steps(4)' }} />
+        </div>
+      )}
+      {!level && <div role="img" aria-label={`${stars} of 3 stars so far`} style={{ flex: 'none', position: 'relative', height: '14px', margin: '14px 28px 4px', background: '#FFF4EA', boxShadow: R2 }}>
         <i style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${fill * 100}%`, background: 'repeating-linear-gradient(90deg, var(--pink) 0 12px, #F49AB8 12px 16px)', transition: rm ? 'none' : 'width 0.3s steps(4)' }} />
         {STAR_AT.map((s, i) => (
           <span key={s} style={{ position: 'absolute', left: `calc(${(s / STAR_AT[2]) * 100}% - 12px)`, top: '-6px' }}>
             <PixelIcon grid={['...1...', '..111..', '1111111', '.11211.', '.11111.', '.11.11.', '.1...1.']} colours={{ 1: score >= s ? '#F2C46B' : '#E2D2DF', 2: score >= s ? '#FFFFFF' : '#E2D2DF' }} px={i === 2 ? 4 : 3} />
           </span>
         ))}
-      </div>
+      </div>}
 
       {/* the board and the tip under it, centred together in the space left */}
       <div ref={area} style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
@@ -265,6 +292,7 @@ export function Play({ mode, onBack, onBoard }: { mode: Mode; onBack: () => void
             style={{ position: 'relative', width: `${BW}px`, height: `${BH}px`, transform: `scale(${scale})`, transformOrigin: '0 0', touchAction: 'none', userSelect: 'none', background: 'var(--cream)', boxShadow: 'var(--ring-4), 0 8px 0 0 var(--ink)' }}>
             {/* checked tiles; the board clips sweets dropping in from above */}
             <div style={{ position: 'absolute', left: `${PAD}px`, top: `${PAD}px`, width: `${W * C}px`, height: `${H * C}px`, overflow: 'hidden', background: `repeating-conic-gradient(#FDE7EF 0 25%, #FFF7FA 0 50%) 0 0 / ${C * 2}px ${C * 2}px` }}>
+              {[...jelly].map((i) => <span key={`j${i}`} aria-hidden="true" style={{ position: 'absolute', left: `${xy(i)[0] * C}px`, top: `${xy(i)[1] * C}px`, width: `${C}px`, height: `${C}px`, background: 'rgba(244, 154, 184, 0.45)', boxShadow: 'inset 0 0 0 3px rgba(224, 122, 156, 0.6)' }} />)}
               {sel !== null && <span style={{ position: 'absolute', left: `${xy(sel)[0] * C}px`, top: `${xy(sel)[1] * C}px`, width: `${C}px`, height: `${C}px`, background: '#FFFFFF', boxShadow: 'inset 0 0 0 4px var(--pink-dark)' }} />}
               {grid.map((p, i) => {
                 if (!p) return null;
@@ -276,7 +304,7 @@ export function Play({ mode, onBack, onBoard }: { mode: Mode; onBack: () => void
                 return (
                   <div key={p.id} data-cell={i} data-k={p.k} data-sp={p.sp} style={{ position: 'absolute', left: `${x * C}px`, top: `${y * C}px`, width: `${C}px`, height: `${C}px` }}>
                     <div key={`${p.id}:${a?.n ?? 0}`} style={move}>
-                      <div class={wiggle}><Sweet k={p.k} sp={p.sp} size={C} /></div>
+                      <div class={wiggle}>{p.k === CHERRY ? <Cherry size={C} /> : <Sweet k={p.k} sp={p.sp} size={C} />}</div>
                     </div>
                   </div>
                 );
@@ -317,23 +345,44 @@ export function Play({ mode, onBack, onBoard }: { mode: Mode; onBack: () => void
       {done && (
         <>
           <div class="lk-dim" style={DIM} />
-          <div key={round} class="lk-pop-in" role="dialog" aria-label="Out of moves" style={{ position: 'absolute', left: '20px', right: '20px', top: '50%', transform: 'translateY(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px', padding: '22px 20px', background: 'var(--cream)', boxShadow: 'var(--ring-4), 0 8px 0 0 var(--ink)' }}>
-            <span style={{ fontSize: '16px', lineHeight: '20px', fontWeight: 700, color: 'var(--ink-2)' }}>Out of moves!</span>
-            <h2 style={{ margin: 0, fontSize: '44px', lineHeight: '48px' }}>{done.score}</h2>
-            <Stars n={starsFor(done.score)} px={7} gap={10} />
-            <span style={{ fontSize: '15px', lineHeight: '20px', fontWeight: 700, color: done.newBest ? 'var(--pink-dark)' : 'var(--ink-2)', textAlign: 'center' }}>
-              {done.newBest ? (mode.kind === 'daily' ? 'New best today!' : 'New best!') : `Your best: ${myBest('match', period) ?? done.score}`}
-            </span>
-            <span style={{ ...note, textAlign: 'center' }}>Stars at {STAR_AT.join(' · ')}</span>
-            <button type="button" class="px-btn pink" onClick={restart} style={{ width: '100%', height: '52px', fontSize: '20px' }}>Play again</button>
-            <div style={{ width: '100%', display: 'flex', gap: '12px' }}>
-              <button type="button" class="px-btn" onClick={onBoard} style={{ flex: '1 1 0', height: '44px', fontSize: '17px', background: '#FFE6A1' }}>Leaderboard</button>
-              <button type="button" class="px-btn" onClick={onBack} style={{ flex: '1 1 0', height: '44px', fontSize: '17px' }}>Menu</button>
-            </div>
+          <div key={round} class="lk-pop-in" role="dialog" aria-label={done.won ? 'Level clear' : 'Out of moves'} style={{ position: 'absolute', left: '20px', right: '20px', top: '50%', transform: 'translateY(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px', padding: '22px 20px', background: 'var(--cream)', boxShadow: 'var(--ring-4), 0 8px 0 0 var(--ink)' }}>
+            {level ? (
+              <>
+                <h2 style={{ margin: 0, fontSize: '32px', lineHeight: '36px' }}>{done.won ? 'Level clear!' : 'Out of moves'}</h2>
+                {done.won ? <Stars n={done.stars ?? 1} px={7} gap={10} /> : <span style={{ ...note, textAlign: 'center' }}>{goalText(level.goal, SWEET_NAMES)}: {prog?.done} of {prog?.need}. Have another go!</span>}
+                {done.won && <span style={{ fontSize: '15px', lineHeight: '20px', fontWeight: 700, color: done.newBest ? 'var(--pink-dark)' : 'var(--ink-2)', textAlign: 'center' }}>{done.newBest ? 'New stars!' : `${totals.current.left} moves to spare · ${done.score} points`}</span>}
+                {done.won && (() => { const i = LEVELS.findIndex((l) => l.id === level.id), nx = LEVELS[i + 1]; return nx && onNext ? <button type="button" class="px-btn pink" onClick={() => onNext(nx.id)} style={{ width: '100%', height: '52px', fontSize: '20px' }}>Next level</button> : <button type="button" class="px-btn pink" onClick={onBack} style={{ width: '100%', height: '52px', fontSize: '20px' }}>All levels done!</button>; })()}
+                <div style={{ width: '100%', display: 'flex', gap: '12px' }}>
+                  <button type="button" class={done.won ? 'px-btn' : 'px-btn pink'} onClick={restart} style={{ flex: '1 1 0', height: done.won ? 44 : 52, fontSize: done.won ? '17px' : '20px' }}>{done.won ? 'Replay' : 'Try again'}</button>
+                  <button type="button" class="px-btn" onClick={onBack} style={{ flex: '1 1 0', height: done.won ? 44 : 52, fontSize: '17px' }}>Levels</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <span style={{ fontSize: '16px', lineHeight: '20px', fontWeight: 700, color: 'var(--ink-2)' }}>Out of moves!</span>
+                <h2 style={{ margin: 0, fontSize: '44px', lineHeight: '48px' }}>{done.score}</h2>
+                <Stars n={starsFor(done.score)} px={7} gap={10} />
+                <span style={{ fontSize: '15px', lineHeight: '20px', fontWeight: 700, color: done.newBest ? 'var(--pink-dark)' : 'var(--ink-2)', textAlign: 'center' }}>
+                  {done.newBest ? (mode.kind === 'daily' ? 'New best today!' : 'New best!') : `Your best: ${myBest('match', period) ?? done.score}`}
+                </span>
+                <span style={{ ...note, textAlign: 'center' }}>Stars at {STAR_AT.join(' · ')}</span>
+                <button type="button" class="px-btn pink" onClick={restart} style={{ width: '100%', height: '52px', fontSize: '20px' }}>Play again</button>
+                <div style={{ width: '100%', display: 'flex', gap: '12px' }}>
+                  <button type="button" class="px-btn" onClick={onBoard} style={{ flex: '1 1 0', height: '44px', fontSize: '17px', background: '#FFE6A1' }}>Leaderboard</button>
+                  <button type="button" class="px-btn" onClick={onBack} style={{ flex: '1 1 0', height: '44px', fontSize: '17px' }}>Menu</button>
+                </div>
+              </>
+            )}
           </div>
         </>
       )}
       {toast && <div class="px-toast lk-pop-in" role="status">{toast}</div>}
     </>
   );
+}
+
+/** A cherry (drop levels): two cherries on a stalk, drawn on the same grid as the sweets. */
+function Cherry({ size }: { size: number }) {
+  const grid = ['......X.....', '.....XGX....', '....XG.GX...', '...XG..GXX..', '..XG..X..X..', '.XXX.XRRX...', 'XRRRXRRRRX..', 'XRLRRXRRRRX.', 'XRRRRXRLRRX.', '.XRRXXRRRX..', '..XX..XXX...', '............'];
+  return <PixelIcon grid={grid} colours={{ X: '#3A2230', G: '#6DBE6A', R: '#E0495E', L: '#FF9AA8' }} px={size / 12} />;
 }

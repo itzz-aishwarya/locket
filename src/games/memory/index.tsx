@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import { play } from '../../lib/sound';
 import { supabase } from '../../lib/supabase';
-import { sendMessage, useCloud } from '../../state/cloud';
+import { useCloud } from '../../state/cloud';
 import { PixelIcon } from '../../ui/icons';
 import { G, Header, Stars } from '../../ui/wrap/Wrap';
 import { myBest } from '../scores';
@@ -11,6 +11,7 @@ import { CardStyles } from './Card';
 import { card, INK, note, R2 } from './bits';
 import { DuelScreen } from './Duel';
 import { cleanRoom, inviteText, newRoom, useOpenDuels } from './live';
+import { InvitePicker } from '../../ui/InvitePicker';
 import { takePendingRoom } from '../invite';
 import { scoreId, SIZE_IDS, SIZES, type SizeId, starsFor } from './engine';
 import { Leaderboard } from './Leaderboard';
@@ -60,12 +61,8 @@ function Menu({ onExit, onBoard, onSolo, onDuel, say }: { onExit: () => void; on
   const open = useOpenDuels();
   const [code, setCode] = useState('');
   const pickFaces = (on: boolean) => { setFaces(on); try { localStorage.setItem(FACES_KEY, on ? '1' : '0'); } catch { /* ignore */ } };
-  const host = () => {
-    const room = newRoom();
-    play('tap');
-    void sendMessage(inviteText(room), 'group').then((ok) => { if (!ok) say("Couldn't post the invite; share the room code instead."); });
-    onDuel(room, true);
-  };
+  const [inviting, setInviting] = useState<string | null>(null); // the new room, while you pick who to invite
+  const host = () => { play('tap'); setInviting(newRoom()); };
   const join = (room: string) => { play('tap'); onDuel(room, false); };
   const total = SIZE_IDS.reduce((n, s) => { const b = myBest(scoreId(s), 'all'); return n + (b === undefined ? 0 : starsFor(s, b)); }, 0);
 
@@ -132,6 +129,7 @@ function Menu({ onExit, onBoard, onSolo, onDuel, say }: { onExit: () => void; on
           )}
         </section>
       </div>
+      {inviting && <InvitePicker title="Who do you duel?" text={inviteText(inviting)} onClose={() => setInviting(null)} onSent={(who) => { say(who ? `Invite sent to ${who}!` : "Couldn't post the invite; share the room code instead."); onDuel(inviting, true); }} />}
     </>
   );
 }

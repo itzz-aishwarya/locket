@@ -6,6 +6,7 @@ import { play } from '../../lib/sound';
 import { sendMessage, useCloud } from '../../state/cloud';
 import { ALL_LEVELS, isOpen, levelById, load, type Puzzle, WORLD1 } from '../../wrap/engine';
 import { inviteText, joinRace, MAX_RACERS, type Race, type Racer } from '../../wrap/race';
+import { InvitePicker } from '../InvitePicker';
 import { ReactionBar, ReactionBubble, useReaction } from '../Reactions';
 import { Loader, PixelIcon } from '../icons';
 import { Board, boardSize } from './Board';
@@ -56,6 +57,7 @@ export function RaceScreen({ room, level, host, onExit, say }: { room: string; l
     return () => a.leave();
   }, [room]);
   const [picking, setPicking] = useState(false);
+  const [inviting, setInviting] = useState(false);
   const [now, setNow] = useState(Date.now());
   const posted = useRef(-1);
 
@@ -119,7 +121,7 @@ export function RaceScreen({ room, level, host, onExit, say }: { room: string; l
             </div>
           ))}
           {host && (
-            <button type="button" class="px-btn" onClick={() => { void sendMessage(inviteText(room, puzzle), 'group'); say('Invite sent to the group chat!'); }} style={{ height: '52px', fontSize: '16px' }}>+ Invite the circle again</button>
+            <button type="button" class="px-btn" onClick={() => setInviting(true)} style={{ height: '52px', fontSize: '16px' }}>+ Invite again</button>
           )}
           <span style={note}>Invites arrive as a card in the group chat. {host ? 'You can start as soon as 2 racers are here.' : 'The race starts when the host taps Start.'}</span>
           <ReactionBar onReact={(k) => { play('tap'); api.current?.react(k); }} />
@@ -130,6 +132,7 @@ export function RaceScreen({ room, level, host, onExit, say }: { room: string; l
           </div>
         )}
         {picking && <LevelPicker onClose={() => setPicking(false)} onPick={(p) => { setPicking(false); api.current?.setLevel(p.id); }} />}
+        {inviting && <InvitePicker title="Invite again" text={inviteText(room, puzzle)} onClose={() => setInviting(false)} onSent={(who) => say(who ? `Invite sent to ${who}!` : "Couldn't send the invite.")} />}
       </>
     );
   }

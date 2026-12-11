@@ -4,11 +4,13 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import { type Member, useCloud } from '../../state/cloud';
-import { Loader, PixelIcon } from '../../ui/icons';
-import { G, Header } from '../../ui/wrap/Wrap';
+import { ICONS, Loader, PixelIcon } from '../../ui/icons';
+import { G, Header, Stars } from '../../ui/wrap/Wrap';
 import { loadScores, myBest, type ScoreRow, today } from '../scores';
 import { Sweet } from './art';
 import { MOVES, STAR_AT } from './engine';
+import { goalText, LEVELS, WORLDS } from './levels';
+import { cleared, current, loadSave, starsOf, totalStars, unlocked } from './progress';
 import { MatchStyles, type Mode, periodOf, Play } from './play';
 
 export { Poster } from './poster';
@@ -27,6 +29,7 @@ const Face = ({ look, size }: { look?: Member['look']; size: number }) => (
 );
 
 type View = { v: 'menu' } | { v: 'play'; mode: Mode } | { v: 'board'; tab: 'daily' | 'all'; from?: Mode };
+const SWEET_NAMES = ['strawberry macaron', 'heart candy', 'bow', 'cupcake', 'star cookie', 'flower'];
 
 /** The game, full screen; Back returns to the Games tab. */
 export function Game({ onExit }: { onExit: () => void }) {
@@ -38,7 +41,8 @@ export function Game({ onExit }: { onExit: () => void }) {
         {view.v === 'menu' && <Menu onExit={onExit} onPlay={(mode) => setView({ v: 'play', mode })} onBoard={() => setView({ v: 'board', tab: 'daily' })} />}
         {view.v === 'play' && (
           <Play key={periodOf(view.mode)} mode={view.mode} onBack={() => setView({ v: 'menu' })}
-            onBoard={() => setView({ v: 'board', tab: view.mode.kind === 'daily' ? 'daily' : 'all' })} />
+            onBoard={() => setView({ v: 'board', tab: view.mode.kind === 'daily' ? 'daily' : 'all' })}
+            onNext={(id) => setView({ v: 'play', mode: { kind: 'level', id } })} />
         )}
         {view.v === 'board' && <Leaderboard tab={view.tab} onTab={(tab) => setView({ ...view, tab })} onBack={() => setView({ v: 'menu' })} />}
       </div>
@@ -64,6 +68,8 @@ function Menu({ onExit, onPlay, onBoard }: { onExit: () => void; onPlay: (m: Mod
         <div aria-hidden="true" style={{ flex: 'none', display: 'flex', justifyContent: 'space-between', padding: '4px 6px 0' }}>
           {[0, 1, 2, 3, 4, 5].map((k) => <span key={k} class="lk-bob" style={{ animationDelay: `${k * 0.4}s` }}><Sweet k={k} size={48} /></span>)}
         </div>
+
+        <LevelMap onPlay={(id) => onPlay({ kind: 'level', id })} />
 
         <div style={{ ...card, flex: 'none', background: 'linear-gradient(#FCDCE6 0 52px, var(--cream) 52px)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '16px' }}>
@@ -159,5 +165,48 @@ function Leaderboard({ tab, onTab, onBack }: { tab: 'daily' | 'all'; onTab: (t: 
           })}
       </div>
     </>
+  );
+}
+
+// ---------- the level map: 4 worlds × 5 levels, each with its goal and your stars ----------
+function LevelMap({ onPlay }: { onPlay: (id: string) => void }) {
+  const save = loadSave();
+  const cur = current(save);
+  const total = totalStars(save);
+  return (
+    <div style={{ ...card, flex: 'none', padding: 0, overflow: 'hidden' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '14px 14px 10px', background: '#FCDCE6' }}>
+        <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Levels</h2>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>{total} of {LEVELS.length * 3} <Stars n={1} px={2} gap={0} /></span>
+      </div>
+      {WORLDS.map((w) => {
+        const levels = LEVELS.filter((l) => l.world === w.n);
+        const open = unlocked(save, LEVELS.indexOf(levels[0]));
+        return (
+          <div key={w.n} style={{ padding: '10px 14px 12px', borderTop: '2px solid #F1E6EE' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+              <span style={{ padding: '1px 8px', background: w.colour, boxShadow: 'var(--ring-2)', fontSize: '13px', fontWeight: 700 }}>World {w.n}</span>
+              <b style={{ fontSize: '15px' }}>{w.name}</b>
+              {!open && <PixelIcon {...ICONS.lock} px={2} />}
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              {levels.map((l) => {
+                const i = LEVELS.indexOf(l), ok = unlocked(save, i), st = starsOf(save, l.id), isCur = i === cur;
+                const label = `Level ${l.id}, ${l.name}: ${goalText(l.goal, SWEET_NAMES)} in ${l.moves} moves${ok ? `, ${st} stars` : ', locked'}`;
+                return ok ? (
+                  <button key={l.id} type="button" aria-label={label} title={goalText(l.goal, SWEET_NAMES)} onClick={() => onPlay(l.id)}
+                    style={{ width: '58px', height: '64px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: 0, border: 0, borderRadius: 0, fontFamily: 'inherit', color: 'var(--ink)', background: isCur ? 'var(--pink)' : cleared(save, l.id) ? 'var(--cream)' : '#FFF4EA', boxShadow: 'var(--ring-4), 0 6px 0 0 var(--ink)', cursor: 'pointer' }}>
+                    <b style={{ fontSize: '20px', lineHeight: '22px' }}>{l.n}</b><Stars n={st} px={2} gap={1} />
+                  </button>
+                ) : (
+                  <span key={l.id} role="img" aria-label={label} style={{ width: '58px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#EFE3EA', boxShadow: 'var(--ring-2)' }}><PixelIcon {...ICONS.lock} px={3} /></span>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+      <p style={{ ...note, margin: 0, padding: '0 14px 14px' }}>Each level has its own goal. Finish one to open the next; stars come from the moves you have left.</p>
+    </div>
   );
 }

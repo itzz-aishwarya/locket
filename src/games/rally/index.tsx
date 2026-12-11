@@ -5,6 +5,9 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Look } from '../../avatar/catalog';
 import { useCloud } from '../../state/cloud';
 import { takePendingRoom } from '../invite';
+import { InvitePicker } from '../../ui/InvitePicker';
+import { inviteText } from './live';
+import { TRACKS } from './data';
 import { useProfile } from '../../state/profile';
 import { BOTS, isKart, isTrack, type KartId, pickBots, type TrackId } from './data';
 import { LiveScreen, LobbyView } from './Lobby';
@@ -25,6 +28,7 @@ const keep = (key: string, v: string) => { try { localStorage.setItem(key, v); }
 export function Game({ onExit }: { onExit: () => void }) {
   const profile = useProfile();
   const cloud = useCloud();
+  const [inviting, setInviting] = useState<string | null>(null); // the new room, while you pick who to invite
   const [view, setView] = useState<View>(() => { const room = takePendingRoom('rally'); return room ? { v: 'live', room, host: false } : { v: 'menu' }; }); // from a chat card: straight into the room
   const [kart, setKart] = useState<KartId>(() => saved(KART_KEY, isKart, 'strawberry'));
   const [track, setTrack] = useState<TrackId>(() => saved(TRACK_KEY, isTrack, 'sakura'));
@@ -54,7 +58,7 @@ export function Game({ onExit }: { onExit: () => void }) {
     body = <Select look={look} kart={kart} track={track}
       onKart={(k) => { setKart(k); keep(KART_KEY, k); }} onTrack={(t) => { setTrack(t); keep(TRACK_KEY, t); }}
       onPractice={() => setView({ v: 'solo', n: Date.now() % 100000 })}
-      onHost={() => setView({ v: 'live', room: newRoom(), host: true })}
+      onHost={() => setInviting(newRoom())}
       onJoin={(r: OpenRoom) => setView({ v: 'live', room: r.room, host: false })} onExit={onExit} />;
   }
   return (
@@ -62,6 +66,7 @@ export function Game({ onExit }: { onExit: () => void }) {
       {/* the screens fill the whole column, status bar area included (the race's sky runs under it) */}
       <div style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>{body}</div>
       {toast && <div class="px-toast lk-pop-in" role="status">{toast}</div>}
+      {inviting && <InvitePicker title="Who do you race?" text={inviteText(TRACKS[track].title, inviting)} onClose={() => setInviting(null)} onSent={(who) => { say(who ? `Invite sent to ${who}!` : "Couldn't post the invite, but friends can still join from Games."); setView({ v: 'live', room: inviting, host: true }); }} />}
     </Shell>
   );
 }
