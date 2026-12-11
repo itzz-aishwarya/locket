@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase';
 import { useCloud } from '../../state/cloud';
 import { Header } from '../../ui/wrap/Wrap';
 import { loadScores, myBest } from '../scores';
-import { CREAM, fmtTime, INK, KART_IDS, KARTS, type KartId, PINK, PINKL, TRACK_IDS, TRACKS, type TrackId } from './data';
+import { CREAM, fmtTime, gameName, INK, kartIdsFor, KARTS, type KartId, PINK, PINKL, TRACK_IDS, trackSkin, type TrackId } from './data';
 import { type OpenRoom, useOpenRooms } from './live';
 import { scoreIds } from './Race';
 import { G, Hearts, Icon, KartPic, LABEL, NOTE, RAISED, SKY_X, Stars, THUMB_VIEW, useTrackThumb, WALLPAPER } from './ui';
@@ -44,17 +44,17 @@ export function Select({ look, kart, track, onKart, onTrack, onPractice, onHost,
   const online = !!supabase && !!cloud.circle && !!cloud.me;
   const rooms = useOpenRooms();
   const bests = useBests();
-  const i = KART_IDS.indexOf(kart), k = KARTS[kart];
-  const turn = (d: number) => { play('tap'); onKart(KART_IDS[(i + d + KART_IDS.length) % KART_IDS.length]); };
+  const ids = kartIdsFor(), i = Math.max(0, ids.indexOf(kart)), k = KARTS[kart];
+  const turn = (d: number) => { play('tap'); onKart(ids[(i + d + ids.length) % ids.length]); };
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', paddingTop: '44px', paddingBottom: '22px', boxSizing: 'border-box', ...WALLPAPER }}>
-      <Header title="Sweet Rally" onBack={onExit} backLabel="Back to Games" />
+      <Header title={gameName()} onBack={onExit} backLabel="Back to Games" />
       <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '4px 16px 16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <span style={LABEL}>Pick your kart</span>
         <section aria-label="Kart" style={{ flex: 'none', position: 'relative', background: CREAM, boxShadow: RAISED, marginBottom: '8px' }}>
-          <div style={{ position: 'relative', height: '160px', overflow: 'hidden', background: 'repeating-linear-gradient(90deg, #FDF3F6 0 10px, #FBE8EF 10px 20px)', boxShadow: 'inset 0 -2px 0 0 #F3D3DF' }}>
-            <span aria-hidden="true" style={{ position: 'absolute', left: '-36px', top: '50px', opacity: 0.55 }}><KartPic kart={KART_IDS[(i + 3) % 4]} look={look} scale={2} /></span>
-            <span aria-hidden="true" style={{ position: 'absolute', right: '-36px', top: '50px', opacity: 0.55 }}><KartPic kart={KART_IDS[(i + 1) % 4]} look={look} scale={2} /></span>
+          <div style={{ position: 'relative', height: '160px', overflow: 'hidden', background: 'repeating-linear-gradient(90deg, var(--cream-2) 0 10px, var(--pink-pale) 10px 20px)', boxShadow: 'inset 0 -2px 0 0 var(--shade-3)' }}>
+            <span aria-hidden="true" style={{ position: 'absolute', left: '-36px', top: '50px', opacity: 0.55 }}><KartPic kart={ids[(i + ids.length - 1) % ids.length]} look={look} scale={2} /></span>
+            <span aria-hidden="true" style={{ position: 'absolute', right: '-36px', top: '50px', opacity: 0.55 }}><KartPic kart={ids[(i + 1) % ids.length]} look={look} scale={2} /></span>
             <span aria-hidden="true" style={{ position: 'absolute', left: '95px', top: '138px', width: '168px', height: '14px', borderRadius: '50%', background: 'rgba(233,138,168,.35)' }} />
             <span key={kart} class="lk-pop-in" style={{ position: 'absolute', left: '83px', top: '-6px' }}><KartPic kart={kart} look={look} scale={3} /></span>
             <button type="button" class="px-icon-btn" aria-label="Previous kart" onClick={() => turn(-1)} style={{ position: 'absolute', left: '12px', top: '62px', width: '32px', height: '36px', boxShadow: 'var(--ring-2), 0 4px 0 0 var(--ink)' }}><Icon g={G.left} px={2} /></button>
@@ -65,7 +65,7 @@ export function Select({ look, kart, track, onKart, onTrack, onPractice, onHost,
             <div style={{ display: 'grid', gridTemplateColumns: '90px auto', rowGap: '4px', alignItems: 'center' }}>
               {([['SPEED', k.speed], ['GRIP', k.grip], ['BOOST', k.boost]] as const).map(([l, n]) => [<span key={l} style={{ ...LABEL, fontSize: '16px' }}>{l}</span>, <Hearts key={`${l}h`} n={n} label={l.toLowerCase()} />])}
             </div>
-            <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>{KART_IDS.map((x) => <span key={x} style={{ width: '8px', height: '8px', background: x === kart ? 'var(--pink-hot)' : '#E9D3DD' }} />)}</div>
+            <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>{ids.map((x) => <span key={x} style={{ width: '8px', height: '8px', background: x === kart ? 'var(--pink-hot)' : 'var(--shade-3)' }} />)}</div>
           </div>
         </section>
 
@@ -81,7 +81,7 @@ export function Select({ look, kart, track, onKart, onTrack, onPractice, onHost,
               <div key={r.room} style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 8px 8px 12px', background: PINKL, boxShadow: RAISED }}>
                 <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                   <b style={{ fontSize: '16px', lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.host} is racing</b>
-                  <span style={NOTE}>{TRACKS[r.track].title} · {r.count} of 4</span>
+                  <span style={NOTE}>{trackSkin(r.track).title} · {r.count} of 4</span>
                 </span>
                 <button type="button" class="px-btn pink" onClick={() => onJoin(r)} style={{ height: '44px', padding: '0 18px', fontSize: '16px' }}>Join</button>
               </div>
@@ -101,7 +101,7 @@ export function Select({ look, kart, track, onKart, onTrack, onPractice, onHost,
 
 function TrackCard({ t, on, best, onPick }: { t: TrackId; on: boolean; best: Best; onPick: () => void }) {
   const thumb = useTrackThumb(t, THUMB_VIEW, 3000, SKY_X[t]);
-  const info = TRACKS[t];
+  const info = trackSkin(t);
   return (
     <button type="button" role="radio" aria-checked={on} onClick={onPick} aria-label={`${info.title}, ${info.stars} of 3 stars${best ? `, best ${fmtTime(best.ms)} by ${best.who}` : ''}`}
       style={{ flex: 'none', position: 'relative', height: '60px', display: 'flex', alignItems: 'stretch', padding: 0, border: 0, borderRadius: 0, fontFamily: 'inherit', color: INK, cursor: 'pointer', textAlign: 'left',

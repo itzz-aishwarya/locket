@@ -18,6 +18,10 @@ SPEC = json.load(open(os.path.join(HERE, 'rally_tracks.json')))
 AVS = load_avatars()
 ITEMS = dict(items_list())
 SKY = {t: Image.open(os.path.join(PUB, f'rally_sky_{t}.png')).convert('RGBA') for t in TRACKS}
+# the boy theme's tracks (decision 94)
+from boy_world import BOY_PROPS
+PROPS.update({f'{t}_boy': v for t, v in BOY_PROPS.items()})
+for _t in TRACKS: SKY[f'{_t}_boy'] = Image.open(os.path.join(PUB, f'rally_sky_{_t}_boy.png')).convert('RGBA')
 _props_cache = {}
 def prop(track, name):
     if (track, name) not in _props_cache:
@@ -552,6 +556,26 @@ def screen_poster():
     img = art.resize((350, 200), Image.NEAREST)
     petals(img, 16, 9, (210, 6, 340, 110))
     img.save(os.path.join(DES, 'rally_poster.png'))
+
+def screen_poster_boy():
+    """The boy poster: your kart drifting down Pine Canyon after a friend's monster truck."""
+    r = Road('sakura_boy', W=175, H=100, HY=52, curve=5.4e-4, curve_from=330, cam_x=-190, phase=8, sky_x=250, kart_dy=48,
+             depth=14500, cam_h=240, wscale=1.0)
+    full = SKY['sakura_boy']; ps = Image.new('RGBA', (600, 53))
+    ps.paste(full.crop((0, 4, 600, 22)), (0, 0)); ps.paste(full.crop((0, 165, 600, 200)), (0, 18))
+    r.sky_img = ps
+    place_props(r, ['pine_tree', 'pine_small', 'camp_lamp', 'pine_tree', 'boulder', 'pine_small'], 250, 4000, 120, seed=12, x_in=1.15, jitter=.4)
+    r.add_kart('monster', 'Ana', -130, 760, .8)
+    import boy as _b
+    bitems = dict(_b.items_list(items_list()))
+    r.add(bitems['box_0'], -60, 900, 1.0); r.add(bitems['box_1'], 90, 920, 1.0)
+    art = r.render()
+    bg = art.resize((350, 200), Image.NEAREST)
+    bg.save(os.path.join(PUB, 'rally_poster_bg_boy.png'))
+    me = kart_frames(dict((k, f) for k, _, f in KARTS)['rocket'], 1.0, [('drift_right', 1.4, 1)])[0]
+    art.alpha_composite(compose(me, back_of_head(AVS['You'])), (98, 100 - 49))
+    img = art.resize((350, 200), Image.NEAREST)
+    img.save(os.path.join(DES, 'rally_poster_boy.png'))
 
 if __name__ == '__main__':
     import sys

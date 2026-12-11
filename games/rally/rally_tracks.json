@@ -126,5 +126,167 @@
    "sign_left",
    "sign_right"
   ]
+ },
+ "sakura_boy": {
+  "title": "Pine Canyon",
+  "road": [
+   "#B9BFC9",
+   "#AEB4BF"
+  ],
+  "rumble": [
+   "#3F7FD0",
+   "#FBFDFF"
+  ],
+  "lane": "#FBFDFF",
+  "ground": [
+   "#9ED98A",
+   "#8FCB7C"
+  ],
+  "ground_dots": "#5FAE5E",
+  "haze": "#CFE6F5",
+  "plan": [
+   "pine_tree",
+   "camp_lamp",
+   "pine_small",
+   "boulder",
+   "pine_tree",
+   "pine_small"
+  ],
+  "overhead": "gate",
+  "floaters": null,
+  "sky": "rally_sky_sakura_boy.png",
+  "props": "rally_props_sakura_boy.png",
+  "roadside": [
+   "pine_tree",
+   "pine_small",
+   "camp_lamp",
+   "boulder",
+   "sign_left",
+   "sign_right",
+   "gate"
+  ]
+ },
+ "macaron_boy": {
+  "title": "Harbour Run",
+  "road": [
+   "#C9CDD6",
+   "#BFC3CD"
+  ],
+  "rumble": [
+   "#FFB36B",
+   "#FBFDFF",
+   "#E8536A",
+   "#FBFDFF"
+  ],
+  "lane": "#FBFDFF",
+  "ground": [
+   "#F2DDB0",
+   "#E9D2A0"
+  ],
+  "ground_dots": "#FBFDFF",
+  "haze": "#BDE7F3",
+  "plan": [
+   "palm",
+   "containers",
+   "crane",
+   "buoy",
+   "boat",
+   "palm",
+   "lighthouse",
+   "containers"
+  ],
+  "overhead": null,
+  "floaters": null,
+  "sky": "rally_sky_macaron_boy.png",
+  "props": "rally_props_macaron_boy.png",
+  "roadside": [
+   "palm",
+   "crane",
+   "containers",
+   "lighthouse",
+   "boat",
+   "buoy",
+   "sign_left",
+   "sign_right"
+  ]
+ },
+ "rainbow_boy": {
+  "title": "Neon Circuit",
+  "road": [
+   "#3A3F6E",
+   "#343962"
+  ],
+  "rumble": [
+   "#2EE6D6",
+   "#FF4FA3"
+  ],
+  "lane": "#FFE6A1",
+  "ground": [
+   "#2A2F55",
+   "#262A4E"
+  ],
+  "ground_dots": "#2EE6D6",
+  "haze": "#3B3474",
+  "plan": [
+   "billboard",
+   "light_tower",
+   "tyre_wall",
+   "neon_arch",
+   "cone",
+   "light_tower"
+  ],
+  "overhead": "neon_gate",
+  "floaters": null,
+  "sky": "rally_sky_rainbow_boy.png",
+  "props": "rally_props_rainbow_boy.png",
+  "roadside": [
+   "neon_arch",
+   "billboard",
+   "tyre_wall",
+   "light_tower",
+   "cone",
+   "sign_left",
+   "sign_right",
+   "neon_gate"
+  ]
+ },
+ "starry_boy": {
+  "title": "Comet Skyway",
+  "road": [
+   "#4B4F88",
+   "#454980"
+  ],
+  "rumble": [
+   "#FFE6A1",
+   "#5E9AD6"
+  ],
+  "lane": "#FFF1B8",
+  "ground": [
+   "#3E3672",
+   "#393069"
+  ],
+  "ground_dots": "#9FC8EE",
+  "haze": "#3B3470",
+  "plan": [
+   "rocket_post",
+   "dish",
+   "planet_lamp",
+   "antenna",
+   "rocket_post",
+   "dish"
+  ],
+  "overhead": null,
+  "floaters": "comet",
+  "sky": "rally_sky_starry_boy.png",
+  "props": "rally_props_starry_boy.png",
+  "roadside": [
+   "rocket_post",
+   "dish",
+   "planet_lamp",
+   "antenna",
+   "comet",
+   "sign_left",
+   "sign_right"
+  ]
  }
 }

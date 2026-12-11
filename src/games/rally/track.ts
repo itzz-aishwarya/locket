@@ -1,7 +1,7 @@
 // A lap as a list of short road segments (Out Run style). Each segment has a curve (how much the road bends, which the
 // renderer accumulates into a sideways offset and the karts feel as a pull to the outside) and the road's height at its
 // start (hills). Roadside props, the item-box rows and the arches are placed on segments once per track.
-import { TRACKS, type TrackId } from './data';
+import { trackSkin, type TrackId } from './data';
 
 export const SEG = 20; // world units per segment (two segments make one stripe of the road)
 export const RW = 375; // road half-width in world units
@@ -25,7 +25,7 @@ const built = new Map<TrackId, Track>();
 export function buildTrack(id: TrackId): Track {
   const hit = built.get(id);
   if (hit) return hit;
-  const info = TRACKS[id];
+  const info = trackSkin(id); // the roadside is this phone's theme; the lap (sections) is shared
   const n = info.sections.reduce((a, s) => a + s[0], 0);
   const curve = new Float32Array(n), y = new Float32Array(n + 1);
   let i = 0, h = 0;

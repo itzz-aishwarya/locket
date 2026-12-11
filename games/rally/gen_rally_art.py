@@ -272,6 +272,8 @@ def teacup(P):
 
 KARTS = [('strawberry', 'Strawberry convertible', strawberry), ('cupcake', 'Cupcake buggy', cupcake),
          ('swan', 'Swan car', swan), ('teacup', 'Teacup car', teacup)]
+import boy as _boy, sys as _sys
+KARTS += _boy.karts(_sys.modules[__name__])   # the boy karts (decision 94), on the same sheet so races can mix them
 
 def roll(im, r):
     """Tilt a frame (drift lean): each column slides down by r * (x - centre) / centre."""
@@ -304,7 +306,7 @@ def kart_frames(fn, s=1.0, frames=FRAMES):
     out = []
     for name, t, drift in frames:
         P = Pen(s, t); u, o, seat = fn(P)
-        if drift: sparks(o, P, -1 if t < 0 else 1)
+        if drift: (_boy.sparks if fn.__module__ == 'boy' else sparks)(o, P, -1 if t < 0 else 1)
         ui, oi = u.image(), o.image()
         sh = (2 if not drift else 3) * s
         ui, oi = shear(ui, t, sh), shear(oi, t, sh)
@@ -324,7 +326,8 @@ def make_karts(avs):
     big = {k: kart_frames(fn) for k, _, fn in KARTS}
     small = {k: kart_frames(fn, .5, FRAMES[:3]) for k, _, fn in KARTS}
     SW, SH = KW // 2, KH // 2
-    sheet_im = Image.new('RGBA', (KW * 5, KH * 8 + SH * 8))
+    n = len(KARTS)
+    sheet_im = Image.new('RGBA', (KW * 5, KH * 2 * n + SH * 2 * n))
     meta = {'image': 'rally_karts.png', 'art_px': 'drawn at 2 screen px per art px',
             'draw_order': 'under layer, then the driver (back of the avatar), then the over layer',
             'driver': {'size': [DRIVER_W, DRIVER_H], 'from': 'the avatar 34 x 50 grid, rows 0-29, seen from behind (back_of_head in gen_rally_art.py); small karts use it at half size (17 x 15)'},
@@ -336,7 +339,7 @@ def make_karts(avs):
             sheet_im.alpha_composite(ui, (j * KW, KH * 2 * i)); sheet_im.alpha_composite(oi, (j * KW, KH * (2 * i + 1)))
             rec['driver_anchor'][name] = list(anc)
         meta['big']['karts'][k] = rec
-        y0 = KH * 8
+        y0 = KH * 2 * n
         rec = {'title': title, 'under_row_y': y0 + SH * 2 * i, 'over_row_y': y0 + SH * (2 * i + 1), 'driver_anchor': {}}
         for j, (name, ui, oi, anc) in enumerate(small[k]):
             sheet_im.alpha_composite(ui, (j * SW, y0 + SH * 2 * i)); sheet_im.alpha_composite(oi, (j * SW, y0 + SH * (2 * i + 1)))
@@ -352,15 +355,16 @@ def make_karts(avs):
 def kart_preview(big, small, avs):
     drv = back_of_head(avs['You']); drv_s = half(drv)
     cols = 5; pad = 10
-    W = cols * (KW + pad) + pad; H = 4 * (KH + 16) + 3 * (KH // 2 + 16) + 20
-    im = Image.new('RGBA', (W, 4 * (KH + 14) + 50), hx('#FCEFF3'))
+    n = len(KARTS)
+    W = cols * (KW + pad) + pad
+    im = Image.new('RGBA', (W, n * (KH + 14) + 50 + (n // 4 - 1) * 40), hx('#FCEFF3'))
     for i, (k, _, _) in enumerate(KARTS):
         for j, fr in enumerate(big[k]):
             im.alpha_composite(compose(fr, drv), (pad + j * (KW + pad), 10 + i * (KH + 14)))
-    y = 10 + 4 * (KH + 14)
+    y = 10 + n * (KH + 14)
     for i, (k, _, _) in enumerate(KARTS):
         for j, fr in enumerate(small[k]):
-            im.alpha_composite(compose(fr, drv_s), (pad + i * 3 * (KW // 2 + 4) + j * (KW // 2 + 4), y))
+            im.alpha_composite(compose(fr, drv_s), (pad + (i % 4) * 3 * (KW // 2 + 4) + j * (KW // 2 + 4), y + (i // 4) * 40))
     up(im, 4).save(os.path.join(DES, 'rally_sheet_karts.png'))
     return im
 
@@ -380,6 +384,7 @@ def pack(items, max_w=512, gap=2):
     return out, rects
 
 PREVIEW_BG = {'starry': '#2E3A6B', 'rainbow': '#E9E0FA', 'macaron': '#FFF1DC', 'sakura': '#E9F5E4'}
+PREVIEW_BG_BOY = {'starry': '#1A2350', 'rainbow': '#3B3474', 'macaron': '#D3E7F7', 'sakura': '#D3E7F7'}
 def make_props():
     meta, sprites = {}, {}
     for tr, lst in PROPS.items():
@@ -390,6 +395,14 @@ def make_props():
         sprites[tr] = dict(items)
         prev = Image.new('RGBA', (im.width + 8, im.height + 8), hx(PREVIEW_BG[tr]))
         prev.alpha_composite(im, (4, 4)); up(prev, 3).save(os.path.join(DES, f'rally_sheet_props_{tr}.png'))
+    for tr, lst in _boy.BOY_PROPS.items():                       # the boy theme's roadside (decision 94)
+        items = [(n, fn()) for n, fn, _ in lst]
+        im, rects = pack(items)
+        im.save(os.path.join(PUB, f'rally_props_{tr}_boy.png'))
+        meta[f'{tr}_boy'] = {'image': f'rally_props_{tr}_boy.png', 'sprites': {n: {'rect': rects[n], 'kind': k} for n, _, k in lst}}
+        sprites[f'{tr}_boy'] = dict(items)
+        prev = Image.new('RGBA', (im.width + 8, im.height + 8), hx(PREVIEW_BG_BOY[tr]))
+        prev.alpha_composite(im, (4, 4)); up(prev, 3).save(os.path.join(DES, f'rally_sheet_props_{tr}_boy.png'))
     meta['_note'] = ('rect = [x, y, w, h] in art px; every sprite is anchored at its bottom centre. side: stands beside the road. '
                      'overhead: spans the road, scale its width to about 1.25 x the road width at that distance. '
                      'float: drifts in the air above the roadside.')
@@ -416,6 +429,13 @@ def make_items():
     json.dump(meta, open(os.path.join(HERE, 'rally_items.json'), 'w'), indent=1)
     prev = Image.new('RGBA', (im.width + 8, im.height + 8), hx('#B9A7CF')); prev.alpha_composite(im, (4, 4))
     up(prev, 3).save(os.path.join(DES, 'rally_sheet_items.png'))
+    # the boy sheet (decision 94): the same names and sizes, so the game only swaps the image
+    bitems = _boy.items_list(items)
+    bim, brects = pack(bitems, 400)
+    assert brects == rects, 'the boy item sheet must pack to the same rects'
+    bim.save(os.path.join(PUB, 'rally_items_boy.png'))
+    prev = Image.new('RGBA', (bim.width + 8, bim.height + 8), hx('#A9B8CC')); prev.alpha_composite(bim, (4, 4))
+    up(prev, 3).save(os.path.join(DES, 'rally_sheet_items_boy.png'))
     return dict(items)
 
 def make_skies():
@@ -425,6 +445,11 @@ def make_skies():
     prev = Image.new('RGBA', (600, 200 * 4 + 12), hx(CREAM))
     for i, tr in enumerate(TRACKS): prev.alpha_composite(out[tr], (0, i * 204))
     up(prev, 2).save(os.path.join(DES, 'rally_sheet_skies.png'))
+    for tr, fn in _boy.BOY_SKIES.items():
+        im = fn(); im.save(os.path.join(PUB, f'rally_sky_{tr}_boy.png')); out[f'{tr}_boy'] = im
+    prev = Image.new('RGBA', (600, 200 * 4 + 12), hx(CREAM))
+    for i, tr in enumerate(TRACKS): prev.alpha_composite(out[f'{tr}_boy'], (0, i * 204))
+    up(prev, 2).save(os.path.join(DES, 'rally_sheet_skies_boy.png'))
     return out
 
 # the road, as the pseudo-3D renderer paints it: each road segment alternates between colour a and b (every
@@ -454,6 +479,8 @@ def make_tracks():
                       '0.035 wide at +-1/3, drawn on every other stripe. ground_dots: little flecks scattered on the ground. '
                       'The sky image sits with its bottom edge on the horizon and scrolls sideways with the curve.'),
             'stripe': 3, 'segment_length': 200, 'rumble_width': .12, 'lane_width': .035, 'lanes': [-1 / 3, 1 / 3], **TRACK_SPEC}
+    for tr, b in _boy.BOY_TRACKS.items():
+        spec[f'{tr}_boy'] = {**b, 'sky': f'rally_sky_{tr}_boy.png', 'props': f'rally_props_{tr}_boy.png', 'roadside': [n for n, _, _ in _boy.BOY_PROPS[tr]]}
     json.dump(spec, open(os.path.join(HERE, 'rally_tracks.json'), 'w'), indent=1)
     return spec
 
