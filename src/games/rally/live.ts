@@ -9,7 +9,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { inviteTag } from '../invite';
 import { supabase } from '../../lib/supabase';
 import { getCloud } from '../../state/cloud';
-import { isKart, isTrack, type KartId, type TrackId } from './data';
+import { gameName, isKart, isTrack, type KartId, type TrackId } from './data';
 import type { Peel } from './sim';
 
 export const MAX_RACERS = 4;
@@ -47,7 +47,7 @@ export type LiveEvent = { t: 'peel'; peel: Peel } | { t: 'hit'; key: string };
 
 const CODE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const newRoom = () => Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join('');
-export const inviteText = (trackTitle: string, room: string) => `🏎️ Race me in Sweet Rally on ${trackTitle}! ${inviteTag('rally', room)}`;
+export const inviteText = (room: string) => `🏎️ Race me in ${gameName()}! 3 laps, room open. ${inviteTag('rally', room)}`;
 
 /** Joins (or, as host, opens) a race room. Room changes go to `on`; karts' positions are read from `snaps` by the race loop. */
 export function joinRoom(room: string, host: boolean, kart: KartId, track: TrackId, on: (r: Room) => void) {

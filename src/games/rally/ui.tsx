@@ -5,7 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import type { Look } from '../../avatar/catalog';
 import { PixelIcon } from '../../ui/icons';
-import { BASE, CREAM, HOT, INK, ITEM_RECTS, ITEMS_SHEET, type ItemSprite, type KartId, TRACKS, type TrackId } from './data';
+import { BASE, CREAM, HOT, INK, ITEM_RECTS, ITEMS_SHEET, type ItemSprite, type KartId, trackSkin, type TrackId } from './data';
 import { kartPicture, loadItems, loadTrack } from './sprites';
 import { makeRenderer, type View } from './render';
 import { buildTrack } from './track';
@@ -112,7 +112,7 @@ export function useTrackThumb(track: TrackId, view: View, camD?: number, skyX?: 
 }
 export const THUMB_VIEW: View = { W: 60, H: 30, HY: 11, kartY: 30, kartHw: 21 };
 export const SKY_X: Record<TrackId, number> = { sakura: 120, macaron: 90, rainbow: 200, starry: 40 };
-export const trackTitle = (t: TrackId) => TRACKS[t].title;
+export const trackTitle = (t: TrackId) => trackSkin(t).title;
 
 /** The screen scaffolding of a game in the Games tab. */
 export const Shell = ({ children, bg = 'var(--bg)' }: { children: ComponentChildren; bg?: string }) => (

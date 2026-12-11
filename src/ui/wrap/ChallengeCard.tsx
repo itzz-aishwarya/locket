@@ -5,7 +5,7 @@ import { readCoop } from '../../wrap/coop';
 import { readInvite } from '../../wrap/race';
 import { openWrap } from '../../wrap/nav';
 import { WrapPoster } from './WrapPoster';
-import { miniGame } from '../../games/registry';
+import { miniGame , metaName } from '../../games/registry';
 import { openGameRoom, readGameInvite } from '../../games/invite';
 
 /** The poster's finished moment (with your own avatar), shrunk to a strip across the card. */
@@ -29,7 +29,7 @@ export function ChallengeCard({ text, msg, mine, from, thread }: { text: string;
           <div style={{ width: '350px', height: '200px', transform: 'translateY(-58px) scale(0.6857)', transformOrigin: '0 0' }}><Poster /></div>
         </div>
         <div style={{ padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <b style={{ fontSize: '16px', lineHeight: '20px' }}>{mine ? 'Your' : `${from}'s`} {META.name} room</b>
+          <b style={{ fontSize: '16px', lineHeight: '20px' }}>{mine ? 'Your' : `${from}'s`} {metaName(META)} room</b>
           <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' }}>{text.replace(/\s*\[join:\w+:\w+\]\s*$/, '')}</span>
           <button type="button" class="px-btn pink" onClick={() => openGameRoom(gi.game, gi.room)} style={{ height: '40px', fontSize: '16px' }}>{mine ? 'Back to the room' : 'Join'}</button>
         </div>

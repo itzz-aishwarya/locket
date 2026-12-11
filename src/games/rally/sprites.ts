@@ -3,7 +3,8 @@
 // mockups: each new pixel takes the most common colour of the pixels it covers and the silhouette gets a fresh 1 px ink
 // outline. Shrunk copies are cached per sprite in 1/32 steps, so drawing a frame allocates nothing.
 import type { Look } from '../../avatar/catalog';
-import { BASE, FRAMES, ITEM_RECTS, type ItemSprite, KARTS, type KartId, KH, KW, SKH, SKW, TRACKS, type TrackId } from './data';
+import { BASE, FRAMES, ITEM_RECTS, type ItemSprite, KARTS, type KartId, KH, KW, SKH, SKW, type TrackId, trackSkin } from './data';
+import { isBoy } from '../../ui/theme';
 import { canvas, driverSprites } from './driver';
 
 export type Img = HTMLCanvasElement;
@@ -120,31 +121,37 @@ export function drawSprite(g: CanvasRenderingContext2D, src: Img, cx: number, bo
 
 // ---------- the sheets ----------
 export type ItemArt = Record<ItemSprite, Img>;
-let itemArt: Promise<ItemArt> | null = null;
+const itemArts = new Map<string, Promise<ItemArt>>();
+/** The item sheet in this phone's theme (the boy one has the same layout with crates, bolts and oil). */
 export function loadItems(): Promise<ItemArt> {
+  const key = isBoy() ? 'rally_items_boy.png' : 'rally_items.png';
+  let itemArt = itemArts.get(key) ?? null;
   if (!itemArt) {
-    itemArt = loadImage('rally_items.png').then((im) => {
+    itemArt = loadImage(key).then((im) => {
       const out = {} as ItemArt;
       for (const [k, [x, y, w, h]] of Object.entries(ITEM_RECTS)) out[k as ItemSprite] = cut(im, x, y, w, h);
       return out;
     });
-    itemArt.catch(() => { itemArt = null; });
+    itemArts.set(key, itemArt);
+    itemArt.catch(() => itemArts.delete(key));
   }
   return itemArt;
 }
 
 export type TrackArt = { sky: HTMLImageElement; props: Record<string, Img> };
-const trackArt = new Map<TrackId, Promise<TrackArt>>();
+const trackArt = new Map<string, Promise<TrackArt>>();
+/** The track's sky and roadside in this phone's theme. */
 export function loadTrack(t: TrackId): Promise<TrackArt> {
-  let p = trackArt.get(t);
+  const suffix = isBoy() ? '_boy' : '', key = t + suffix;
+  let p = trackArt.get(key);
   if (!p) {
-    p = Promise.all([loadImage(`rally_sky_${t}.png`), loadImage(`rally_props_${t}.png`)]).then(([sky, sheet]) => {
+    p = Promise.all([loadImage(`rally_sky_${t}${suffix}.png`), loadImage(`rally_props_${t}${suffix}.png`)]).then(([sky, sheet]) => {
       const props: Record<string, Img> = {};
-      for (const [k, { rect: [x, y, w, h] }] of Object.entries(TRACKS[t].props)) props[k] = cut(sheet, x, y, w, h);
+      for (const [k, { rect: [x, y, w, h] }] of Object.entries(trackSkin(t).props)) props[k] = cut(sheet, x, y, w, h);
       return { sky, props };
     });
-    p.catch(() => trackArt.delete(t));
-    trackArt.set(t, p);
+    p.catch(() => trackArt.delete(key));
+    trackArt.set(key, p);
   }
   return p;
 }

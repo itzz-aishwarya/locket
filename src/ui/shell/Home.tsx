@@ -15,7 +15,7 @@ import { NewPolaroid, NewPolaroidButton, PolaroidBoard, PolaroidView, useBoard }
 import { PullToRefresh } from './PullToRefresh';
 import { check as checkForUpdate } from '../../lib/update';
 import { WrapPoster } from '../wrap/WrapPoster';
-import { MINI_GAMES } from '../../games/registry';
+import { MINI_GAMES , metaName, metaTagline } from '../../games/registry';
 
 export type Tab = 'heartbeat' | 'chat' | 'games';
 const INK = 'var(--ink)';
@@ -147,12 +147,12 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, onMini, openThrea
               <div key={META.id} style={{ flex: 'none', display: 'flex', flexDirection: 'column', background: 'var(--cream)', boxShadow: 'var(--ring-4), var(--block-8)' }}>
                 <div style={{ position: 'relative', borderBottom: `4px solid ${INK}`, lineHeight: 0, overflow: 'hidden' }}>
                   <Poster />
-                  <span class="on-scene-title" style={{ position: 'absolute', left: '14px', top: '8px', fontSize: '28px', lineHeight: '32px', fontWeight: 700 }}>{META.name}</span>
+                  <span class="on-scene-title" style={{ position: 'absolute', left: '14px', top: '8px', fontSize: '28px', lineHeight: '32px', fontWeight: 700 }}>{metaName(META)}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px 14px' }}>
                   <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    <b style={{ fontSize: '20px', lineHeight: '24px' }}>{META.name}</b>
-                    <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 500, color: 'var(--ink-2)' }}>{META.tagline}</span>
+                    <b style={{ fontSize: '20px', lineHeight: '24px' }}>{metaName(META)}</b>
+                    <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 500, color: 'var(--ink-2)' }}>{metaTagline(META)}</span>
                   </div>
                   <button type="button" class="px-btn pink" onClick={() => onMini(META.id)} style={{ height: '44px', padding: '0 20px', fontSize: '18px' }}>Play</button>
                 </div>

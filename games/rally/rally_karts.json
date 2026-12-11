@@ -129,6 +129,114 @@
       0
      ]
     }
+   },
+   "rocket": {
+    "title": "Rocket racer",
+    "under_row_y": 384,
+    "over_row_y": 432,
+    "driver_anchor": {
+     "straight": [
+      15,
+      -4
+     ],
+     "left": [
+      12,
+      -4
+     ],
+     "right": [
+      18,
+      -4
+     ],
+     "drift_left": [
+      10,
+      -4
+     ],
+     "drift_right": [
+      20,
+      -4
+     ]
+    }
+   },
+   "monster": {
+    "title": "Monster truck",
+    "under_row_y": 480,
+    "over_row_y": 528,
+    "driver_anchor": {
+     "straight": [
+      15,
+      -7
+     ],
+     "left": [
+      12,
+      -7
+     ],
+     "right": [
+      18,
+      -7
+     ],
+     "drift_left": [
+      10,
+      -7
+     ],
+     "drift_right": [
+      20,
+      -7
+     ]
+    }
+   },
+   "formula": {
+    "title": "Formula racer",
+    "under_row_y": 576,
+    "over_row_y": 624,
+    "driver_anchor": {
+     "straight": [
+      15,
+      -3
+     ],
+     "left": [
+      12,
+      -3
+     ],
+     "right": [
+      18,
+      -3
+     ],
+     "drift_left": [
+      10,
+      -3
+     ],
+     "drift_right": [
+      20,
+      -3
+     ]
+    }
+   },
+   "dino": {
+    "title": "Dino buggy",
+    "under_row_y": 672,
+    "over_row_y": 720,
+    "driver_anchor": {
+     "straight": [
+      15,
+      -4
+     ],
+     "left": [
+      12,
+      -4
+     ],
+     "right": [
+      18,
+      -4
+     ],
+     "drift_left": [
+      10,
+      -4
+     ],
+     "drift_right": [
+      20,
+      -4
+     ]
+    }
    }
   }
  },
@@ -145,8 +253,8 @@
   "karts": {
    "strawberry": {
     "title": "Strawberry convertible",
-    "under_row_y": 384,
-    "over_row_y": 408,
+    "under_row_y": 768,
+    "over_row_y": 792,
     "driver_anchor": {
      "straight": [
       8,
@@ -164,8 +272,8 @@
    },
    "cupcake": {
     "title": "Cupcake buggy",
-    "under_row_y": 432,
-    "over_row_y": 456,
+    "under_row_y": 816,
+    "over_row_y": 840,
     "driver_anchor": {
      "straight": [
       8,
@@ -183,8 +291,8 @@
    },
    "swan": {
     "title": "Swan car",
-    "under_row_y": 480,
-    "over_row_y": 504,
+    "under_row_y": 864,
+    "over_row_y": 888,
     "driver_anchor": {
      "straight": [
       8,
@@ -202,8 +310,8 @@
    },
    "teacup": {
     "title": "Teacup car",
-    "under_row_y": 528,
-    "over_row_y": 552,
+    "under_row_y": 912,
+    "over_row_y": 936,
     "driver_anchor": {
      "straight": [
       8,
@@ -216,6 +324,82 @@
      "right": [
       9,
       0
+     ]
+    }
+   },
+   "rocket": {
+    "title": "Rocket racer",
+    "under_row_y": 960,
+    "over_row_y": 984,
+    "driver_anchor": {
+     "straight": [
+      8,
+      -2
+     ],
+     "left": [
+      7,
+      -2
+     ],
+     "right": [
+      9,
+      -2
+     ]
+    }
+   },
+   "monster": {
+    "title": "Monster truck",
+    "under_row_y": 1008,
+    "over_row_y": 1032,
+    "driver_anchor": {
+     "straight": [
+      8,
+      -4
+     ],
+     "left": [
+      7,
+      -4
+     ],
+     "right": [
+      9,
+      -4
+     ]
+    }
+   },
+   "formula": {
+    "title": "Formula racer",
+    "under_row_y": 1056,
+    "over_row_y": 1080,
+    "driver_anchor": {
+     "straight": [
+      8,
+      -2
+     ],
+     "left": [
+      7,
+      -2
+     ],
+     "right": [
+      9,
+      -2
+     ]
+    }
+   },
+   "dino": {
+    "title": "Dino buggy",
+    "under_row_y": 1104,
+    "over_row_y": 1128,
+    "driver_anchor": {
+     "straight": [
+      8,
+      -2
+     ],
+     "left": [
+      7,
+      -2
+     ],
+     "right": [
+      9,
+      -2
      ]
     }
    }

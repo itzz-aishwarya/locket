@@ -7,9 +7,8 @@ import { useCloud } from '../../state/cloud';
 import { takePendingRoom } from '../invite';
 import { InvitePicker } from '../../ui/InvitePicker';
 import { inviteText } from './live';
-import { TRACKS } from './data';
 import { useProfile } from '../../state/profile';
-import { BOTS, isKart, isTrack, type KartId, pickBots, type TrackId } from './data';
+import { BOTS, isKart, isTrack, type KartId, pickBots, type TrackId , defaultKart } from './data';
 import { LiveScreen, LobbyView } from './Lobby';
 import { newRoom, type OpenRoom, type Room, type RoomApi } from './live';
 import { type Entrant, Race } from './Race';
@@ -17,7 +16,7 @@ import { Select } from './Select';
 import { Shell } from './ui';
 
 export { Poster } from './Poster';
-export const META = { id: 'rally', name: 'Sweet Rally', tagline: 'Race cute karts on candy roads with your circle' };
+export const META = { id: 'rally', name: 'Sweet Rally', boyName: 'Turbo Rally', tagline: 'Race cute karts on candy roads with your circle', boyTagline: 'Race rockets and monster trucks with your circle' };
 
 type View = { v: 'menu' } | { v: 'solo'; n: number } | { v: 'live'; room: string; host: boolean };
 const KART_KEY = 'locket.rally.kart', TRACK_KEY = 'locket.rally.track';
@@ -30,7 +29,7 @@ export function Game({ onExit }: { onExit: () => void }) {
   const cloud = useCloud();
   const [inviting, setInviting] = useState<string | null>(null); // the new room, while you pick who to invite
   const [view, setView] = useState<View>(() => { const room = takePendingRoom('rally'); return room ? { v: 'live', room, host: false } : { v: 'menu' }; }); // from a chat card: straight into the room
-  const [kart, setKart] = useState<KartId>(() => saved(KART_KEY, isKart, 'strawberry'));
+  const [kart, setKart] = useState<KartId>(() => saved(KART_KEY, isKart, defaultKart()));
   const [track, setTrack] = useState<TrackId>(() => saved(TRACK_KEY, isTrack, 'sakura'));
   const [toast, setToast] = useState('');
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(''), 2600); };
@@ -66,7 +65,7 @@ export function Game({ onExit }: { onExit: () => void }) {
       {/* the screens fill the whole column, status bar area included (the race's sky runs under it) */}
       <div style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>{body}</div>
       {toast && <div class="px-toast lk-pop-in" role="status">{toast}</div>}
-      {inviting && <InvitePicker title="Who do you race?" text={inviteText(TRACKS[track].title, inviting)} onClose={() => setInviting(null)} onSent={(who) => { say(who ? `Invite sent to ${who}!` : "Couldn't post the invite, but friends can still join from Games."); setView({ v: 'live', room: inviting, host: true }); }} />}
+      {inviting && <InvitePicker title="Who do you race?" text={inviteText(inviting)} onClose={() => setInviting(null)} onSent={(who) => { say(who ? `Invite sent to ${who}!` : "Couldn't post the invite, but friends can still join from Games."); setView({ v: 'live', room: inviting, host: true }); }} />}
     </Shell>
   );
 }

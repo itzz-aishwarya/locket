@@ -7,7 +7,7 @@ import { play } from '../../lib/sound';
 import { useCloud } from '../../state/cloud';
 import { Loader } from '../../ui/icons';
 import { Header } from '../../ui/wrap/Wrap';
-import { BOTS, BUTTER, CREAM, HOT, INK, KART_IDS, KARTS, type KartId, MINT, PINK, PINKL, pickBots, TRACK_IDS, TRACKS, type TrackId } from './data';
+import { BOTS, BUTTER, CREAM, HOT, INK, kartIdsFor, KARTS, type KartId, MINT, PINK, PINKL, pickBots, TRACK_IDS, trackSkin, type TrackId } from './data';
 import { type GridSpot, inviteText, joinRoom, MAX_RACERS, type Room, type RoomApi } from './live';
 import { InvitePicker } from '../../ui/InvitePicker';
 import { type Entrant, Race } from './Race';
@@ -67,7 +67,7 @@ export function LiveScreen({ room, host, kart, track, look, onExit, say }: { roo
   if (st.status === 'waiting' || st.phase === 'racing') {
     return (
       <Wall>
-        <Header title={title} sub={TRACKS[st.track].title} onBack={onExit} />
+        <Header title={title} sub={trackSkin(st.track).title} onBack={onExit} />
         <div style={{ margin: 'auto 24px', display: 'flex', flexDirection: 'column', gap: '16px', alignItems: 'center', textAlign: 'center' }}>
           <b style={{ fontSize: '20px', lineHeight: '26px' }}>A race is on right now!</b>
           <span style={NOTE}>You'll line up for the next one when they're back in the lobby.</span>
@@ -104,7 +104,7 @@ export function LobbyView({ st, api, host, me, lookOf, onExit, say }: { st: Room
     api.start(grid, seed);
   };
   const cycleTrack = (d: number) => { play('tap'); api.setTrack(TRACK_IDS[(TRACK_IDS.indexOf(st.track) + d + TRACK_IDS.length) % TRACK_IDS.length]); };
-  const cycleKart = () => { if (!mine) return; play('tap'); api.setKart(KART_IDS[(KART_IDS.indexOf(mine.kart) + 1) % KART_IDS.length]); };
+  const cycleKart = () => { if (!mine) return; play('tap'); const ids = kartIdsFor(); api.setKart(ids[(ids.indexOf(mine.kart) + 1) % ids.length]); };
 
   return (
     <Wall>
@@ -115,7 +115,7 @@ export function LobbyView({ st, api, host, me, lookOf, onExit, say }: { st: Room
           {thumb && <img src={thumb} alt="" width={358} height={150} style={{ display: 'block', imageRendering: 'pixelated' }} />}
           <div style={{ position: 'absolute', left: '12px', right: '12px', bottom: '12px', display: 'flex', gap: '10px', alignItems: 'center' }}>
             {host && <button type="button" class="px-icon-btn" aria-label="Previous track" onClick={() => cycleTrack(-1)} style={{ width: '28px', height: '28px', boxShadow: 'var(--ring-2), 0 3px 0 0 var(--ink)' }}><Icon g={G.left} px={2} /></button>}
-            <b role="status" style={{ flex: '1 1 auto', height: '28px', lineHeight: '26px', padding: '0 10px', background: CREAM, boxShadow: 'var(--ring-2)', fontSize: '17px', whiteSpace: 'nowrap', overflow: 'hidden' }}>{TRACKS[st.track].title}</b>
+            <b role="status" style={{ flex: '1 1 auto', height: '28px', lineHeight: '26px', padding: '0 10px', background: CREAM, boxShadow: 'var(--ring-2)', fontSize: '17px', whiteSpace: 'nowrap', overflow: 'hidden' }}>{trackSkin(st.track).title}</b>
             {host && <button type="button" class="px-icon-btn" aria-label="Next track" onClick={() => cycleTrack(1)} style={{ width: '28px', height: '28px', boxShadow: 'var(--ring-2), 0 3px 0 0 var(--ink)' }}><Icon g={G.right} px={2} /></button>}
             <span style={{ height: '28px', lineHeight: '26px', padding: '0 8px', background: PINKL, boxShadow: 'var(--ring-2)', fontSize: '16px', fontWeight: 600 }}>3 laps</span>
           </div>
@@ -165,7 +165,7 @@ export function LobbyView({ st, api, host, me, lookOf, onExit, say }: { st: Room
             {mine?.ready ? `Ready! Waiting for ${players.find((p) => p.host)?.name ?? 'the host'}` : "I'm ready!"}
           </button>}
       </div>
-      {inviting && <InvitePicker title="Invite again" text={inviteText(TRACKS[st.track].title, st.room)} onClose={() => setInviting(false)} onSent={(who) => say(who ? `Invite sent to ${who}!` : "Couldn't send the invite.")} />}
+      {inviting && <InvitePicker title="Invite again" text={inviteText(st.room)} onClose={() => setInviting(false)} onSent={(who) => say(who ? `Invite sent to ${who}!` : "Couldn't send the invite.")} />}
     </Wall>
   );
 }

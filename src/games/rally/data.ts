@@ -1,6 +1,7 @@
 // Sweet Rally's fixed data: the sprite sheets' layout (from games/rally/*.json), the four karts and their stats, the four
 // tracks (road colours from rally_tracks.json and the shape of each lap), and the computer racers.
 import type { Look } from '../../avatar/catalog';
+import { isBoy } from '../../ui/theme';
 
 export const BASE = `${import.meta.env.BASE_URL}assets/`;
 export const LAPS = 3;
@@ -11,24 +12,30 @@ export const INK = 'var(--ink)', K = '#3A2230', CREAM = 'var(--cream)', PINK = '
 export const INK2 = 'var(--ink-2)', MINT = '#C3E8D2', BUTTER = '#FFE6A1', HOT = 'var(--pink-hot)', BG = 'var(--bg)';
 
 // ---------- karts (rally_karts.png, see games/rally/rally_karts.json) ----------
-export type KartId = 'strawberry' | 'cupcake' | 'swan' | 'teacup';
-export const KART_IDS: KartId[] = ['strawberry', 'cupcake', 'swan', 'teacup'];
+export type KartId = 'strawberry' | 'cupcake' | 'swan' | 'teacup' | 'rocket' | 'monster' | 'formula' | 'dino';
+export const KART_IDS: KartId[] = ['strawberry', 'cupcake', 'swan', 'teacup', 'rocket', 'monster', 'formula', 'dino'];
+/** Every kart, your theme's four first (a boy can still pick the swan, a girl the rocket). */
+export const kartIdsFor = (): KartId[] => (isBoy() ? [...KART_IDS.slice(4), ...KART_IDS.slice(0, 4)] : KART_IDS);
+export const defaultKart = (): KartId => (isBoy() ? 'rocket' : 'strawberry');
+export const gameName = () => (isBoy() ? 'Turbo Rally' : 'Sweet Rally');
 export const FRAMES = ['straight', 'left', 'right', 'drift_left', 'drift_right'] as const;
 export type Frame = 0 | 1 | 2 | 3 | 4; // index into FRAMES
 export const KW = 64, KH = 48, SKW = 32, SKH = 24;
 export type KartInfo = {
-  id: KartId; title: string; short: string;
+  id: KartId; set: 'girl' | 'boy'; title: string; short: string;
   under: number; over: number; anchor: [number, number][]; // big frames: sheet rows and the driver's top-left per frame
   sUnder: number; sOver: number; sAnchor: [number, number][]; // small frames (straight, left, right)
   speed: number; grip: number; boost: number; // hearts out of 5
 };
-const A = (dy: number): [number, number][] => [[15, dy], [12, dy], [18, dy], [10, dy], [20, dy]];
-const SA = (dy: number): [number, number][] => [[8, dy], [7, dy], [9, dy]];
 export const KARTS: Record<KartId, KartInfo> = {
-  strawberry: { id: 'strawberry', title: 'Strawberry convertible', short: 'Strawberry', under: 0, over: 48, anchor: A(-4), sUnder: 384, sOver: 408, sAnchor: SA(-2), speed: 3, grip: 4, boost: 3 },
-  cupcake: { id: 'cupcake', title: 'Cupcake buggy', short: 'Cupcake', under: 96, over: 144, anchor: A(-4), sUnder: 432, sOver: 456, sAnchor: SA(-2), speed: 4, grip: 2, boost: 4 },
-  swan: { id: 'swan', title: 'Swan car', short: 'Swan', under: 192, over: 240, anchor: A(-1), sUnder: 480, sOver: 504, sAnchor: SA(0), speed: 5, grip: 3, boost: 2 },
-  teacup: { id: 'teacup', title: 'Teacup car', short: 'Teacup', under: 288, over: 336, anchor: A(0), sUnder: 528, sOver: 552, sAnchor: SA(0), speed: 2, grip: 5, boost: 5 },
+  strawberry: { id: 'strawberry', set: 'girl', title: 'Strawberry convertible', short: 'Strawberry', under: 0, over: 48, anchor: [[15, -4], [12, -4], [18, -4], [10, -4], [20, -4]], sUnder: 768, sOver: 792, sAnchor: [[8, -2], [7, -2], [9, -2]], speed: 3, grip: 4, boost: 3 },
+  cupcake: { id: 'cupcake', set: 'girl', title: 'Cupcake buggy', short: 'Cupcake', under: 96, over: 144, anchor: [[15, -4], [12, -4], [18, -4], [10, -4], [20, -4]], sUnder: 816, sOver: 840, sAnchor: [[8, -2], [7, -2], [9, -2]], speed: 4, grip: 2, boost: 4 },
+  swan: { id: 'swan', set: 'girl', title: 'Swan car', short: 'Swan', under: 192, over: 240, anchor: [[15, -1], [12, -1], [18, -1], [10, -1], [20, -1]], sUnder: 864, sOver: 888, sAnchor: [[8, 0], [7, 0], [9, 0]], speed: 5, grip: 3, boost: 2 },
+  teacup: { id: 'teacup', set: 'girl', title: 'Teacup car', short: 'Teacup', under: 288, over: 336, anchor: [[15, 0], [12, 0], [18, 0], [10, 0], [20, 0]], sUnder: 912, sOver: 936, sAnchor: [[8, 0], [7, 0], [9, 0]], speed: 2, grip: 5, boost: 5 },
+  rocket: { id: 'rocket', set: 'boy', title: 'Rocket racer', short: 'Rocket', under: 384, over: 432, anchor: [[15, -4], [12, -4], [18, -4], [10, -4], [20, -4]], sUnder: 960, sOver: 984, sAnchor: [[8, -2], [7, -2], [9, -2]], speed: 5, grip: 2, boost: 4 },
+  monster: { id: 'monster', set: 'boy', title: 'Monster truck', short: 'Monster', under: 480, over: 528, anchor: [[15, -7], [12, -7], [18, -7], [10, -7], [20, -7]], sUnder: 1008, sOver: 1032, sAnchor: [[8, -4], [7, -4], [9, -4]], speed: 3, grip: 5, boost: 2 },
+  formula: { id: 'formula', set: 'boy', title: 'Formula racer', short: 'Formula', under: 576, over: 624, anchor: [[15, -3], [12, -3], [18, -3], [10, -3], [20, -3]], sUnder: 1056, sOver: 1080, sAnchor: [[8, -2], [7, -2], [9, -2]], speed: 4, grip: 3, boost: 3 },
+  dino: { id: 'dino', set: 'boy', title: 'Dino buggy', short: 'Dino', under: 672, over: 720, anchor: [[15, -4], [12, -4], [18, -4], [10, -4], [20, -4]], sUnder: 1104, sOver: 1128, sAnchor: [[8, -2], [7, -2], [9, -2]], speed: 2, grip: 4, boost: 5 },
 };
 export const isKart = (k: unknown): k is KartId => typeof k === 'string' && k in KARTS;
 
@@ -47,6 +54,9 @@ export const ITEMS_SHEET = [400, 158] as const;
 export type Item = 'heart' | 'bubble' | 'bow';
 export const ITEM_ICON: Record<Item, ItemSprite> = { heart: 'heart_boost', bubble: 'bubble_icon', bow: 'bow_icon' };
 export const ITEM_NAME: Record<Item, string> = { heart: 'Heart boost', bubble: 'Bubble shield', bow: 'Bow peel' };
+const ITEM_NAME_BOY: Record<Item, string> = { heart: 'Turbo bolt', bubble: 'Force field', bow: 'Oil slick' };
+/** The item's name in this phone's theme (the same item: each phone draws its own art). */
+export const itemName = (i: Item) => (isBoy() ? ITEM_NAME_BOY : ITEM_NAME)[i];
 
 // ---------- tracks ----------
 export type TrackId = 'sakura' | 'macaron' | 'rainbow' | 'starry';
@@ -109,16 +119,49 @@ export const TRACKS: Record<TrackId, TrackInfo> = {
   },
 };
 
+/** The boy theme's look for each track (decision 94): other names, skies, roadsides and road colours; the laps are the same. */
+export type TrackSkin = Omit<TrackInfo, 'id' | 'stars' | 'sections'>;
+export const TRACKS_BOY: Record<TrackId, TrackSkin> = {
+  sakura: {
+    title: 'Pine Canyon', road: ['#B9BFC9', '#AEB4BF'], roadCycles: false, rumble: ['#3F7FD0', '#FBFDFF'], lane: '#FBFDFF', ground: ['#9ED98A', '#8FCB7C'], dots: '#5FAE5E', haze: '#CFE6F5',
+    props: { pine_tree: { rect: [0, 0, 56, 88], kind: 'side' }, pine_small: { rect: [58, 0, 40, 64], kind: 'side' }, camp_lamp: { rect: [100, 0, 28, 72], kind: 'side' }, boulder: { rect: [130, 0, 44, 28], kind: 'side' }, sign_left: { rect: [176, 0, 40, 44], kind: 'side' }, sign_right: { rect: [218, 0, 40, 44], kind: 'side' }, gate: { rect: [260, 0, 192, 96], kind: 'overhead' } },
+    plan: ['pine_tree', 'camp_lamp', 'pine_small', 'boulder', 'pine_tree', 'pine_small'], overhead: 'gate', floaters: null,
+  },
+  macaron: {
+    title: 'Harbour Run', road: ['#C9CDD6', '#BFC3CD'], roadCycles: false, rumble: ['#FFB36B', '#FBFDFF', '#E8536A', '#FBFDFF'], lane: '#FBFDFF', ground: ['#F2DDB0', '#E9D2A0'], dots: '#FBFDFF', haze: '#BDE7F3',
+    props: { palm: { rect: [0, 0, 64, 96], kind: 'side' }, crane: { rect: [66, 0, 56, 96], kind: 'side' }, containers: { rect: [124, 0, 56, 40], kind: 'side' }, lighthouse: { rect: [182, 0, 40, 96], kind: 'side' }, boat: { rect: [224, 0, 64, 56], kind: 'side' }, buoy: { rect: [290, 0, 24, 36], kind: 'side' }, sign_left: { rect: [316, 0, 40, 44], kind: 'side' }, sign_right: { rect: [358, 0, 40, 44], kind: 'side' } },
+    plan: ['palm', 'containers', 'crane', 'buoy', 'boat', 'palm', 'lighthouse', 'containers'], overhead: null, floaters: null,
+  },
+  rainbow: {
+    title: 'Neon Circuit', road: ['#3A3F6E', '#343962'], roadCycles: false, rumble: ['#2EE6D6', '#FF4FA3'], lane: '#FFE6A1', ground: ['#2A2F55', '#262A4E'], dots: '#2EE6D6', haze: '#3B3474',
+    props: { neon_arch: { rect: [0, 0, 64, 40], kind: 'side' }, billboard: { rect: [66, 0, 56, 66], kind: 'side' }, tyre_wall: { rect: [124, 0, 44, 28], kind: 'side' }, light_tower: { rect: [170, 0, 30, 66], kind: 'side' }, cone: { rect: [202, 0, 20, 28], kind: 'side' }, sign_left: { rect: [224, 0, 40, 44], kind: 'side' }, sign_right: { rect: [266, 0, 40, 44], kind: 'side' }, neon_gate: { rect: [308, 0, 192, 100], kind: 'overhead' } },
+    plan: ['billboard', 'light_tower', 'tyre_wall', 'neon_arch', 'cone', 'light_tower'], overhead: 'neon_gate', floaters: null,
+  },
+  starry: {
+    title: 'Comet Skyway', road: ['#4B4F88', '#454980'], roadCycles: false, rumble: ['#FFE6A1', '#5E9AD6'], lane: '#FFF1B8', ground: ['#3E3672', '#393069'], dots: '#9FC8EE', haze: '#3B3470',
+    props: { rocket_post: { rect: [0, 0, 40, 80], kind: 'side' }, dish: { rect: [42, 0, 48, 60], kind: 'side' }, planet_lamp: { rect: [92, 0, 34, 76], kind: 'side' }, antenna: { rect: [128, 0, 30, 66], kind: 'side' }, comet: { rect: [160, 0, 22, 30], kind: 'float' }, sign_left: { rect: [184, 0, 40, 44], kind: 'side' }, sign_right: { rect: [226, 0, 40, 44], kind: 'side' } },
+    plan: ['rocket_post', 'dish', 'planet_lamp', 'antenna', 'rocket_post', 'dish'], overhead: null, floaters: 'comet',
+  },
+};
+/** The track as this phone draws it: the girls' or the boys' look over the shared lap. */
+export const trackSkin = (t: TrackId): TrackInfo => (isBoy() ? { ...TRACKS[t], ...TRACKS_BOY[t] } : TRACKS[t]);
+
 // ---------- computer racers ----------
 export type Bot = { name: string; look: Look; kart: KartId; skill: number };
-const look = (skin: number, hs: number, hc: number, es: number, ec: number, os: number, oc: number): Look =>
-  ({ skin: { color: skin }, hair: { style: hs, color: hc }, eyes: { style: es, color: ec }, outfit: { style: os, color: oc } });
+const look = (skin: number, hs: number, hc: number, es: number, ec: number, os: number, oc: number, body?: 'boy'): Look =>
+  ({ ...(body ? { body } : {}), skin: { color: skin }, hair: { style: hs, color: hc }, eyes: { style: es, color: ec }, outfit: { style: os, color: oc } });
 export const BOTS: Bot[] = [
   { name: 'Mochi', look: look(1, 5, 11, 3, 4, 6, 8), kart: 'teacup', skill: 0.97 },
   { name: 'Suki', look: look(6, 3, 3, 1, 3, 1, 0), kart: 'cupcake', skill: 0.95 },
   { name: 'Bonbon', look: look(9, 6, 0, 5, 1, 3, 6), kart: 'swan', skill: 0.96 },
   { name: 'Pudding', look: look(3, 7, 4, 0, 4, 4, 3), kart: 'strawberry', skill: 0.94 },
   { name: 'Lulu', look: look(4, 0, 8, 1, 6, 2, 4), kart: 'teacup', skill: 0.95 },
+  // the boys of the circle race too, on their own karts (decision 94)
+  { name: 'Max', look: look(2, 1, 0, 0, 1, 1, 7, 'boy'), kart: 'rocket', skill: 0.96 },
+  { name: 'Leo', look: look(7, 3, 2, 3, 0, 0, 4, 'boy'), kart: 'monster', skill: 0.95 },
+  { name: 'Kai', look: look(5, 2, 1, 1, 4, 3, 1, 'boy'), kart: 'formula', skill: 0.97 },
+  { name: 'Rio', look: look(10, 0, 0, 4, 1, 2, 5, 'boy'), kart: 'dino', skill: 0.94 },
+  { name: 'Zane', look: look(0, 5, 3, 0, 5, 5, 11, 'boy'), kart: 'rocket', skill: 0.95 },
 ];
 
 /** Bots for a race: `n` of them, preferring karts other than the ones taken. Deterministic for a seed. */

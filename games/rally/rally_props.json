@@ -271,5 +271,295 @@
    }
   }
  },
+ "sakura_boy": {
+  "image": "rally_props_sakura_boy.png",
+  "sprites": {
+   "pine_tree": {
+    "rect": [
+     0,
+     0,
+     56,
+     88
+    ],
+    "kind": "side"
+   },
+   "pine_small": {
+    "rect": [
+     58,
+     0,
+     40,
+     64
+    ],
+    "kind": "side"
+   },
+   "camp_lamp": {
+    "rect": [
+     100,
+     0,
+     28,
+     72
+    ],
+    "kind": "side"
+   },
+   "boulder": {
+    "rect": [
+     130,
+     0,
+     44,
+     28
+    ],
+    "kind": "side"
+   },
+   "sign_left": {
+    "rect": [
+     176,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   },
+   "sign_right": {
+    "rect": [
+     218,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   },
+   "gate": {
+    "rect": [
+     260,
+     0,
+     192,
+     96
+    ],
+    "kind": "overhead"
+   }
+  }
+ },
+ "macaron_boy": {
+  "image": "rally_props_macaron_boy.png",
+  "sprites": {
+   "palm": {
+    "rect": [
+     0,
+     0,
+     64,
+     96
+    ],
+    "kind": "side"
+   },
+   "crane": {
+    "rect": [
+     66,
+     0,
+     56,
+     96
+    ],
+    "kind": "side"
+   },
+   "containers": {
+    "rect": [
+     124,
+     0,
+     56,
+     40
+    ],
+    "kind": "side"
+   },
+   "lighthouse": {
+    "rect": [
+     182,
+     0,
+     40,
+     96
+    ],
+    "kind": "side"
+   },
+   "boat": {
+    "rect": [
+     224,
+     0,
+     64,
+     56
+    ],
+    "kind": "side"
+   },
+   "buoy": {
+    "rect": [
+     290,
+     0,
+     24,
+     36
+    ],
+    "kind": "side"
+   },
+   "sign_left": {
+    "rect": [
+     316,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   },
+   "sign_right": {
+    "rect": [
+     358,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   }
+  }
+ },
+ "rainbow_boy": {
+  "image": "rally_props_rainbow_boy.png",
+  "sprites": {
+   "neon_arch": {
+    "rect": [
+     0,
+     0,
+     64,
+     40
+    ],
+    "kind": "side"
+   },
+   "billboard": {
+    "rect": [
+     66,
+     0,
+     56,
+     66
+    ],
+    "kind": "side"
+   },
+   "tyre_wall": {
+    "rect": [
+     124,
+     0,
+     44,
+     28
+    ],
+    "kind": "side"
+   },
+   "light_tower": {
+    "rect": [
+     170,
+     0,
+     30,
+     66
+    ],
+    "kind": "side"
+   },
+   "cone": {
+    "rect": [
+     202,
+     0,
+     20,
+     28
+    ],
+    "kind": "side"
+   },
+   "sign_left": {
+    "rect": [
+     224,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   },
+   "sign_right": {
+    "rect": [
+     266,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   },
+   "neon_gate": {
+    "rect": [
+     308,
+     0,
+     192,
+     100
+    ],
+    "kind": "overhead"
+   }
+  }
+ },
+ "starry_boy": {
+  "image": "rally_props_starry_boy.png",
+  "sprites": {
+   "rocket_post": {
+    "rect": [
+     0,
+     0,
+     40,
+     80
+    ],
+    "kind": "side"
+   },
+   "dish": {
+    "rect": [
+     42,
+     0,
+     48,
+     60
+    ],
+    "kind": "side"
+   },
+   "planet_lamp": {
+    "rect": [
+     92,
+     0,
+     34,
+     76
+    ],
+    "kind": "side"
+   },
+   "antenna": {
+    "rect": [
+     128,
+     0,
+     30,
+     66
+    ],
+    "kind": "side"
+   },
+   "comet": {
+    "rect": [
+     160,
+     0,
+     22,
+     30
+    ],
+    "kind": "float"
+   },
+   "sign_left": {
+    "rect": [
+     184,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   },
+   "sign_right": {
+    "rect": [
+     226,
+     0,
+     40,
+     44
+    ],
+    "kind": "side"
+   }
+  }
+ },
  "_note": "rect = [x, y, w, h] in art px; every sprite is anchored at its bottom centre. side: stands beside the road. overhead: spans the road, scale its width to about 1.25 x the road width at that distance. float: drifts in the air above the roadside."
 }

@@ -2,7 +2,7 @@
 // hills): every segment ahead of the camera is projected, and its band of rows is painted near to far — ground, rumble
 // strips, road, lane marks — each row its own crisp 1 px strip. A road rising in front hides what's behind it (clip). Then
 // the sprites (props, gift boxes, bows, karts) are drawn far to near, shrunk with distance. Art px; the canvas is shown at 2×.
-import { type Frame, type ItemSprite, TRACKS, type TrackInfo } from './data';
+import { type Frame, type ItemSprite, trackSkin, type TrackInfo } from './data';
 import { drawSprite, type Img, type ItemArt, type KartArt, type TrackArt } from './sprites';
 import { BOX_X } from './sim';
 import { CURVE_K, heightAt, RW, SEG, type Track } from './track';
@@ -47,7 +47,7 @@ function palette(info: TrackInfo): Palette {
 type Spr = { z: number; img: Img | null; kart: DrawKart | null; x: number; y: number; s: number; clip: number; lift: number };
 
 export function makeRenderer(track: Track, art: TrackArt, items: ItemArt, view: View) {
-  const info = TRACKS[track.id], pal = palette(info), N = track.n;
+  const info = trackSkin(track.id), pal = palette(info), N = track.n;
   const { W, H, HY, kartY, kartHw } = view;
   const R = kartHw / RW; // px per world unit at the kart's row
   const P = R * ZP; // projection: px = world · P / z
