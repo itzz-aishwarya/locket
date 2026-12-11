@@ -16,11 +16,11 @@ import { G, Header, KEYS, PadBtn, Stars } from './Wrap';
 const R2 = 'var(--ring-2)';
 const RAISED = 'var(--ring-4), 0 6px 0 0 var(--ink)';
 const note = { fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' } as const;
-const ink = { X: '#5A3A57' };
+const ink = { X: 'var(--ink)' };
 
 function Face({ id, size }: { id: string; size: number }) {
   const look = useCloud().members.find((m) => m.user_id === id)?.look;
-  return <span aria-hidden="true" style={{ flex: 'none', width: `${size}px`, height: `${size}px`, overflow: 'hidden', background: '#FCDCE6', boxShadow: R2 }}>{look && <Avatar look={look} width={size} height={size} viewBox="6 2 22 22" />}</span>;
+  return <span aria-hidden="true" style={{ flex: 'none', width: `${size}px`, height: `${size}px`, overflow: 'hidden', background: 'var(--pink-light)', boxShadow: R2 }}>{look && <Avatar look={look} width={size} height={size} viewBox="6 2 22 22" />}</span>;
 }
 
 export function CoopScreen({ room, level, host, onExit, say }: { room: string; level: string; host: boolean; onExit: () => void; say: (m: string) => void }) {

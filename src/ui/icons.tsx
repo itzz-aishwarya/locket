@@ -1,7 +1,10 @@
 // Small pixel icons shared by the screens (drawn on the same 1-art-px grid as everything else).
 import emblem from './emblem.svg?raw';
+import { isBoy } from './theme';
 
-export const Emblem = () => <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: emblem }} style={{ display: 'block', lineHeight: 0 }} />;
+// the locket in the theme's colours (decision 93)
+const themedEmblem = emblem.replace(/#5A3A57/gi, 'var(--ink)').replace(/#F7B9CB/gi, 'var(--pink)').replace(/#fbd8e2/gi, 'var(--pink-light)').replace(/#d996b1/gi, 'var(--pink-dark)');
+export const Emblem = () => <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: themedEmblem }} style={{ display: 'block', lineHeight: 0 }} />;
 
 export const ArrowRight = () => (
   <svg width="12" height="20" viewBox="0 0 3 5" aria-hidden="true" shape-rendering="crispEdges">
@@ -11,12 +14,12 @@ export const ArrowRight = () => (
 
 export const Pen = () => (
   <svg width="16" height="16" viewBox="0 0 4 4" aria-hidden="true" shape-rendering="crispEdges">
-    <path fill="#E98AA8" d="M3 0h1v1H3zM2 1h1v1H2zM1 2h1v1H1z" />
-    <path fill="#5A3A57" d="M0 3h1v1H0z" />
+    <path fill="var(--pink-dark)" d="M3 0h1v1H3zM2 1h1v1H2zM1 2h1v1H1z" />
+    <path fill="var(--ink)" d="M0 3h1v1H0z" />
   </svg>
 );
 
-export const Tick = ({ colour = '#5A3A57' }: { colour?: string }) => (
+export const Tick = ({ colour = 'var(--ink)' }: { colour?: string }) => (
   <svg width="16" height="12" viewBox="0 0 4 3" aria-hidden="true" shape-rendering="crispEdges">
     <path fill={colour} d="M0 1h1v1H0zM1 2h1v1H1zM2 1h1v1H2zM3 0h1v1H3z" />
   </svg>
@@ -35,8 +38,8 @@ const pathOf = (grid: string[], ch: string) =>
 
 export const TabIcon = ({ id, size = 28 }: { id: string; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
-    <path fill="#5A3A57" d={pathOf(TAB_ICONS[id], 'X')} />
-    <path fill="#E98AA8" d={pathOf(TAB_ICONS[id], 'P')} />
+    <path fill="var(--ink)" d={pathOf(TAB_ICONS[id], 'X')} />
+    <path fill="var(--pink-dark)" d={pathOf(TAB_ICONS[id], 'P')} />
   </svg>
 );
 
@@ -56,10 +59,13 @@ export const PixelIcon = ({ grid, colours, px = 3 }: { grid: string[]; colours: 
     {Object.entries(colours).map(([ch, fill]) => <path key={ch} fill={fill} d={pathOf(grid, ch)} />)}
   </svg>
 );
-const C = { X: '#5A3A57', P: '#E98AA8', C: '#FFFBF6', W: '#E9B87A', B: '#8FC8EE', Y: '#FFD86A' };
+const C = { X: 'var(--ink)', P: 'var(--pink-dark)', C: 'var(--cream)', W: '#E9B87A', B: '#8FC8EE', Y: '#FFD86A' };
 /** The app's bar icons (V2): Heartbeat, Chat, Games, a gift (invite), a camera, a lock. */
+const HEART = { grid: ['.XX.XX.', 'XPPXPPX', 'XPPPPPX', '.XPPPX.', '..XPX..', '...X...'], colours: C };
+const STAR = { grid: ['....X....', '...XPX...', 'XXXXPXXXX', '.XPPPPPX.', '..XPPPX..', '..XPPPX..', '.XPX.XPX.', 'XX.....XX'], colours: C };
 export const ICONS = {
-  heart: { grid: ['.XX.XX.', 'XPPXPPX', 'XPPPPPX', '.XPPPX.', '..XPX..', '...X...'], colours: C },
+  /** the app's heart; a star in a boy's hideout */
+  get heart() { return isBoy() ? STAR : HEART; },
   chat: { grid: ['XXXXXXXX', 'XCCCCCCX', 'XCXCXCCX', 'XCCCCCCX', 'XXXXXXXX', '.XX.....', '.X......'], colours: C },
   games: { grid: ['.XXXXXXXX.', 'XCCCCCCCCX', 'XCXCCCCPCX', 'XXXXCCPCPX', 'XCXCCCCPCX', 'XCCCXXCCCX', '.XXX..XXX.'], colours: C },
   gift: { grid: ['XXXXXXX', 'XPPXPPX', 'XXXXXXX', '.XCXCX.', '.XCXCX.', '.XXXXX.'], colours: C },

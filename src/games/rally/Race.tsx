@@ -311,7 +311,7 @@ export function Race({ setup, live, onExit, onAgain }: { setup: RaceSetup; live:
                   {e.id === setup.meId && <span style={{ position: 'absolute', left: '6px', top: '24px' }}><Icon g={G.marker} px={2} /></span>}
                 </span>
               ))}
-              <span style={{ position: 'absolute', right: '-30px', top: '-8px' }}><Icon g={G.flag} px={3} c={{ X: INK, C: CREAM, P: '#E98AA8' }} /></span>
+              <span style={{ position: 'absolute', right: '-30px', top: '-8px' }}><Icon g={G.flag} px={3} c={{ X: INK, C: CREAM, P: 'var(--pink-dark)' }} /></span>
             </div>
           </div>
 
@@ -351,7 +351,7 @@ const hudLabel = { fontSize: '14px', lineHeight: '15px', fontWeight: 700, color:
 const hudValue = { fontSize: '17px', lineHeight: '20px' } as const;
 const panel = (pink: boolean) => ({
   background: pink ? PINK : CREAM,
-  boxShadow: pink ? `var(--ring-4), 0 6px 0 0 var(--ink), inset 0 4px 0 0 ${PINKL}, inset 0 -4px 0 0 #E98AA8` : 'var(--ring-4), 0 6px 0 0 var(--ink)',
+  boxShadow: pink ? `var(--ring-4), 0 6px 0 0 var(--ink), inset 0 4px 0 0 ${PINKL}, inset 0 -4px 0 0 var(--pink-dark)` : 'var(--ring-4), 0 6px 0 0 var(--ink)',
 });
 
 const Sheet = ({ title, children }: { title: string; children: preact.ComponentChildren }) => (
@@ -421,15 +421,15 @@ function Controls({ input }: { input: InputRef }) {
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', fontFamily: 'inherit', fontWeight: 700, fontSize: '16px', color: INK,
         background: pink ? PINK : on[k] && k === 'drift' ? PINKL : CREAM, cursor: 'pointer',
         transform: on[k] ? 'translateY(4px)' : undefined,
-        boxShadow: pink ? `var(--ring-4), 0 ${on[k] ? 4 : 8}px 0 0 var(--ink), inset 0 4px 0 0 ${PINKL}, inset 0 -4px 0 0 #E98AA8` : `var(--ring-4), 0 ${on[k] ? 4 : 8}px 0 0 var(--ink), inset 0 -4px 0 0 #f1e6ee`,
+        boxShadow: pink ? `var(--ring-4), 0 ${on[k] ? 4 : 8}px 0 0 var(--ink), inset 0 4px 0 0 ${PINKL}, inset 0 -4px 0 0 var(--pink-dark)` : `var(--ring-4), 0 ${on[k] ? 4 : 8}px 0 0 var(--ink), inset 0 -4px 0 0 var(--shade)`,
       }}>{children}</button>
   );
   return (
     <>
       {btn('left', 'Steer left', 18, 72, <Icon g={G.left} px={4} />)}
       {btn('right', 'Steer right', 106, 72, <Icon g={G.right} px={4} />)}
-      {btn('drift', 'Drift (hold while turning)', 206, 80, <><Icon g={G.spark} px={2} c={{ X: '#E98AA8' }} /><span>DRIFT</span></>)}
-      {btn('item', 'Use item', 302, 72, <><Icon g={G.gift} px={4} c={{ X: INK, P: '#F06C9B', C: CREAM }} /><span>ITEM</span></>, true)}
+      {btn('drift', 'Drift (hold while turning)', 206, 80, <><Icon g={G.spark} px={2} c={{ X: 'var(--pink-dark)' }} /><span>DRIFT</span></>)}
+      {btn('item', 'Use item', 302, 72, <><Icon g={G.gift} px={4} c={{ X: INK, P: 'var(--pink-hot)', C: CREAM }} /><span>ITEM</span></>, true)}
     </>
   );
 }

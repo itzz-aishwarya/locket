@@ -4,10 +4,10 @@ import { useEffect, useState } from 'preact/hooks';
 import { PixelIcon } from './icons';
 
 export const REACTS: { grid: string[]; colours: Record<string, string>; name: string }[] = [
-  { grid: ['.11.11.', '1111111', '1211111', '.11111.', '..111..', '...1...'], colours: { 1: '#E98AA8', 2: '#FFFFFF' }, name: 'Heart' },
+  { grid: ['.11.11.', '1111111', '1211111', '.11111.', '..111..', '...1...'], colours: { 1: 'var(--pink-dark)', 2: '#FFFFFF' }, name: 'Heart' },
   { grid: ['...1...', '..111..', '1111111', '.11211.', '.11111.', '.11.11.', '.1...1.'], colours: { 1: '#F2C46B', 2: '#FFFFFF' }, name: 'Star' },
-  { grid: ['.11111.', '1111111', '1212121', '1111111', '1233321', '1123211', '.11111.'], colours: { 1: '#FFD86A', 2: '#5A3A57', 3: '#E98AA8' }, name: 'Ha ha' },
-  { grid: ['..1.1..', '.11111.', '1112111', '.11111.', '..131..', '...3...', '..33...'], colours: { 1: '#F49AB8', 2: '#FFD86A', 3: '#8ED07A' }, name: 'Flower' },
+  { grid: ['.11111.', '1111111', '1212121', '1111111', '1233321', '1123211', '.11111.'], colours: { 1: '#FFD86A', 2: 'var(--ink)', 3: 'var(--pink-dark)' }, name: 'Ha ha' },
+  { grid: ['..1.1..', '.11111.', '1112111', '.11111.', '..131..', '...3...', '..33...'], colours: { 1: 'var(--pink-mid)', 2: '#FFD86A', 3: '#8ED07A' }, name: 'Flower' },
 ];
 export type Reaction = { id: string; k: number; at: number }; // who, which, when (ms)
 

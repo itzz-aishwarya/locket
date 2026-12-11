@@ -42,7 +42,7 @@ export function Leaderboard({ onBack }: { onBack: () => void }) {
           : rows.map((r, i) => {
             const me = r.member.user_id === cloud.me;
             return (
-              <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: me ? '#FCDCE6' : 'var(--cream)', boxShadow: 'var(--ring-4)' }}>
+              <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: me ? 'var(--pink-light)' : 'var(--cream)', boxShadow: 'var(--ring-4)' }}>
                 <span style={{ width: '30px', height: '30px', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: MEDAL[i] ?? 'transparent', boxShadow: i < 3 ? R2 : 'none', fontSize: '17px', fontWeight: 700 }}>{i + 1}</span>
                 <span aria-hidden="true" style={{ width: '40px', height: '40px', flex: 'none', overflow: 'hidden', background: '#FFF3E8', boxShadow: R2 }}><Avatar look={r.member.look} width={40} height={40} viewBox="6 2 22 22" /></span>
                 <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>

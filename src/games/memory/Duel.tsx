@@ -96,7 +96,7 @@ export function DuelView({ room, host, duel, acts, onExit, say }: { room: string
             const p = duel.players.find((x) => x.seat === s && x.here);
             return (
               <div key={s} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: p ? 'var(--cream)' : '#F6EBF0', boxShadow: 'var(--ring-4)' }}>
-                {p ? <Face look={faces.get(p.id)?.look} size={44} /> : <span style={{ width: '44px', height: '44px', boxShadow: R2, background: '#EFE3EA', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '20px', color: 'var(--ink-2)' }}>?</span>}
+                {p ? <Face look={faces.get(p.id)?.look} size={44} /> : <span style={{ width: '44px', height: '44px', boxShadow: R2, background: 'var(--shade-4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '20px', color: 'var(--ink-2)' }}>?</span>}
                 <b style={{ flex: '1 1 auto', fontSize: '17px', color: p ? 'var(--ink)' : 'var(--ink-2)' }}>{p ? `${nameOf(p)}${s === 0 ? ' (host)' : ''}` : 'Waiting for a friend…'}</b>
                 {p && <span style={{ padding: '2px 8px', background: '#C3E8D2', boxShadow: R2, fontSize: '13px', fontWeight: 700 }}>Ready</span>}
               </div>

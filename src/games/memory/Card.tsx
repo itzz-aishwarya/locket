@@ -36,20 +36,20 @@ export const picName = (id: string, faces?: Map<string, { name: string }>) =>
 export function Picture({ id, size, faces }: { id: string; size: number; faces?: Map<string, { look: Look }> }) {
   if (id.startsWith('f:')) {
     const look = faces?.get(id.slice(2))?.look;
-    return <span aria-hidden="true" style={{ width: `${size}px`, height: `${size}px`, display: 'block', overflow: 'hidden', background: '#FCDCE6', boxShadow: 'var(--ring-2)' }}>{look && <Avatar look={look} width={size} height={size} viewBox="6 2 22 22" />}</span>;
+    return <span aria-hidden="true" style={{ width: `${size}px`, height: `${size}px`, display: 'block', overflow: 'hidden', background: 'var(--pink-light)', boxShadow: 'var(--ring-2)' }}>{look && <Avatar look={look} width={size} height={size} viewBox="6 2 22 22" />}</span>;
   }
   const grid = PICTURES[id] ?? PICTURES.heart;
   return <PixelIcon grid={grid} colours={PAL} px={Math.max(1, Math.floor(size / 12))} />;
 }
 
-export const BACK = '#F49AB8';
+export const BACK = 'var(--pink-mid)';
 /** The card back on its own (also for the poster). */
 export function Back({ w, h }: { w: number; h: number }) {
   const px = Math.max(2, Math.floor((Math.min(w, h) * 0.5) / 12));
   return (
     <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: BACK, boxShadow: `inset 0 0 0 4px var(--ink), inset 0 0 0 7px ${'#FFD3E1'}, inset 0 -11px 0 0 ${'#E57FA3'}` }}>
-      <span style={{ position: 'absolute', left: '11px', top: '11px', width: '4px', height: '4px', background: '#FFE3EC' }} />
-      <span style={{ position: 'absolute', right: '11px', bottom: '15px', width: '4px', height: '4px', background: '#FFE3EC' }} />
+      <span style={{ position: 'absolute', left: '11px', top: '11px', width: '4px', height: '4px', background: 'var(--pink-pale)' }} />
+      <span style={{ position: 'absolute', right: '11px', bottom: '15px', width: '4px', height: '4px', background: 'var(--pink-pale)' }} />
       <span style={{ marginTop: `-${Math.round(h * 0.04)}px` }}><PixelIcon grid={LOCKET} colours={PAL} px={px} /></span>
     </span>
   );
@@ -57,7 +57,7 @@ export function Back({ w, h }: { w: number; h: number }) {
 export function Face({ pic, w, h, tint, faces }: { pic: string; w: number; h: number; tint?: string; faces?: Map<string, { look: Look }> }) {
   const size = Math.floor(Math.min(w, h) * 0.68 / 12) * 12 || 12;
   return (
-    <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: tint ?? '#FFFBF6', boxShadow: 'inset 0 0 0 4px var(--ink), inset 0 -7px 0 0 #F1E6EE' }}>
+    <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: tint ?? 'var(--cream)', boxShadow: 'inset 0 0 0 4px var(--ink), inset 0 -7px 0 0 var(--shade)' }}>
       <Picture id={pic} size={pic.startsWith('f:') ? Math.round(Math.min(w, h) * 0.66) : size} faces={faces} />
     </span>
   );

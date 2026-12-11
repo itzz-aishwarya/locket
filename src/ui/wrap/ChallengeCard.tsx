@@ -10,7 +10,7 @@ import { openGameRoom, readGameInvite } from '../../games/invite';
 
 /** The poster's finished moment (with your own avatar), shrunk to a strip across the card. */
 const Banner = () => (
-  <div aria-hidden="true" style={{ height: '64px', overflow: 'hidden', background: '#FCDCE6' }}>
+  <div aria-hidden="true" style={{ height: '64px', overflow: 'hidden', background: 'var(--pink-light)' }}>
     <div style={{ width: '350px', height: '200px', transform: 'translateY(-58px) scale(0.6857)', transformOrigin: '0 0' }}><WrapPoster still title={false} /></div>
   </div>
 );
@@ -25,7 +25,7 @@ export function ChallengeCard({ text, msg, mine, from, thread }: { text: string;
     const { Poster, META } = g;
     return (
       <div style={{ width: '240px', background: 'var(--cream)', boxShadow: 'var(--ring-4), 0 6px 0 0 var(--ink)' }}>
-        <div aria-hidden="true" style={{ height: '64px', overflow: 'hidden', background: '#FCDCE6' }}>
+        <div aria-hidden="true" style={{ height: '64px', overflow: 'hidden', background: 'var(--pink-light)' }}>
           <div style={{ width: '350px', height: '200px', transform: 'translateY(-58px) scale(0.6857)', transformOrigin: '0 0' }}><Poster /></div>
         </div>
         <div style={{ padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>

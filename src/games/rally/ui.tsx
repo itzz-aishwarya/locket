@@ -13,7 +13,7 @@ import { buildTrack } from './track';
 export const R2 = 'var(--ring-2)';
 export const RAISED = 'var(--ring-4), 0 6px 0 0 var(--ink)';
 export const NOTE = { fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' } as const;
-export const LABEL = { fontSize: '16px', lineHeight: '20px', fontWeight: 700, color: '#8A6A87' } as const;
+export const LABEL = { fontSize: '16px', lineHeight: '20px', fontWeight: 700, color: 'var(--ink-2)' } as const;
 
 export const G = {
   left: ['...XX', '..XXX', '.XXXX', 'XXXXX', '.XXXX', '..XXX', '...XX'],
@@ -31,17 +31,17 @@ export const G = {
 };
 /** The four quick reactions, as in the chat. */
 export const REACTS: [string[], Record<string, string>, string][] = [
-  [['.11.11.', '1111111', '1211111', '.11111.', '..111..', '...1...'], { 1: '#E98AA8', 2: '#FFFFFF' }, 'Heart'],
+  [['.11.11.', '1111111', '1211111', '.11111.', '..111..', '...1...'], { 1: 'var(--pink-dark)', 2: '#FFFFFF' }, 'Heart'],
   [['...1...', '..111..', '1111111', '.11211.', '.11111.', '.11.11.', '.1...1.'], { 1: '#F2C46B', 2: '#FFFFFF' }, 'Star'],
-  [['.11111.', '1111111', '1212121', '1111111', '1233321', '1123211', '.11111.'], { 1: '#FFD86A', 2: INK, 3: '#E98AA8' }, 'Ha ha'],
-  [['..1.1..', '.11111.', '1112111', '.11111.', '..131..', '...3...', '..33...'], { 1: '#F49AB8', 2: '#FFD86A', 3: '#8ED07A' }, 'Flower'],
+  [['.11111.', '1111111', '1212121', '1111111', '1233321', '1123211', '.11111.'], { 1: '#FFD86A', 2: INK, 3: 'var(--pink-dark)' }, 'Ha ha'],
+  [['..1.1..', '.11111.', '1112111', '.11111.', '..131..', '...3...', '..33...'], { 1: 'var(--pink-mid)', 2: '#FFD86A', 3: '#8ED07A' }, 'Flower'],
 ];
 export const Icon = ({ g, px = 3, c = { X: INK } }: { g: string[]; px?: number; c?: Record<string, string> }) => <PixelIcon grid={g} colours={c} px={px} />;
 export const HEART_C = { X: INK, P: HOT, C: CREAM };
 
 export const Stars = ({ n }: { n: number }) => (
   <span role="img" aria-label={`${n} of 3 stars`} style={{ display: 'flex', gap: '4px' }}>
-    {[0, 1, 2].map((i) => <PixelIcon key={i} grid={G.star} colours={{ 1: i < n ? '#F2C46B' : '#E2D2DF', 2: i < n ? '#FFFFFF' : '#E2D2DF' }} px={3} />)}
+    {[0, 1, 2].map((i) => <PixelIcon key={i} grid={G.star} colours={{ 1: i < n ? '#F2C46B' : 'var(--shade-3)', 2: i < n ? '#FFFFFF' : 'var(--shade-3)' }} px={3} />)}
   </span>
 );
 export const Hearts = ({ n, label }: { n: number; label: string }) => (
@@ -51,7 +51,7 @@ export const Hearts = ({ n, label }: { n: number; label: string }) => (
 );
 
 /** An avatar's head-and-shoulders, like the app's profile pictures. */
-export const Face = ({ look, size, bg = '#FCEFF3', ring = true }: { look?: Look; size: number; bg?: string; ring?: boolean }) => (
+export const Face = ({ look, size, bg = 'var(--bg)', ring = true }: { look?: Look; size: number; bg?: string; ring?: boolean }) => (
   <span aria-hidden="true" style={{ flex: 'none', display: 'block', width: `${size}px`, height: `${size}px`, overflow: 'hidden', background: bg, boxShadow: ring ? R2 : undefined }}>
     {look && <Avatar look={look} width={size} height={size} viewBox="6 3 22 22" />}
   </span>
@@ -115,7 +115,7 @@ export const SKY_X: Record<TrackId, number> = { sakura: 120, macaron: 90, rainbo
 export const trackTitle = (t: TrackId) => TRACKS[t].title;
 
 /** The screen scaffolding of a game in the Games tab. */
-export const Shell = ({ children, bg = '#FCEFF3' }: { children: ComponentChildren; bg?: string }) => (
+export const Shell = ({ children, bg = 'var(--bg)' }: { children: ComponentChildren; bg?: string }) => (
   <div class="screen" style={{ background: bg }}>
     <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0, display: 'flex', flexDirection: 'column', paddingTop: '44px', paddingBottom: '22px', boxSizing: 'border-box' }}>
       {children}
@@ -124,6 +124,6 @@ export const Shell = ({ children, bg = '#FCEFF3' }: { children: ComponentChildre
 );
 /** The tiled hearts on the menus' background. */
 export const WALLPAPER = {
-  backgroundColor: '#FCEFF3',
+  backgroundColor: 'var(--bg)',
   backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='88' shape-rendering='crispEdges'%3E%3Cpath fill='%23F9E3EB' d='M12 10h4v2h-4zM18 10h4v2h-4zM10 12h14v4H10zM12 16h10v2H12zM14 18h6v2h-6zM16 20h2v2h-2zM38 54h4v2h-4zM44 54h4v2h-4zM36 56h14v4H36zM38 60h10v2H38zM40 62h6v2h-6zM42 64h2v2h-2z'/%3E%3C/svg%3E")`,
 } as const;

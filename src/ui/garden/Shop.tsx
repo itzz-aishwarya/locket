@@ -47,7 +47,7 @@ export function Shop({ initial, onClose, onCoins, toast }: { initial: Tab; onClo
           <h2 style={{ margin: 0, flex: '1 1 auto', fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Shop</h2>
           <span style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '32px', padding: '0 10px 0 6px', background: '#FFF4D6', boxShadow: R2 }}><Coin size={20} /><Digits value={g.coins} z={3} label={`${g.coins} coins`} /></span>
           <button type="button" aria-label="Close shop" class="px-icon-btn" onClick={onClose}>
-            <svg width="16" height="16" viewBox="0 0 4 4" aria-hidden="true" shape-rendering="crispEdges"><path fill="#5A3A57" d="M0 0h1v1H0zM3 0h1v1H3zM1 1h2v2H1zM0 3h1v1H0zM3 3h1v1H3z" /></svg>
+            <svg width="16" height="16" viewBox="0 0 4 4" aria-hidden="true" shape-rendering="crispEdges"><path fill="var(--ink)" d="M0 0h1v1H0zM3 0h1v1H3zM1 1h2v2H1zM0 3h1v1H0zM3 3h1v1H3z" /></svg>
           </button>
         </div>
         <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -77,7 +77,7 @@ export function Shop({ initial, onClose, onCoins, toast }: { initial: Tab; onClo
               {rows.map((k) => {
                 const n = g.bag[k] ?? 0, c = CROPS[k];
                 return (
-                  <div key={k} style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: '8px', height: '48px', padding: '0 8px 0 6px', background: '#FCEFF3', boxShadow: R2 }}>
+                  <div key={k} style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: '8px', height: '48px', padding: '0 8px 0 6px', background: 'var(--bg)', boxShadow: R2 }}>
                     <CropIcon crop={k} />
                     <span style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '16px', lineHeight: '20px', fontWeight: 700 }}>{c.name}</span>
@@ -103,7 +103,7 @@ export function Shop({ initial, onClose, onCoins, toast }: { initial: Tab; onClo
             {SHOP_KEYS.map((k) => {
               const c = CROPS[k], own = !!g.owned[k], have = g.seeds[k] ?? 0, sure = confirm === k;
               return (
-                <div key={k} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', padding: '4px 6px', background: own ? 'var(--cream)' : '#F1E6EE', boxShadow: R2 }}>
+                <div key={k} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', padding: '4px 6px', background: own ? 'var(--cream)' : 'var(--shade)', boxShadow: R2 }}>
                   <span style={{ opacity: own ? 1 : 0.45, display: 'flex' }}><Packet crop={k} /></span>
                   <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 700 }}>{c.name}</span>
                   <span aria-label={`A plot of 9 sells for ${c.sell * 9} coins, grows in ${c.time}`} style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}>Earns <Coin size={12} /><Digits value={c.sell * 9} z={2} /> · <Digits value={c.time} z={2} /></span>
@@ -114,8 +114,8 @@ export function Shop({ initial, onClose, onCoins, toast }: { initial: Tab; onClo
                 </div>
               );
             })}
-            <div aria-label="More seeds coming soon" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '4px 6px', background: '#F1E6EE', boxShadow: R2 }}>
-              <span aria-hidden="true" style={{ width: '36px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#FFFBF6', boxShadow: R2, fontSize: '24px', fontWeight: 700, color: 'var(--ink-2)' }}>?</span>
+            <div aria-label="More seeds coming soon" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '4px 6px', background: 'var(--shade)', boxShadow: R2 }}>
+              <span aria-hidden="true" style={{ width: '36px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--cream)', boxShadow: R2, fontSize: '24px', fontWeight: 700, color: 'var(--ink-2)' }}>?</span>
               <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 700 }}>More seeds</span>
               <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}>Coming soon</span>
             </div>

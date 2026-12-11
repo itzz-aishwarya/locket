@@ -47,7 +47,7 @@ export function Leaderboard({ start = 16, onClose }: { start?: SizeId; onClose: 
             : rows === null ? <p style={{ ...note, margin: 'auto', textAlign: 'center' }}>The circle's scores need a server update (009_game_scores.sql). Your best is kept on this phone{mine === undefined ? '.' : `: ${mine} moves.`}</p>
               : list.length === 0 ? <p style={{ ...note, margin: 'auto', textAlign: 'center' }}>No scores on this board yet. Be the first!</p>
                 : list.map((r, i) => (
-                  <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 12px', background: r.member.user_id === cloud.me ? '#FCDCE6' : 'var(--cream)', boxShadow: 'var(--ring-4)' }}>
+                  <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 12px', background: r.member.user_id === cloud.me ? 'var(--pink-light)' : 'var(--cream)', boxShadow: 'var(--ring-4)' }}>
                     <b style={{ width: '22px', fontSize: '17px' }}>{i + 1}</b>
                     <Face look={r.member.look} size={40} />
                     <b style={{ flex: '1 1 auto', fontSize: '16px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.member.user_id === cloud.me ? 'You' : r.member.name}</b>

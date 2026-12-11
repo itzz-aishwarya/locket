@@ -69,7 +69,7 @@ export function Solo({ size, withFaces, onBack, onBoard }: { size: SizeId; withF
       <div style={{ flex: 'none', display: 'flex', gap: '12px', padding: '4px 24px 18px' }}>
         <Chip label="Moves" value={moves} />
         <Chip label="Time" value={clock(elapsed)} bg="#FFE6A1" />
-        <Chip label="Pairs" value={`${got}/${pairs}`} bg="#FCDCE6" />
+        <Chip label="Pairs" value={`${got}/${pairs}`} bg="var(--pink-light)" />
       </div>
       <Grid cols={cols} rows={rows}>
         {(w, h) => deck.map((pic, i) => {

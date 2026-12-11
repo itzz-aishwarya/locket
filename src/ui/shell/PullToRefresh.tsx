@@ -33,7 +33,7 @@ export function PullToRefresh({ enabled = true, onRefresh, children }: { enabled
       {(pull > 6 || busy) && (
         <div role="status" aria-live="polite" style={{ position: 'absolute', left: 'calc(var(--col-x, 0px) + 95px)', top: `calc(var(--top-shift, 0px) + ${8 + shown * 56}px)`, width: '200px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', background: 'var(--cream)', boxShadow: 'var(--ring-2), 0 4px 0 0 var(--ink)', opacity: Math.max(0.3, shown), fontSize: '14px', fontWeight: 700, color: 'var(--ink)', zIndex: 50, pointerEvents: 'none' }}>
           <span aria-hidden="true" style={{ display: 'flex', gap: '4px' }}>
-            {[0, 1, 2].map((i) => <span key={i} class={busy ? 'lk-dot' : ''} style={{ width: '6px', height: '6px', background: shown >= (i + 1) / 3 || busy ? 'var(--pink-dark)' : '#E2D2DF', animationDelay: `${i * 0.2}s` }} />)}
+            {[0, 1, 2].map((i) => <span key={i} class={busy ? 'lk-dot' : ''} style={{ width: '6px', height: '6px', background: shown >= (i + 1) / 3 || busy ? 'var(--pink-dark)' : 'var(--shade-3)', animationDelay: `${i * 0.2}s` }} />)}
           </span>
           {label}
         </div>

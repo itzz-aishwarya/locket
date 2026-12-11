@@ -2,14 +2,14 @@
 // each its own shape and colour, plus the rainbow sweet; a striped sweet is its kind with white bands and side arrows.
 import type { Special } from './engine';
 
-const INK = '#5A3A57';
+const INK = 'var(--ink)';
 type Art = { name: string; grid: string[]; colours: Record<string, string> };
 
 export const SWEETS: Art[] = [
   {
     name: 'strawberry macaron',
     grid: ['............', '...XXXXXX...', '..XAAAAAAX..', '.XALLAAAAAX.', '.XAAAAAAAAX.', '.XDDDDDDDDX.', '.XWWWWWWWWX.', '.XDDDDDDDDX.', '.XAAAAAAAAX.', '..XAAAAAAX..', '...XXXXXX...', '............'],
-    colours: { X: INK, A: '#F49AB8', L: '#FFE3EC', D: '#E07A9C', W: '#FFFBF6' },
+    colours: { X: INK, A: 'var(--pink-mid)', L: 'var(--pink-pale)', D: '#E07A9C', W: 'var(--cream)' },
   },
   {
     name: 'heart candy',
@@ -24,7 +24,7 @@ export const SWEETS: Art[] = [
   {
     name: 'cupcake',
     grid: ['.....XX.....', '....XRRX....', '..XXXRXXXX..', '.XAALAAAAAX.', 'XALLAAAAAAAX', 'XAAAAAAAADAX', 'XDAADAADAADX', '.XXXXXXXXXX.', '.XCTCTCTCTX.', '..XTCTCTCX..', '..XTCTCTCX..', '...XXXXXX...'],
-    colours: { X: INK, A: '#9FDDB8', L: '#E4FFF0', D: '#6FBF92', R: '#F2667F', C: '#FFFBF6', T: '#F6C9A6' },
+    colours: { X: INK, A: '#9FDDB8', L: '#E4FFF0', D: '#6FBF92', R: '#F2667F', C: 'var(--cream)', T: '#F6C9A6' },
   },
   {
     name: 'star cookie',
@@ -40,7 +40,7 @@ export const SWEETS: Art[] = [
 export const RAINBOW_ART: Art = {
   name: 'rainbow sweet',
   grid: ['....XXXX....', '..XXPPPPXX..', '.XPWPPPPPPX.', '.XYYYYYYYYX.', 'XYYYYYYYYYYX', 'XMMMMMMMMMMX', 'XMMMMMMMMMMX', 'XBBBBBBBBBBX', '.XBBBBBBBBX.', '.XVVVVVVVVX.', '..XXVVVVXX..', '....XXXX....'],
-  colours: { X: INK, P: '#F49AB8', W: '#FFFFFF', Y: '#FFD86A', M: '#9FDDB8', B: '#8FC8EE', V: '#C9A3EC' },
+  colours: { X: INK, P: 'var(--pink-mid)', W: '#FFFFFF', Y: '#FFD86A', M: '#9FDDB8', B: '#8FC8EE', V: '#C9A3EC' },
 };
 const STRIPE_ROWS = new Set([3, 6, 9]);
 const ARROWS = ['............', '............', '............', '............', '.X........X.', 'XS........SX', 'XS........SX', '.X........X.', '............', '............', '............', '............'];

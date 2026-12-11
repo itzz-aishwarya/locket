@@ -22,7 +22,7 @@ const THUMB: Record<Exclude<LookTab, 'skin'>, [string, number, number]> = {
   outfit: ['4 24 26 24', 52, 48],
 };
 
-const INK = '#5A3A57';
+const INK = 'var(--ink)';
 const ring = (c: string, w: number) => `0 -${w}px 0 0 ${c}, 0 ${w}px 0 0 ${c}, -${w}px 0 0 0 ${c}, ${w}px 0 0 0 ${c}`;
 
 type Props = {
@@ -75,7 +75,7 @@ export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, e
         <div role="radiogroup" aria-label="Girl or boy" style={{ position: 'absolute', right: '12px', top: '12px', display: 'flex', gap: '6px' }}>
           {(['girl', 'boy'] as Body[]).map((b) => (
             <button key={b} type="button" role="radio" aria-checked={body === b} onClick={() => { if (body !== b) onLook(withBody(look, b)); }}
-              style={{ height: '32px', padding: '0 12px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, color: INK, cursor: 'pointer', background: body === b ? '#DCCBF2' : '#FFF4EA', boxShadow: body === b ? ring(INK, 2) : ring('#E2D2DF', 2) }}>
+              style={{ height: '32px', padding: '0 12px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, color: INK, cursor: 'pointer', background: body === b ? 'var(--lilac)' : 'var(--cream-2)', boxShadow: body === b ? ring(INK, 2) : ring('var(--shade-3)', 2) }}>
               {b === 'girl' ? 'Girl' : 'Boy'}
             </button>
           ))}
@@ -97,8 +97,8 @@ export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, e
                 style={{
                   flex: t.id === 'me' ? '0 0 52px' : '1 1 0', height: on ? '48px' : '40px', marginBottom: on ? '-4px' : '0', boxSizing: 'border-box',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '0 6px', border: 0, borderRadius: 0,
-                  background: on ? '#FFFBF6' : '#DCCBF2', color: INK, fontSize: '16px', lineHeight: '16px', fontWeight: on ? 700 : 500, cursor: 'pointer',
-                  boxShadow: on ? `0 -4px 0 0 ${INK}, -4px 0 0 0 ${INK}, 4px 0 0 0 ${INK}` : `${ring(INK, 4)}, inset 0 4px 0 0 #EEE6FA`,
+                  background: on ? 'var(--cream)' : 'var(--lilac)', color: INK, fontSize: '16px', lineHeight: '16px', fontWeight: on ? 700 : 500, cursor: 'pointer',
+                  boxShadow: on ? `0 -4px 0 0 ${INK}, -4px 0 0 0 ${INK}, 4px 0 0 0 ${INK}` : `${ring(INK, 4)}, inset 0 4px 0 0 var(--lilac-light)`,
                 }}
               >
                 {t.id === 'me' ? <TabIcon id={t.id} /> : <span>{t.label}</span>}{/* portrait: words only, the Me tab is a heart */}
@@ -107,7 +107,7 @@ export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, e
           })}
         </div>
 
-        <div style={{ flex: '1 1 auto', minHeight: 0, marginTop: '4px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px 16px', background: '#FFFBF6', boxShadow: `${ring(INK, 4)}, 0 8px 0 0 ${INK}` }}>
+        <div style={{ flex: '1 1 auto', minHeight: 0, marginTop: '4px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px 16px', background: 'var(--cream)', boxShadow: `${ring(INK, 4)}, 0 8px 0 0 ${INK}` }}>
           {isMe && <MeTab {...me!} />}
           {!isMe && hasStyles && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -129,14 +129,14 @@ export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, e
                       style={{
                         position: 'relative', flex: 'none', width: '54px', height: '64px', scrollSnapAlign: 'start', boxSizing: 'border-box',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, border: 0, borderRadius: 0, cursor: 'pointer',
-                        background: on ? '#DCCBF2' : '#FFF4EA',
-                        boxShadow: on ? `${ring(INK, 4)}, 0 8px 0 0 ${INK}, inset 4px 4px 0 0 #EEE6FA` : ring('#E2D2DF', 4),
+                        background: on ? 'var(--lilac)' : 'var(--cream-2)',
+                        boxShadow: on ? `${ring(INK, 4)}, 0 8px 0 0 ${INK}, inset 4px 4px 0 0 var(--lilac-light)` : ring('var(--shade-3)', 4),
                       }}
                     >
                       <Avatar look={it.look} width={w} height={h} viewBox={vb} />
                       {on && (
                         <span style={{ position: 'absolute', top: '4px', right: '4px', width: '24px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: INK }}>
-                          <Tick colour="#FFFBF6" />
+                          <Tick colour="var(--cream)" />
                         </span>
                       )}
                     </button>
@@ -163,7 +163,7 @@ export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, e
                       aria-checked={on}
                       aria-label={sw.name}
                       onClick={() => set({ color: i })}
-                      style={{ width: '44px', height: '44px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, border: 0, borderRadius: 0, cursor: 'pointer', background: on ? '#FFF4EA' : 'transparent', boxShadow: on ? ring(INK, 4) : 'none' }}
+                      style={{ width: '44px', height: '44px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, border: 0, borderRadius: 0, cursor: 'pointer', background: on ? 'var(--cream-2)' : 'transparent', boxShadow: on ? ring(INK, 4) : 'none' }}
                     >
                       <span style={{ width: '28px', height: '28px', background: sw.hex, boxShadow: ring(INK, 4) }} />
                     </button>
@@ -199,7 +199,7 @@ function MeTab({ draftName, onName, options, onOptions, harvests, plots, days, n
     <>
       <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
         <span style={{ fontSize: '16px', lineHeight: '16px', fontWeight: 700 }}>Your name <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--ink-2)' }}>· shown to your circle</span></span>
-        <span style={{ height: '44px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: '8px', padding: '0 12px', background: '#FFFBF6', boxShadow: `${ring2}, inset 0 4px 0 0 #F1E6EE` }}>
+        <span style={{ height: '44px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: '8px', padding: '0 12px', background: 'var(--cream)', boxShadow: `${ring2}, inset 0 4px 0 0 var(--shade)` }}>
           <input
             type="text"
             maxLength={14}
@@ -221,8 +221,8 @@ function MeTab({ draftName, onName, options, onOptions, harvests, plots, days, n
           return (
             <div key={k} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', height: '24px' }}>
               <span style={{ fontSize: '16px', lineHeight: '20px', fontWeight: 500 }}>{label}</span>
-              <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onOptions({ ...options, [k]: !on })} style={{ position: 'relative', width: '44px', height: '22px', padding: 0, border: 0, borderRadius: 0, background: on ? '#E98AA8' : '#E4DCE6', boxShadow: ring2, cursor: 'pointer' }}>
-                <span style={{ position: 'absolute', left: on ? '24px' : '4px', top: '3px', width: '16px', height: '16px', background: '#FFFBF6', boxShadow: ring2 }} />
+              <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onOptions({ ...options, [k]: !on })} style={{ position: 'relative', width: '44px', height: '22px', padding: 0, border: 0, borderRadius: 0, background: on ? 'var(--pink-dark)' : '#E4DCE6', boxShadow: ring2, cursor: 'pointer' }}>
+                <span style={{ position: 'absolute', left: on ? '24px' : '4px', top: '3px', width: '16px', height: '16px', background: 'var(--cream)', boxShadow: ring2 }} />
               </button>
             </div>
           );
@@ -234,7 +234,7 @@ function MeTab({ draftName, onName, options, onOptions, harvests, plots, days, n
         <span style={{ flex: '1 1 auto' }} />
         {onTransferCode && (code && code !== 'offline'
           ? <span role="status" style={{ fontSize: '12px', color: INK }}>New phone code: <b style={{ fontSize: '16px', letterSpacing: '1px', userSelect: 'all' }}>{code}</b></span>
-          : <button type="button" onClick={getCode} style={{ height: '24px', padding: '0 8px', border: 0, borderRadius: 0, background: '#FFF4EA', boxShadow: ring2, fontFamily: 'inherit', fontSize: '12px', fontWeight: 700, color: INK, cursor: 'pointer' }}>{code === 'offline' ? 'Can’t reach the circle · try again' : 'New phone?'}</button>)}
+          : <button type="button" onClick={getCode} style={{ height: '24px', padding: '0 8px', border: 0, borderRadius: 0, background: 'var(--cream-2)', boxShadow: ring2, fontFamily: 'inherit', fontSize: '12px', fontWeight: 700, color: INK, cursor: 'pointer' }}>{code === 'offline' ? 'Can’t reach the circle · try again' : 'New phone?'}</button>)}
       </div>}
     </>
   );

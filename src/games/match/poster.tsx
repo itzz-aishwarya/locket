@@ -74,9 +74,9 @@ export function Poster() {
   const lift = plus ? Math.floor(((t - POP[0]) / 900) * 6) * 3 : 0;
 
   return (
-    <div role="img" aria-label="Pastel Match: you cheer as a row of heart candies pops on a board of pastel sweets" style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden', background: 'repeating-linear-gradient(135deg, #FCDCE6 0 16px, #FDE7EF 16px 32px)' }}>
+    <div role="img" aria-label="Pastel Match: you cheer as a row of heart candies pops on a board of pastel sweets" style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden', background: 'repeating-linear-gradient(135deg, var(--pink-light) 0 16px, #FDE7EF 16px 32px)' }}>
       {/* the counter the board sits on, and a little shelf of sweets */}
-      <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '26px', background: '#F7C4D4', boxShadow: '0 -4px 0 0 #E98AA8' }} />
+      <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '26px', background: '#F7C4D4', boxShadow: '0 -4px 0 0 var(--pink-dark)' }} />
       <Floaty k={3} left={10} top={52} d={0.2} />
       <Floaty k={4} left={114} top={58} d={1.1} />
       <Floaty k={5} left={112} top={134} d={0.6} />

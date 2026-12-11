@@ -9,6 +9,7 @@ import { CodeDialog } from './garden/Friends';
 import { Garden } from './garden/Garden';
 import { Meadow } from './meadow/Meadow';
 import { Creator, type CreatorTab } from './screens/Creator';
+import { applyTheme, themeOf } from './theme';
 import { Entering } from './screens/Entering';
 import { Loading } from './screens/Loading';
 import { Name } from './screens/Name';
@@ -65,6 +66,8 @@ export function App() {
   const days = joined ? Math.max(1, Math.ceil((Date.now() - Date.parse(joined)) / 86_400_000)) : null;
 
   useEffect(() => { void connect(); }, []);
+  // the hideout's colours follow the avatar, live while you're choosing (decision 93)
+  useEffect(() => { applyTheme(themeOf(screen === 'creator' || screen === 'edit' ? draft.look : profile?.look ?? draft.look)); }, [screen, draft.look.body, profile]);
   useEffect(() => { emit('pause', screen !== 'game'); }, [screen]); // the garden only runs while you're in it
   const [wrapStart, setWrapStart] = useState<WrapStart>({});
   const [mini, setMini] = useState(() => new URLSearchParams(location.search).get('id') ?? '');

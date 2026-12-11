@@ -23,7 +23,7 @@ import { inviteText, newRoom, useOpenRaces } from '../../wrap/race';
 import { InvitePicker } from '../InvitePicker';
 
 export const NAME = 'Wrap It Up!';
-const INK = '#5A3A57';
+const INK = 'var(--ink)';
 const R2 = 'var(--ring-2)';
 const RAISED = 'var(--ring-4), 0 6px 0 0 var(--ink)';
 const ink = { X: INK };
@@ -35,12 +35,12 @@ export const G = {
   star: ['...1...', '..111..', '1111111', '.11211.', '.11111.', '.11.11.', '.1...1.'],
   trophy: ['XXXXXXX', 'XYYCYYX', '.XYYYX.', '..XYX..', '...X...', '..XXX..', '.XXXXX.'],
 };
-const Star = ({ on = true, px = 3 }: { on?: boolean; px?: number }) => <PixelIcon grid={G.star} colours={{ 1: on ? '#F2C46B' : '#E2D2DF', 2: on ? '#FFFFFF' : '#E2D2DF' }} px={px} />;
+const Star = ({ on = true, px = 3 }: { on?: boolean; px?: number }) => <PixelIcon grid={G.star} colours={{ 1: on ? '#F2C46B' : 'var(--shade-3)', 2: on ? '#FFFFFF' : 'var(--shade-3)' }} px={px} />;
 export const Stars = ({ n, px = 3, gap = 4 }: { n: number; px?: number; gap?: number }) => (
   <span role="img" aria-label={`${n} of 3 stars`} style={{ display: 'flex', gap: `${gap}px` }}>{[0, 1, 2].map((i) => <Star key={i} on={i < n} px={px} />)}</span>
 );
 const Face = ({ look, size }: { look?: Member['look']; size: number }) => (
-  <span aria-hidden="true" style={{ flex: 'none', width: `${size}px`, height: `${size}px`, overflow: 'hidden', background: '#FCDCE6', boxShadow: R2 }}>{look && <Avatar look={look} width={size} height={size} viewBox="6 2 22 22" />}</span>
+  <span aria-hidden="true" style={{ flex: 'none', width: `${size}px`, height: `${size}px`, overflow: 'hidden', background: 'var(--pink-light)', boxShadow: R2 }}>{look && <Avatar look={look} width={size} height={size} viewBox="6 2 22 22" />}</span>
 );
 
 export function Header({ title, sub, onBack, right, backLabel = 'Back' }: { title: string; sub?: string; onBack: () => void; right?: preact.ComponentChildren; backLabel?: string }) {
@@ -75,7 +75,7 @@ export function Wrap({ start, onExit }: { start: WrapStart; onExit: () => void }
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(''), 2600); };
   const home = (tab: 'solo' | 'friends' = 'solo') => setView({ v: 'home', tab });
   return (
-    <div class="screen" style={{ background: '#FCEFF3' }}>
+    <div class="screen" style={{ background: 'var(--bg)' }}>
       <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0, display: 'flex', flexDirection: 'column', paddingTop: '44px', paddingBottom: '22px', boxSizing: 'border-box' }}>
         {view.v === 'home' && (
           <Home tab={view.tab} onTab={(tab) => setView({ v: 'home', tab })} onExit={onExit}
@@ -107,7 +107,7 @@ function Home({ tab, onTab, onExit, onPlay, onRace, onBoard }: { tab: 'solo' | '
         right={
           <span style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '16px', fontWeight: 700 }}><Star />{total}</span>
-            <button type="button" class="px-icon-btn" aria-label="Leaderboard" onClick={onBoard} style={{ width: '44px', height: '44px', background: '#FFE6A1' }}><PixelIcon grid={G.trophy} colours={{ X: INK, Y: '#FFD86A', C: '#FFFBF6' }} px={4} /></button>
+            <button type="button" class="px-icon-btn" aria-label="Leaderboard" onClick={onBoard} style={{ width: '44px', height: '44px', background: '#FFE6A1' }}><PixelIcon grid={G.trophy} colours={{ X: INK, Y: '#FFD86A', C: 'var(--cream)' }} px={4} /></button>
           </span>
         } />
       <div role="tablist" aria-label="How to play" style={{ flex: 'none', display: 'flex', gap: '8px', margin: '8px 20px 18px' }}>
@@ -155,7 +155,7 @@ function Solo({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
                   <b style={{ fontSize: '22px', lineHeight: '24px' }}>{i + 1}</b><Stars n={stars(l)} px={2} gap={1} />
                 </button>
               ) : (
-                <span key={l.id} role="img" aria-label={`Level ${l.id} is locked`} style={{ width: '56px', height: '66px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#EFE3EA', boxShadow: R2 }}>
+                <span key={l.id} role="img" aria-label={`Level ${l.id} is locked`} style={{ width: '56px', height: '66px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--shade-4)', boxShadow: R2 }}>
                   <PixelIcon {...ICONS.lock} px={3} />
                 </span>
               ))}
@@ -191,7 +191,7 @@ function Friends({ onPlay, onRace }: { onPlay: (p: Puzzle, m: Mode) => void; onR
     <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
       <div style={card}>
         <div style={{ display: 'flex', gap: '12px' }}>
-          <div style={{ width: '112px', height: '116px', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#FCDCE6', boxShadow: R2, overflow: 'hidden' }}>
+          <div style={{ width: '112px', height: '116px', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--pink-light)', boxShadow: R2, overflow: 'hidden' }}>
             <Board board={thumb.board} state={thumb.state} scale={k} />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
@@ -207,7 +207,7 @@ function Friends({ onPlay, onRace }: { onPlay: (p: Puzzle, m: Mode) => void; onR
             : ranked!.map((r, i) => {
               const me = r.member.user_id === cloud.me, n = me ? mine : r.moves;
               return (
-                <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '6px 8px', background: me ? '#FCDCE6' : 'transparent' }}>
+                <div key={r.member.user_id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '6px 8px', background: me ? 'var(--pink-light)' : 'transparent' }}>
                   <b style={{ width: '16px', fontSize: '16px' }}>{n ? i + 1 : '·'}</b>
                   <Face look={r.member.look} size={30} />
                   <span style={{ flex: '1 1 auto', fontSize: '15px', fontWeight: 700 }}>{me ? 'You' : r.member.name}</span>
@@ -224,7 +224,7 @@ function Friends({ onPlay, onRace }: { onPlay: (p: Puzzle, m: Mode) => void; onR
         {open.map((r) => {
           const lv = levelById(r.level);
           return (
-            <div key={r.room} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '12px', padding: '8px 10px', background: '#FCDCE6', boxShadow: R2 }}>
+            <div key={r.room} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '12px', padding: '8px 10px', background: 'var(--pink-light)', boxShadow: R2 }}>
               <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                 <b style={{ fontSize: '15px', lineHeight: '19px' }}>{r.host}'s race</b>
                 <span style={note}>{lv ? `${lv.id} · ${lv.name}` : r.level} · {r.count} of 4</span>
@@ -485,7 +485,7 @@ export function Play({ puzzle, mode, onBack, onNext, say, race }: { puzzle: Puzz
           <div class="lk-pop-in" role="dialog" aria-label="Level complete" style={{ position: 'absolute', left: '20px', right: '20px', top: '50%', transform: 'translateY(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px', padding: '22px 20px', background: 'var(--cream)', boxShadow: 'var(--ring-4), 0 8px 0 0 var(--ink)' }}>
             {mode.kind === 'challenge' ? (
               <>
-                <PixelIcon grid={G.trophy} colours={{ X: INK, Y: '#FFD86A', C: '#FFFBF6' }} px={6} />
+                <PixelIcon grid={G.trophy} colours={{ X: INK, Y: '#FFD86A', C: 'var(--cream)' }} px={6} />
                 <h2 style={{ margin: 0, fontSize: '28px', lineHeight: '32px' }}>{done.moves < mode.moves ? 'You beat it!' : done.moves === mode.moves ? "It's a tie!" : 'So close!'}</h2>
                 <span style={{ fontSize: '16px', lineHeight: '20px', fontWeight: 700, color: 'var(--ink-2)' }}>You: {done.moves} moves · {mode.from}: {mode.moves}</span>
                 <button type="button" class="px-btn pink" onClick={() => { void sendMessage(`🎁 I did your ${puzzle.id} · ${puzzle.name} in ${done.moves} moves!`, mode.thread); say(`Told ${mode.from}!`); onBack(); }} style={{ width: '100%', height: '52px', fontSize: '20px' }}>Tell {mode.from}</button>

@@ -28,15 +28,15 @@ export function Styler({ look, onLook, hint }: { look: Look; onLook: (l: Look) =
             <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => { play('tap'); setTab(t.id); }}
               style={{
                 flex: '1 1 0', height: on ? '48px' : '44px', marginBottom: on ? '-4px' : '0', boxSizing: 'border-box', padding: 0, border: 0, borderRadius: 0,
-                background: on ? '#FFFBF6' : '#DCCBF2', color: INK, fontFamily: 'inherit', fontSize: '16px', fontWeight: on ? 700 : 500, cursor: 'pointer',
-                boxShadow: on ? `0 -4px 0 0 ${INK}, -4px 0 0 0 ${INK}, 4px 0 0 0 ${INK}` : `${ring(INK, 4)}, inset 0 4px 0 0 #EEE6FA`,
+                background: on ? 'var(--cream)' : 'var(--lilac)', color: INK, fontFamily: 'inherit', fontSize: '16px', fontWeight: on ? 700 : 500, cursor: 'pointer',
+                boxShadow: on ? `0 -4px 0 0 ${INK}, -4px 0 0 0 ${INK}, 4px 0 0 0 ${INK}` : `${ring(INK, 4)}, inset 0 4px 0 0 var(--lilac-light)`,
               }}>
               {t.label}
             </button>
           );
         })}
       </div>
-      <div style={{ marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 12px 12px', background: '#FFFBF6', boxShadow: `${ring(INK, 4)}, 0 8px 0 0 ${INK}` }}>
+      <div style={{ marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 12px 12px', background: 'var(--cream)', boxShadow: `${ring(INK, 4)}, 0 8px 0 0 ${INK}` }}>
         <div role="group" aria-label="Styles, scroll for more" style={{ display: 'flex', gap: '8px', padding: '4px 4px 10px', margin: '0 -4px -6px', overflowX: 'auto', scrollbarWidth: 'none', scrollSnapType: 'x proximity' }}>
           {items.map((it) => {
             const on = it.i === part.style;
@@ -44,11 +44,11 @@ export function Styler({ look, onLook, hint }: { look: Look; onLook: (l: Look) =
               <button key={it.label} type="button" aria-label={it.label} aria-pressed={on} onClick={() => set({ style: it.i })}
                 style={{
                   position: 'relative', flex: 'none', width: '52px', height: '56px', scrollSnapAlign: 'start', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  padding: 0, border: 0, borderRadius: 0, cursor: 'pointer', background: on ? '#DCCBF2' : '#FFF4EA',
-                  boxShadow: on ? `${ring(INK, 4)}, 0 6px 0 0 ${INK}, inset 4px 4px 0 0 #EEE6FA` : ring('#E2D2DF', 4),
+                  padding: 0, border: 0, borderRadius: 0, cursor: 'pointer', background: on ? 'var(--lilac)' : 'var(--cream-2)',
+                  boxShadow: on ? `${ring(INK, 4)}, 0 6px 0 0 ${INK}, inset 4px 4px 0 0 var(--lilac-light)` : ring('var(--shade-3)', 4),
                 }}>
                 <Avatar look={it.look} width={w} height={h} viewBox={vb} />
-                {on && <span style={{ position: 'absolute', top: '2px', right: '2px', width: '20px', height: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: INK }}><Tick colour="#FFFBF6" /></span>}
+                {on && <span style={{ position: 'absolute', top: '2px', right: '2px', width: '20px', height: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: INK }}><Tick colour="var(--cream)" /></span>}
               </button>
             );
           })}
@@ -63,7 +63,7 @@ export function Styler({ look, onLook, hint }: { look: Look; onLook: (l: Look) =
             return (
               <div key={sw.hex} style={{ display: 'flex', justifyContent: 'center' }}>
                 <button type="button" role="radio" aria-checked={on} aria-label={hinted ? `${sw.name}, a theme colour` : sw.name} onClick={() => set({ color: i })}
-                  style={{ position: 'relative', width: '44px', height: '44px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, border: 0, borderRadius: 0, cursor: 'pointer', background: on ? '#FFF4EA' : 'transparent', boxShadow: on ? ring(INK, 4) : 'none' }}>
+                  style={{ position: 'relative', width: '44px', height: '44px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, border: 0, borderRadius: 0, cursor: 'pointer', background: on ? 'var(--cream-2)' : 'transparent', boxShadow: on ? ring(INK, 4) : 'none' }}>
                   <span style={{ width: '26px', height: '26px', background: sw.hex, boxShadow: ring(INK, 4) }} />
                   {hinted && <span aria-hidden="true" style={{ position: 'absolute', right: '1px', top: '1px', width: '8px', height: '8px', background: '#FFD86A', boxShadow: ring(INK, 2) }} />}
                 </button>

@@ -14,7 +14,7 @@ export function InvitePicker({ title = 'Who do you invite?', text, onClose, onSe
   };
   const row = (m: Member) => (
     <button key={m.user_id} type="button" class="px-btn" onClick={() => void send(m.user_id, m.name)} style={{ height: '52px', justifyContent: 'flex-start', gap: '12px', padding: '0 12px', fontSize: '17px' }}>
-      <span aria-hidden="true" style={{ flex: 'none', width: '32px', height: '32px', overflow: 'hidden', background: '#FCDCE6', boxShadow: 'var(--ring-2)' }}><Avatar look={m.look} width={32} height={32} viewBox="6 2 22 22" /></span>
+      <span aria-hidden="true" style={{ flex: 'none', width: '32px', height: '32px', overflow: 'hidden', background: 'var(--pink-light)', boxShadow: 'var(--ring-2)' }}><Avatar look={m.look} width={32} height={32} viewBox="6 2 22 22" /></span>
       <span>{m.name}</span>
     </button>
   );

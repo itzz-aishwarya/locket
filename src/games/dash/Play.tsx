@@ -205,7 +205,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
           {hud.boss && (
             <Chip face="#EFE6F7" label={`${hud.boss.name}: ${hud.boss.hp} of ${hud.boss.max}`} style={{ gap: '2px' }}>
               <span class="db-t" style={{ marginRight: '2px' }}>{hud.boss.name}</span>
-              {Array.from({ length: hud.boss.max }, (_, i) => <span key={`${i}-${i < hud.boss!.hp}`} class={i === hud.boss!.hp ? 'db-shake' : undefined}><Px grid={ICON.heart} colours={{ H: i < hud.boss!.hp ? '#F06C9B' : '#D9CCE0', W: i < hud.boss!.hp ? '#FFC2D6' : '#D9CCE0' }} /></span>)}
+              {Array.from({ length: hud.boss.max }, (_, i) => <span key={`${i}-${i < hud.boss!.hp}`} class={i === hud.boss!.hp ? 'db-shake' : undefined}><Px grid={ICON.heart} colours={{ H: i < hud.boss!.hp ? 'var(--pink-hot)' : '#D9CCE0', W: i < hud.boss!.hp ? '#FFC2D6' : '#D9CCE0' }} /></span>)}
             </Chip>
           )}
         </div>
@@ -214,7 +214,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
           <Chip label={`${hud.lives} life-hearts`} style={{ gap: '2px' }}>
             {hud.power !== 'none' && <Sprite name={hud.power} style={{ margin: '-2px 1px -2px -2px' }} />}
             {Array.from({ length: Math.max(LIVES, hud.lives) }, (_, i) => (
-              <span key={`${i}-${i < hud.lives}-${lostLife}`} class={i === hud.lives ? 'db-shake' : undefined}><Px grid={ICON.heart} colours={{ H: i < hud.lives ? '#F06C9B' : '#E2D2DF', W: i < hud.lives ? '#FFC2D6' : '#E2D2DF' }} /></span>
+              <span key={`${i}-${i < hud.lives}-${lostLife}`} class={i === hud.lives ? 'db-shake' : undefined}><Px grid={ICON.heart} colours={{ H: i < hud.lives ? 'var(--pink-hot)' : 'var(--shade-3)', W: i < hud.lives ? '#FFC2D6' : 'var(--shade-3)' }} /></span>
             ))}
           </Chip>
           <Btn label="Pause" onClick={() => { if (phaseRef.current === 'play') { setPhase('paused'); play('tap'); } }} style={{ width: '16px', height: '16px', pointerEvents: 'auto' }}>
@@ -244,7 +244,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
         )}
         {phase === 'over' && (
           <Panel title="Out of hearts!">
-            <span class="db-t" style={{ fontWeight: 600, color: '#765473', textAlign: 'center', whiteSpace: 'normal', lineHeight: '11px' }}>You found {hud.hearts} hearts · have another go!</span>
+            <span class="db-t" style={{ fontWeight: 600, color: 'var(--ink-2)', textAlign: 'center', whiteSpace: 'normal', lineHeight: '11px' }}>You found {hud.hearts} hearts · have another go!</span>
             <Btn pink onClick={() => onPlay(idx)} style={{ height: '18px', width: '100%' }}><Px grid={ICON.replay} /><span class="db-t">Try again</span></Btn>
             <Btn onClick={onMap} style={{ height: '16px', width: '100%' }}><Px grid={ICON.home} /><span class="db-t">Map</span></Btn>
           </Panel>
@@ -260,8 +260,8 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
 const Pad = ({ x, y, w = 28, h = 28, pink, on, children }: { x: number; y: number; w?: number; h?: number; pink?: boolean; on: boolean; children: preact.ComponentChildren }) => (
   <div aria-hidden="true" style={{
     position: 'absolute', left: `${x}px`, top: `${y + (on ? 2 : 0)}px`, width: `${w}px`, height: `${h}px`, display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: pink ? (on ? PINK_D : PINK) : on ? '#F1E6EE' : CREAM, opacity: 0.92,
-    boxShadow: `0 -2px 0 0 ${INK}, 0 2px 0 0 ${INK}, -2px 0 0 0 ${INK}, 2px 0 0 0 ${INK}${on ? '' : `, 0 5px 0 0 ${INK}`}, inset 0 -3px 0 0 ${pink ? PINK_D : '#EBDCE8'}`,
+    background: pink ? (on ? PINK_D : PINK) : on ? 'var(--shade)' : CREAM, opacity: 0.92,
+    boxShadow: `0 -2px 0 0 ${INK}, 0 2px 0 0 ${INK}, -2px 0 0 0 ${INK}, 2px 0 0 0 ${INK}${on ? '' : `, 0 5px 0 0 ${INK}`}, inset 0 -3px 0 0 ${pink ? PINK_D : 'var(--shade-2)'}`,
   }}>{children}</div>
 );
 
@@ -288,7 +288,7 @@ function Clear({ vw, vh, res, total, par, next, onNext, onReplay, onMap }: { vw:
     <div style={{ position: 'absolute', inset: 0, background: 'rgba(90,58,87,.45)', pointerEvents: 'auto' }}>
       <div class="db-in" role="dialog" aria-label="Level clear" style={{ position: 'absolute', left: `${Math.round(vw / 2 - 99)}px`, top: `${top}px`, width: '198px', padding: '18px 14px 10px', background: CREAM, boxShadow: raised(4) }}>
         {/* the ribbon */}
-        <div style={{ position: 'absolute', left: '24px', right: '24px', top: '-12px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F49AB8', boxShadow: `${ring()}, inset 0 1px 0 0 #FFC2D6, inset 0 -2px 0 0 #E0789E` }}>
+        <div style={{ position: 'absolute', left: '24px', right: '24px', top: '-12px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--pink-mid)', boxShadow: `${ring()}, inset 0 1px 0 0 #FFC2D6, inset 0 -2px 0 0 #E0789E` }}>
           <span class="db-t" style={{ fontSize: '11px', color: '#FFFFFF', textShadow: `1px 0 ${INK}, -1px 0 ${INK}, 0 1px ${INK}, 0 -1px ${INK}` }}>Level clear!</span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: '10px', height: '24px', marginBottom: '4px' }}>

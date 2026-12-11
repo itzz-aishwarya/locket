@@ -25,7 +25,7 @@ input:focus {
 
 .px-panel {
   background: var(--cream);
-  box-shadow: var(--ring-4), var(--block-8), inset 0 -4px 0 0 #f1e6ee;
+  box-shadow: var(--ring-4), var(--block-8), inset 0 -4px 0 0 var(--shade);
 }
 .px-btn {
   display: flex;
@@ -39,7 +39,7 @@ input:focus {
   color: var(--ink);
   cursor: pointer;
   background: var(--cream);
-  box-shadow: var(--ring-4), var(--block-8), inset 0 -4px 0 0 #f1e6ee;
+  box-shadow: var(--ring-4), var(--block-8), inset 0 -4px 0 0 var(--shade);
 }
 .px-btn.pink {
   background: var(--pink);
@@ -47,9 +47,9 @@ input:focus {
 }
 .px-btn:disabled {
   cursor: default;
-  color: #b9a5b6;
-  background: #f1e6ee;
-  box-shadow: 0 -4px 0 0 #c9b3c5, 0 4px 0 0 #c9b3c5, -4px 0 0 0 #c9b3c5, 4px 0 0 0 #c9b3c5, 0 8px 0 0 #c9b3c5;
+  color: var(--muted-2);
+  background: var(--shade);
+  box-shadow: 0 -4px 0 0 var(--muted), 0 4px 0 0 var(--muted), -4px 0 0 0 var(--muted), 4px 0 0 0 var(--muted), 0 8px 0 0 var(--muted);
 }
 button:not([disabled]) {
   transition: transform 0.06s steps(1, end);
@@ -64,12 +64,12 @@ button:not([disabled]):active {
   align-items: center;
   gap: 12px;
   padding: 0 16px;
-  background: #fff4ea;
-  box-shadow: var(--ring-4), var(--block-8), inset 0 4px 0 0 #ebdce8;
+  background: var(--cream-2);
+  box-shadow: var(--ring-4), var(--block-8), inset 0 4px 0 0 var(--shade-2);
   cursor: text;
 }
 .px-field:focus-within {
-  box-shadow: 0 -4px 0 0 var(--pink-dark), 0 4px 0 0 var(--pink-dark), -4px 0 0 0 var(--pink-dark), 4px 0 0 0 var(--pink-dark), var(--block-8), inset 0 4px 0 0 #ebdce8;
+  box-shadow: 0 -4px 0 0 var(--pink-dark), 0 4px 0 0 var(--pink-dark), -4px 0 0 0 var(--pink-dark), 4px 0 0 0 var(--pink-dark), var(--block-8), inset 0 4px 0 0 var(--shade-2);
 }
 .px-field input {
   flex: 1 1 auto;
@@ -99,13 +99,13 @@ button:not([disabled]):active {
   height: 32px;
   box-sizing: border-box;
   padding: 4px;
-  background: #fff4ea;
+  background: var(--cream-2);
   box-shadow: var(--ring-4), var(--block-8);
 }
 .px-bar > i {
   display: block;
   height: 100%;
-  background: repeating-linear-gradient(90deg, var(--pink) 0 12px, #f49ab8 12px 16px);
+  background: repeating-linear-gradient(90deg, var(--pink) 0 12px, var(--pink-mid) 12px 16px);
 }
 .px-bar > span {
   position: absolute;
@@ -163,7 +163,7 @@ button:not([disabled]):active {
 .px-icon-btn {
   width: 44px; height: 44px; position: relative; display: flex; align-items: center; justify-content: center;
   padding: 0; border: 0; border-radius: 0; background: var(--cream); cursor: pointer;
-  box-shadow: var(--ring-4), var(--block-8), inset 0 -4px 0 0 #f1e6ee;
+  box-shadow: var(--ring-4), var(--block-8), inset 0 -4px 0 0 var(--shade);
 }
 .px-badge {
   position: absolute; top: -8px; right: -10px; min-width: 20px; height: 20px; padding: 0 2px; box-sizing: border-box;

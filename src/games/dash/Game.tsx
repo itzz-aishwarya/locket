@@ -85,7 +85,7 @@ function Dash({ onExit }: { onExit: () => void }) {
       {hint && (
         // upright (not turned), so it reads while you still hold the phone upright
         <div class="dash dash-hint" style={{ pointerEvents: 'none', position: 'absolute', left: 0, top: 0, width: `${L.winW}px`, height: `${L.winH}px`, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(90,58,87,.35)', touchAction: 'none' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 18px 16px', background: '#FFFBF6', boxShadow: `0 -4px 0 0 ${INK}, 0 4px 0 0 ${INK}, -4px 0 0 0 ${INK}, 4px 0 0 0 ${INK}, 0 10px 0 0 ${INK}`, fontSize: '20px', lineHeight: '24px', fontWeight: 700, color: INK }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 18px 16px', background: 'var(--cream)', boxShadow: `0 -4px 0 0 ${INK}, 0 4px 0 0 ${INK}, -4px 0 0 0 ${INK}, 4px 0 0 0 ${INK}, 0 10px 0 0 ${INK}`, fontSize: '20px', lineHeight: '24px', fontWeight: 700, color: INK }}>
             <i aria-hidden="true" style={{ fontSize: '30px' }}>↻</i>Turn your phone sideways
           </div>
         </div>

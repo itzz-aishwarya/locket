@@ -65,7 +65,7 @@ export function Select({ look, kart, track, onKart, onTrack, onPractice, onHost,
             <div style={{ display: 'grid', gridTemplateColumns: '90px auto', rowGap: '4px', alignItems: 'center' }}>
               {([['SPEED', k.speed], ['GRIP', k.grip], ['BOOST', k.boost]] as const).map(([l, n]) => [<span key={l} style={{ ...LABEL, fontSize: '16px' }}>{l}</span>, <Hearts key={`${l}h`} n={n} label={l.toLowerCase()} />])}
             </div>
-            <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>{KART_IDS.map((x) => <span key={x} style={{ width: '8px', height: '8px', background: x === kart ? '#F06C9B' : '#E9D3DD' }} />)}</div>
+            <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>{KART_IDS.map((x) => <span key={x} style={{ width: '8px', height: '8px', background: x === kart ? 'var(--pink-hot)' : '#E9D3DD' }} />)}</div>
           </div>
         </section>
 
@@ -105,16 +105,16 @@ function TrackCard({ t, on, best, onPick }: { t: TrackId; on: boolean; best: Bes
   return (
     <button type="button" role="radio" aria-checked={on} onClick={onPick} aria-label={`${info.title}, ${info.stars} of 3 stars${best ? `, best ${fmtTime(best.ms)} by ${best.who}` : ''}`}
       style={{ flex: 'none', position: 'relative', height: '60px', display: 'flex', alignItems: 'stretch', padding: 0, border: 0, borderRadius: 0, fontFamily: 'inherit', color: INK, cursor: 'pointer', textAlign: 'left',
-        background: on ? PINK : CREAM, boxShadow: on ? `${RAISED}, inset 0 4px 0 0 ${PINKL}, inset 0 -4px 0 0 #E98AA8` : RAISED }}>
+        background: on ? PINK : CREAM, boxShadow: on ? `${RAISED}, inset 0 4px 0 0 ${PINKL}, inset 0 -4px 0 0 var(--pink-dark)` : RAISED }}>
       <span style={{ flex: 'none', width: '120px', height: '60px', background: '#E9F5E4', boxShadow: '2px 0 0 0 var(--ink)' }}>
         {thumb && <img src={thumb} alt="" width={120} height={60} style={{ display: 'block', imageRendering: 'pixelated' }} />}
       </span>
       <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '4px', padding: '0 10px 0 16px' }}>
         <b style={{ fontSize: '18px', lineHeight: '20px', whiteSpace: 'nowrap' }}>{info.title}</b>
         <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '15px', fontWeight: 600, color: on ? '#9A5A78' : '#8A6A87' }}>3 laps</span>
+          <span style={{ fontSize: '15px', fontWeight: 600, color: on ? '#9A5A78' : 'var(--ink-2)' }}>3 laps</span>
           <Stars n={info.stars} />
-          {best && <span style={{ marginLeft: 'auto', fontSize: '13px', fontWeight: 700, color: on ? INK : '#8A6A87', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{fmtTime(best.ms)} {best.who}</span>}
+          {best && <span style={{ marginLeft: 'auto', fontSize: '13px', fontWeight: 700, color: on ? INK : 'var(--ink-2)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{fmtTime(best.ms)} {best.who}</span>}
         </span>
       </span>
     </button>

@@ -54,7 +54,7 @@ export function MemoryPoster() {
     <div role="img" aria-label="Memory Locket: you beside a table of locket cards, turning them over to find matching pairs"
       style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden', background: 'conic-gradient(#FCE3EB 25%, #F9D5E1 0 50%, #FCE3EB 0 75%, #F9D5E1 0) 0 0 / 32px 32px' }}>
       {/* the table */}
-      <span aria-hidden="true" style={{ position: 'absolute', left: '108px', top: '50px', width: '242px', height: '156px', background: '#C9B3E6', boxShadow: 'inset 4px 4px 0 0 #DCCBF2, 0 0 0 4px var(--ink)' }} />
+      <span aria-hidden="true" style={{ position: 'absolute', left: '108px', top: '50px', width: '242px', height: '156px', background: '#C9B3E6', boxShadow: 'inset 4px 4px 0 0 var(--lilac), 0 0 0 4px var(--ink)' }} />
       <span aria-hidden="true" class="lk-bob" style={{ position: 'absolute', left: '286px', top: '8px' }}><PixelIcon grid={PICTURES.heart} colours={PAL} px={3} /></span>
       <span aria-hidden="true" class="lk-bob" style={{ position: 'absolute', left: '246px', top: '16px', animationDelay: '0.8s' }}><PixelIcon grid={PICTURES.star} colours={PAL} px={2} /></span>
       <Sparkle left={20} top={58} d={0.3} />
