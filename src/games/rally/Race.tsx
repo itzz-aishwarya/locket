@@ -38,7 +38,8 @@ export function Race({ setup, live, onExit, onAgain }: { setup: RaceSetup; live:
   const timeEl = useRef<HTMLSpanElement>(null);
   const faceEls = useRef<(HTMLSpanElement | null)[]>([]);
   const fillEl = useRef<HTMLSpanElement>(null);
-  const input = useRef({ left: false, right: false, drift: false, item: false, brake: false, keyL: false, keyR: false, keyD: false });
+  const input = useRef({ left: false, right: false, drift: false, item: false, brake: false, keyL: false, keyR: false, keyD: false, tilt: 0 });
+  const tilt = useTilt(input);
   const liveRef = useRef(live);
   liveRef.current = live;
   const startAt = useRef(setup.startAt);
@@ -158,7 +159,8 @@ export function Race({ setup, live, onExit, onAgain }: { setup: RaceSetup; live:
       // drive
       if (clock >= 0) {
         const I = input.current;
-        const target = (I.right || I.keyR ? 1 : 0) - (I.left || I.keyL ? 1 : 0);
+        const pressed = (I.right || I.keyR ? 1 : 0) - (I.left || I.keyL ? 1 : 0);
+        const target = pressed || I.tilt; // buttons win; otherwise the phone's tilt steers
         steer += (target - steer) * Math.min(1, dt * 14);
         if (Math.abs(steer) < 0.02 && target === 0) steer = 0;
         inp.steer = steer; inp.drift = I.drift || I.keyD; inp.item = I.item; inp.brake = I.brake;
@@ -171,7 +173,7 @@ export function Race({ setup, live, onExit, onAgain }: { setup: RaceSetup; live:
           else if (ev.e === 'peelHit' && lv) lv.api.hit(ev.key);
           else if (ev.e === 'finish' && lv) { const r = w.racers.find((q) => q.id === ev.id); if (r?.finishMs != null) lv.api.finish(ev.id, Math.round(r.finishMs)); }
           if (!mine) continue;
-          if (ev.e === 'pickup') play('coins');
+          if (ev.e === 'pickup') { play('coins'); const it = w.racers.find((q) => q.id === setup.meId)?.item; if (it && ev.id === setup.meId) say(`${ITEM_NAME[it]}! Press ITEM`); }
           else if (ev.e === 'boost') play('gift');
           else if (ev.e === 'shield') play('water');
           else if (ev.e === 'driftBoost') play('wrap');
@@ -317,6 +319,7 @@ export function Race({ setup, live, onExit, onAgain }: { setup: RaceSetup; live:
           {hud.finished && <div role="status" style={{ position: 'absolute', left: '50%', top: '42%', transform: 'translateX(-50%)', padding: '6px 14px 8px', background: CREAM, boxShadow: 'var(--ring-4), var(--block-8)', fontSize: '16px', fontWeight: 700, whiteSpace: 'nowrap' }}>{live ? 'Waiting for the others…' : 'Nice driving!'}</div>}
 
           <Controls input={input} />
+          {tilt.state !== 'off' && <button type="button" class="px-btn" onClick={tilt.toggle} aria-pressed={tilt.state === 'on'} style={{ position: 'absolute', right: '16px', top: '152px', height: '28px', padding: '0 8px', fontSize: '12px', boxShadow: 'var(--ring-2), 0 3px 0 0 var(--ink)', background: tilt.state === 'on' ? PINKL : CREAM }}>{tilt.state === 'on' ? 'Tilt: on' : tilt.state === 'ask' ? 'Tap to allow tilt' : 'Tilt: off'}</button>}
           {live && <div style={{ position: 'absolute', left: 0, right: 0, bottom: '104px', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><span style={{ pointerEvents: 'auto' }}><ReactionBar compact onReact={(k) => { play('tap'); live.api.react(k); }} /></span></div>}
         </>
       )}
@@ -361,6 +364,45 @@ const Sheet = ({ title, children }: { title: string; children: preact.ComponentC
 );
 
 type InputRef = { current: { left: boolean; right: boolean; drift: boolean; item: boolean; brake: boolean } };
+
+const TILT_KEY = 'locket.rally.tilt';
+const DEAD_DEG = 3, FULL_DEG = 18; // tilt the phone a little past 3 degrees to start turning; 18 degrees is full lock
+type TiltState = 'off' | 'on' | 'paused' | 'ask'; // off: no sensor here; ask: iOS needs a tap to allow it
+/** Steers from the phone's sideways tilt (decision 90) into `input.current.tilt`, -1..1; the buttons still override it. */
+function useTilt(input: { current: { tilt: number } }) {
+  const want = () => { try { return localStorage.getItem(TILT_KEY) !== '0'; } catch { return true; } };
+  const [state, setState] = useState<TiltState>(() => (typeof DeviceOrientationEvent === 'undefined' ? 'off' : want() ? 'on' : 'paused'));
+  const stateRef = useRef(state); stateRef.current = state;
+  useEffect(() => {
+    if (state === 'off') return;
+    const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+    let seen = false;
+    const onTilt = (e: DeviceOrientationEvent) => {
+      seen = true;
+      if (stateRef.current !== 'on' || e.gamma === null || e.beta === null) { input.current.tilt = 0; return; }
+      // portrait: gamma is the sideways tilt; turned on its side, beta is
+      const ang = (screen.orientation?.angle ?? 0) % 360;
+      const g = ang === 90 ? e.beta : ang === 270 ? -e.beta : ang === 180 ? -e.gamma : e.gamma;
+      const a = Math.abs(g);
+      input.current.tilt = a < DEAD_DEG ? 0 : Math.sign(g) * Math.min(1, (a - DEAD_DEG) / (FULL_DEG - DEAD_DEG));
+    };
+    window.addEventListener('deviceorientation', onTilt);
+    // iOS only hands out the sensor after a tap; until then show the button that asks
+    if (state === 'on' && D.requestPermission) void D.requestPermission().then((r) => { if (r !== 'granted') setState('ask'); }, () => setState('ask'));
+    // no reading at all after a while: a laptop, so hide the button
+    const t = setTimeout(() => { if (!seen && !D.requestPermission) setState('off'); }, 2500);
+    return () => { window.removeEventListener('deviceorientation', onTilt); clearTimeout(t); input.current.tilt = 0; };
+  }, [state === 'off']);
+  const toggle = () => {
+    const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+    if (state === 'ask') { void D.requestPermission?.().then((r) => setState(r === 'granted' ? 'on' : 'ask')); return; }
+    const on = state !== 'on';
+    try { localStorage.setItem(TILT_KEY, on ? '1' : '0'); } catch { /* fine */ }
+    input.current.tilt = 0;
+    setState(on ? 'on' : 'paused');
+  };
+  return { state, toggle };
+}
 /** ◀ ▶ DRIFT ITEM. Each button tracks its own finger, so you can hold a direction and DRIFT together. */
 function Controls({ input }: { input: InputRef }) {
   const [on, setOn] = useState({ left: false, right: false, drift: false, item: false });

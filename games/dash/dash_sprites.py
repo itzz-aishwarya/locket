@@ -373,6 +373,7 @@ def build():
     S['boss_big'] = (big[0].width, big[0].height, big, 'the same boss drawn bigger for the arena (same frames)')
     S['raindrop'] = (6, 8, [raindrop()], 'boss projectile')
     S['bolt'] = (10, 16, [bolt()], 'boss lightning')
+    import dash_foes; dash_foes.add_to(S)   # the other three worlds' creatures and bosses
     return S
 
 def pack(width=320):

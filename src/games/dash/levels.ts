@@ -1,9 +1,10 @@
-// Petal Dash's 16 levels (4 worlds × 4; the 4th of each world is the storm-cloud boss), authored as text maps.
+// Petal Dash's 16 levels (4 worlds × 4; the 4th of each world is its boss), authored as text maps.
 // Each level is a row of hand-made chunks, 12 tiles tall (rows 0–11; the ground's top is row 9, decor stands on row 8).
 //   #  ground (autotiled)       =  floating platform (solid)    -  jump-through platform    B  block
 //   ?  gift: a heart            W  gift: fairy wand             U  gift: umbrella           +  gift: an extra life-heart
 //   ^  thorns                   ~  jam / syrup / tea / pond     h  heart                    L  golden locket
-//   b  bee   l  lemon   f  frog   C  checkpoint   G  goal flag   P  start   K  the boss arena starts here
+//   b  flier (bee)   l  walker (lemon)   f  hopper (frog) — drawn as each world's own creature, see SKIN
+//   C  checkpoint   G  goal flag   P  start   K  the boss arena starts here
 //   decor: t tuft  o flower  d small  T tall  D big  S signpost  F fence  u bush
 // Chunks are bottom-aligned (missing top rows are empty) and padded on the right (ground and liquid rows continue).
 import type { World } from './assets';
@@ -503,7 +504,7 @@ function build(pieces: Piece[]): string[] {
   return rows;
 }
 
-const BOSS_NAMES: Record<World, string> = { candy: 'Cranky Cloud', berry: 'Drizzle Grump', tea: 'Steamy Storm', moon: 'Midnight Thunder' };
+const BOSS_NAMES: Record<World, string> = { candy: 'Cranky Cloud', berry: 'Grumpy Frog King', tea: 'Steamy Teapot', moon: 'Sleepy Moon' };
 
 function level(world: World, n: number, name: string, pieces: Piece[], par?: number): LevelDef {
   const map = build(pieces);
@@ -530,7 +531,7 @@ export const LEVELS: LevelDef[] = [
   level('berry', 2, 'Jam Jumps', ['start', 'skyHop', 'wand', 'skyRun', 'landing', 'rest', 'checkpoint', 'frogPond', 'jamBridge', 'alcove', 'lockPool', 'lockBee', 'staircase', 'end']),
   // 2-3 escalates: bees in the sky, the big float, pillars
   level('berry', 3, 'Buzzy Berries', ['start', 'beeArch', 'skyHop', 'umbrella', 'bigFloat', 'landing', 'checkpoint', 'beeRow', 'pillars', 'lockBee', 'skyRun', 'landing', 'lockPool', 'lockLedge', 'staircase', 'end']),
-  level('berry', 4, 'Drizzle Grump', ['start', 'frog', 'lockBee', 'thorns', 'life', 'lockLedge', 'beeGap', 'lockLow', 'checkpoint', 'arena']),
+  level('berry', 4, 'Grumpy Frog King', ['start', 'frog', 'lockBee', 'thorns', 'life', 'lockLedge', 'beeGap', 'lockLow', 'checkpoint', 'arena']),
 
   // ---- World 3 · Teacup Town: the hazard world. Thorns with cover, bridges over tea, timing ----
   // 3-1 teaches thorns: a short run, then hopping between blocks over them
@@ -539,7 +540,7 @@ export const LEVELS: LevelDef[] = [
   level('tea', 2, 'Sugar Cube Steps', ['start', 'jamBridge', 'rest', 'wand', 'thornHop', 'checkpoint', 'jamBridge', 'lockPool', 'thornCorridor', 'pipes', 'lockLow', 'lockBee', 'staircase', 'end']),
   // 3-3 escalates: everything, with the big float in the middle
   level('tea', 3, 'Steamy Spouts', ['start', 'thornCorridor', 'umbrella', 'beeArch', 'bigFloat', 'landing', 'checkpoint', 'thornHop', 'jamBridge', 'lockBee', 'lemonPen', 'alcove', 'lockPool', 'staircase', 'end']),
-  level('tea', 4, 'Steamy Storm', ['start', 'lemon', 'lockPool', 'thornStep', 'life', 'lockBee', 'frogPond', 'lockLow', 'checkpoint', 'arena']),
+  level('tea', 4, 'Steamy Teapot', ['start', 'lemon', 'lockPool', 'thornStep', 'life', 'lockBee', 'frogPond', 'lockLow', 'checkpoint', 'arena']),
 
   // ---- World 4 · Moonlit Garden: the vertical world. Climbs, pillars, drops, with everything learned ----
   // 4-1 teaches climbing: up a tower, along pillars, down a tower
@@ -548,7 +549,7 @@ export const LEVELS: LevelDef[] = [
   level('moon', 2, 'Firefly Falls', ['start', 'wand', 'towerUp', 'beeArch', 'pillars', 'checkpoint', 'towerDown', 'frogPond', 'lockBee', 'thornHop', 'lockPool', 'lockPillar', 'staircase', 'end']),
   // 4-3 escalates: the longest climb, the big float, a sky run, then pillars with bees
   level('moon', 3, 'Starlit Steps', ['start', 'towerUp', 'umbrella', 'skyRun', 'landing', 'checkpoint', 'pillars', 'beeRow', 'towerDown', 'thornCorridor', 'lockBee', 'alcove', 'lockPillar', 'staircase', 'end']),
-  level('moon', 4, 'Midnight Thunder', ['start', 'beeGap', 'lockPool', 'thornRun', 'life', 'lockLedge', 'frogPond', 'lockPillar', 'checkpoint', 'arena']),
+  level('moon', 4, 'Sleepy Moon', ['start', 'beeGap', 'lockPool', 'thornRun', 'life', 'lockLedge', 'frogPond', 'lockPillar', 'checkpoint', 'arena']),
 ];
 
 export const levelIndex = (id: string) => LEVELS.findIndex((l) => l.id === id);

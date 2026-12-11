@@ -88,7 +88,7 @@ export function Select({ look, kart, track, onKart, onTrack, onPractice, onHost,
             ))}
           </>
         )}
-        <span style={{ ...NOTE, textAlign: 'center' }}>Racing tips: hold DRIFT as the countdown hits GO for a rocket start · tuck in behind a rival to slipstream, then pull out to pass · drift through a bend and let go for a boost (drift again soon to chain it)</span>
+        <span style={{ ...NOTE, textAlign: 'center' }}>Racing tips: tilt your phone to steer (the arrows work too) · drive through a gift box for a surprise, then press ITEM: a heart boost (speed), a bubble shield (ignores a bump), or a bow peel (drops a slippery bow for the one behind you) · hold DRIFT as the countdown hits GO for a rocket start · tuck in behind a rival to slipstream, then pull out to pass · drift through a bend and let go for a boost (drift again soon to chain it)</span>
         {!online && <span style={{ ...NOTE, textAlign: 'center' }}>Racing friends is live, so it needs the internet and your circle. Practice works any time.</span>}
       </div>
       <div style={{ flex: 'none', display: 'flex', gap: '20px', padding: '10px 16px 10px' }}>
