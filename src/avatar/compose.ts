@@ -1,7 +1,7 @@
 // Builds an avatar (34×50 art px) from the layer data: palette-swapped shades, coloured outlines,
 // a blink overlay, and optional wind flutter, ¾ turn and working-arm reach. Ported from the approved mockup.
 import AV from './avatarData.json';
-import { COLOURS, ITEMS, type Look, SLOTS, type Slot } from './catalog';
+import { COLOURS, itemsFor, type Look, SLOTS, type Slot } from './catalog';
 
 type Layer = string[];
 type AvatarData = {
@@ -12,6 +12,10 @@ type AvatarData = {
   outfit: Record<string, Layer>;
   oloose: Record<string, Layer>;
   face: Record<string, Layer>;
+  boyhair: Record<string, { back: Layer; front: string; extra: Layer }>;
+  boyhloose: Record<string, Layer>;
+  boyoutfit: Record<string, Layer>;
+  boyoloose: Record<string, Layer>;
 };
 const data = AV as unknown as AvatarData;
 
@@ -44,7 +48,9 @@ const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 export function compose(look: Look, opts: ComposeOptions = {}): Composed {
   const { breath = false, turn = false, reach = 0 } = opts;
-  const hs = ITEMS.hair[look.hair.style], es = ITEMS.eyes[look.eyes.style], os = ITEMS.outfit[look.outfit.style];
+  const boy = look.body === 'boy', items = itemsFor(look.body);
+  const hs = items.hair[look.hair.style] ?? items.hair[0], es = items.eyes[look.eyes.style] ?? items.eyes[0], os = items.outfit[look.outfit.style] ?? items.outfit[0];
+  const hairs = boy ? data.boyhair : data.hair, hloose = boy ? data.boyhloose : data.hloose, outfits = boy ? data.boyoutfit : data.outfit, oloose = boy ? data.boyoloose : data.oloose;
   let g: Record<string, Cell> = {};
   const loose: Record<string, boolean> = {};
 
@@ -62,15 +68,15 @@ export function compose(look: Look, opts: ComposeOptions = {}): Composed {
   };
   // Loose parts catch the wind: hair below the jaw, plus the pixels each style marks (hems, ribbon tails, curls).
   const marked = (m?: Layer) => (y: number, x: number) => !!(m && m[y - 1] && m[y - 1][x - 1] === 'x');
-  const hair = data.hair[hs];
+  const hair = hairs[hs];
   put(hair.back, 'h', (y) => y >= 22, -1);
   put(data.skin, 's', false);
   put(data.legs, 's', false);
-  put(data.outfit[os], 'o', marked(data.oloose[os]));
+  put(outfits[os], 'o', marked(oloose[os]));
   put(data.hands, 's', false);
   put(data.face[es], 'f', false, 2);
   put(data.front[hair.front], 'h', false, 1);
-  put(hair.extra, 'h', marked(data.hloose[hs]));
+  put(hair.extra, 'h', marked(hloose[hs]));
 
   if (reach) {
     // Working arm: the front arm and hand stretch toward the plot.
@@ -113,7 +119,8 @@ export function compose(look: Look, opts: ComposeOptions = {}): Composed {
   }
 
   const eye = COLOURS.eyes[look.eyes.color].hex;
-  const ribbon = look.hair.color === 6 || look.hair.color === 7 ? '#B9A0E0' : '#F49AB8'; // ribbons contrast with pink hair
+  // ribbons contrast with pink hair; a boy's accents (cap, drawstrings) are denim, or butter on a denim outfit
+  const ribbon = boy ? (look.outfit.color === 7 || look.outfit.color === 6 ? '#FFE6A1' : '#7FA3D1') : look.hair.color === 6 || look.hair.color === 7 ? '#B9A0E0' : '#F49AB8';
   const ramps: Record<string, Record<number, string>> = {
     h: ramp(COLOURS.hair[look.hair.color].hex),
     s: ramp(COLOURS.skin[look.skin.color].hex, '#7A3B3B', 0.55),

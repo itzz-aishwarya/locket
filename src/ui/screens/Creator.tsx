@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
-import { COLOURS, ITEMS, type Look } from '../../avatar/catalog';
+import { type Body, COLOURS, itemsFor, type Look, withBody } from '../../avatar/catalog';
 import type { Options } from '../../state/options';
 import { Digits } from '../Digits';
 import { STAGE_H } from '../../constants';
@@ -53,12 +53,13 @@ export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, e
   const items = useMemo(() => {
     if (!hasStyles) return [];
     const t = tab as Exclude<LookTab, 'skin'>;
-    return ITEMS[t].map((label, i) => ({ label, i, look: { ...look, [t]: { ...look[t], style: i } } as Look }));
+    return itemsFor(look.body)[t].map((label, i) => ({ label, i, look: { ...look, [t]: { ...look[t], style: i } } as Look }));
   }, [tab, look]);
 
   const swatches = COLOURS[tab];
   const colourName = swatches[part.color].name;
-  const styleName = hasStyles ? ITEMS[tab as Exclude<LookTab, 'skin'>][(part as { style: number }).style] : '';
+  const styleName = hasStyles ? itemsFor(look.body)[tab as Exclude<LookTab, 'skin'>][(part as { style: number }).style] ?? '' : '';
+  const body: Body = look.body ?? 'girl';
 
   return (
     <>
@@ -70,6 +71,15 @@ export function Creator({ name, look, tab: shownTab, onTab, onLook, onConfirm, e
       <div class="lk-in px-panel" style={{ position: 'absolute', left: '20px', top: '50px', width: '350px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 12px 12px' }}>
         <span style={{ fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--ink-2)' }}>{editing ? `Looking good, ${name}!` : `Hi, ${name}!`}</span>
         <h1 style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700, whiteSpace: 'nowrap' }}>{editing ? 'Your profile' : 'Make your avatar'}</h1>
+        {/* girl or boy (decision 92): swaps the hair and outfit sets; colours and eyes stay */}
+        <div role="radiogroup" aria-label="Girl or boy" style={{ position: 'absolute', right: '12px', top: '12px', display: 'flex', gap: '6px' }}>
+          {(['girl', 'boy'] as Body[]).map((b) => (
+            <button key={b} type="button" role="radio" aria-checked={body === b} onClick={() => { if (body !== b) onLook(withBody(look, b)); }}
+              style={{ height: '32px', padding: '0 12px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, color: INK, cursor: 'pointer', background: body === b ? '#DCCBF2' : '#FFF4EA', boxShadow: body === b ? ring(INK, 2) : ring('#E2D2DF', 2) }}>
+              {b === 'girl' ? 'Girl' : 'Boy'}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div class="lk-in" style={{ position: 'absolute', left: '12px', bottom: '120px', width: '366px', height: '332px', display: 'flex', flexDirection: 'column' }}>
