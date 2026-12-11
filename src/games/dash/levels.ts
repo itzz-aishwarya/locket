@@ -333,6 +333,162 @@ const CH = {
     ############################
     ############################
     ############################`),
+
+  // ---- set pieces (decision 88): each a distinct moment, in the spirit of Super Mario Bros.' World 1-1 ----
+  // three ledges that rise in turn: hold jump longer for a higher jump (SMB's pipes)
+  pipes: chunk(`
+    ......................
+    ................hh....
+    ..........hh....##....
+    .....hh...##....##....
+    .o...##...##....##..d.
+    ######################
+    ######################
+    ######################`),
+  // a corridor of blocks with gift blocks among them: bump from below for hearts, one hides a surprise (SMB's first block run)
+  corridor: chunk(`
+    ......................
+    ......................
+    .....B?B.?B..B?B......
+    ......................
+    .o.........hh.......d.
+    ######################
+    ######################
+    ######################`),
+  // a pit with a floor under it: a missed jump costs a moment, not a life (SMB's practice pits)
+  safePit: chunk(`
+    ..........hhh.........
+    ......................
+    .o..................d.
+    ######......##########
+    ######......##########
+    ######################`),
+  // a lemon pen: two lemons walled in a bowl (SMB's double Goomba), stomp or time it
+  lemonPen: chunk(`
+    ......................
+    ......hhhhh...........
+    ......................
+    .o..#...l...l...#...d.
+    ######################
+    ######################
+    ######################`),
+  // the big staircase into a long jump (SMB's flag-pole stairs)
+  staircase: chunk(`
+    .........####.........
+    ........#####.........
+    .......######.........
+    ......#######.........
+    .....########.....hhh.
+    .o..#########.......d.
+    ######################
+    ######################`),
+  // a hidden locket in an alcove under a one-way ledge: drop in from the right
+  alcove: chunk(`
+    ......................
+    ....----..............
+    ....hh................
+    .o...L..............d.
+    ######...#############
+    ######################
+    ######################`),
+  // a calm breather with hearts (SMB rests you between set pieces)
+  rest: chunk(`
+    ......hhhhhh..........
+    ......................
+    ..o.....t.........d...
+    ######################
+    ######################
+    ######################`),
+  // ---- sky (world 2): open air, floating platforms, one-way ledges ----
+  skyRun: chunk(`
+    ....hh.....hh.....hh......
+    ..........................
+    ..===....===.....===...===
+    ..........................
+    ..........................
+    ..........................
+    #...............##########
+    #~~~~~~~~~~~~~~~##########
+    #~~~~~~~~~~~~~~~##########`),
+  skyHop: chunk(`
+    ......................
+    ..........hh..........
+    .....----....----.....
+    ..hh..............hh..
+    ......................
+    .o..................d.
+    ######################
+    ######################`),
+  beeArch: chunk(`
+    ......................
+    .........b............
+    ......--------........
+    ......................
+    .o..................d.
+    ######################
+    ######################
+    ######################`),
+  // ---- hazards (world 3): thorns with cover, bridges over liquid ----
+  thornCorridor: chunk(`
+    ......................
+    ......................
+    ......................
+    ..BBB...BBB...BBB.....
+    .o.^^^^^^^^^^^^^^^^.d.
+    ######################
+    ######################
+    ######################`),
+  jamBridge: chunk(`
+    ..........b...........
+    ......................
+    ......................
+    ....------------......
+    .o..................d.
+    ####..............####
+    ####~~~~~~~~~~~~~~####
+    ####~~~~~~~~~~~~~~####`),
+  thornHop: chunk(`
+    ......................
+    ......hh......hh......
+    ......................
+    ...#####...#####......
+    .o.^^.....^^.....^^.d.
+    ######################
+    ######################
+    ######################`),
+  // ---- vertical (world 4): climbs and stacked pillars ----
+  towerUp: chunk(`
+    ..............hhh.....
+    ..........#####.......
+    ......................
+    .....#####............
+    ......................
+    .o..................d.
+    ######################
+    ######################
+    ######################`),
+  pillars: chunk(`
+    ......................
+    .....#....#....#......
+    .....#....#....#......
+    ..hh.#.hh.#.hh.#..hh..
+    .o...#....#....#....d.
+    ######################
+    ######################
+    ######################`),
+  towerDown: chunk(`
+    .o....................
+    ######................
+    ......................
+    ....#####.............
+    ......................
+    .........#####........
+    ......................
+    ...............#####..
+    ......................
+    ....................d.
+    ######################
+    ######################`),
 };
 type ChunkName = keyof typeof CH;
 type Piece = ChunkName | [ChunkName, Record<string, string>];
@@ -358,25 +514,40 @@ function level(world: World, n: number, name: string, pieces: Piece[], par?: num
 }
 
 export const LEVELS: LevelDef[] = [
-  // ---- Candy Clouds: learn to run and jump; then lemons, gift blocks and the wand; then syrup and bees ----
-  level('candy', 1, 'First Steps', ['start', 'walk', 'step', 'gap3', 'walk', 'onewayUp', 'stairs', 'checkpoint', 'gap3', 'blocks', 'gap4', 'lockPillar', 'walk', 'lockLow', 'end']),
-  level('candy', 2, 'Lemon Lane', ['start', 'lemon', 'blocks', 'lemonLedge', 'lockLedge', 'checkpoint', 'wand', 'lemon', 'stairs', 'gap4', 'lockLow', 'lemonLedge', 'lockPillar', 'end']),
-  level('candy', 3, 'Syrup Skips', ['start', 'pool4', 'beeGap', 'umbrella', 'poolWide', 'lockPool', 'checkpoint', 'lemon', 'beeRow', 'twinPools', 'lockBee', 'floatHop', 'lockLedge', 'end']),
+  // ---- World 1 · Candy Clouds: the ground world. Run, jump, bump blocks; lemons; then your first bees ----
+  // 1-1 teaches: walk, a safe pit, jump heights (pipes), the block corridor, a real pit, the staircase
+  level('candy', 1, 'First Steps', ['start', 'walk', 'safePit', 'rest', 'pipes', 'corridor', 'checkpoint', 'gap3', 'alcove', 'rest', 'gap4', 'lockLow', 'lockLedge', 'staircase', 'end']),
+  // 1-2 teaches lemons: one alone, then a pen, then lemons on a ledge; the wand surprise
+  level('candy', 2, 'Lemon Lane', ['start', 'lemon', 'rest', 'lemonPen', 'corridor', 'checkpoint', 'wand', 'lemonLedge', 'alcove', 'pipes', 'lockPillar', 'lockLedge', 'staircase', 'end']),
+  // 1-3 escalates: syrup pools, the first bee over a bridge, everything from 1-1 and 1-2 together
+  level('candy', 3, 'Syrup Skips', ['start', 'pool4', 'rest', 'beeArch', 'umbrella', 'safePit', 'checkpoint', 'lemonPen', 'twinPools', 'lockPool', 'corridor', 'lockLow', 'lockLedge', 'staircase', 'end']),
   level('candy', 4, 'Cranky Cloud', ['start', 'walk', 'lockLedge', 'life', 'lockLow', 'gap3', 'lockPillar', 'checkpoint', 'arena']),
-  // ---- Strawberry Fields: frogs and thorns ----
-  level('berry', 1, 'Froggy Meadow', ['start', 'frog', 'thorns', 'onewayUp', 'frogPond', 'blocks', 'checkpoint', 'thornStep', 'frog', 'lockLedge', 'gap4', 'lockLow', 'frogPond', 'end']),
-  level('berry', 2, 'Jam Jumps', ['start', 'thorns', ['lemon', { l: 'f' }], 'wand', 'twinPools', 'lockPool', 'checkpoint', 'thornRun', 'poolWide', 'lockBee', 'thornStep', 'floatHop', 'lockPillar', 'end']),
-  level('berry', 3, 'Buzzy Berries', ['start', 'beeRow', 'frogPond', 'umbrella', 'bigFloat', 'landing', 'lockBee', 'checkpoint', 'thornRun', 'climb', 'lockLedge', 'twinPools', 'lockLow', 'end']),
+
+  // ---- World 2 · Strawberry Fields: the sky world. Open air, floating platforms, one-way ledges, frogs ----
+  // 2-1 teaches one-way ledges and sky hops, with a floor under the first run
+  level('berry', 1, 'Froggy Meadow', ['start', 'onewayUp', 'skyHop', 'rest', 'frog', 'skyHop', 'checkpoint', 'floatHop', 'alcove', 'frogPond', 'lockLedge', 'staircase', 'end']),
+  // 2-2 repeats in the sky: a long run of floating platforms over jam, then frogs below
+  level('berry', 2, 'Jam Jumps', ['start', 'skyHop', 'wand', 'skyRun', 'landing', 'rest', 'checkpoint', 'frogPond', 'jamBridge', 'alcove', 'lockPool', 'lockBee', 'staircase', 'end']),
+  // 2-3 escalates: bees in the sky, the big float, pillars
+  level('berry', 3, 'Buzzy Berries', ['start', 'beeArch', 'skyHop', 'umbrella', 'bigFloat', 'landing', 'checkpoint', 'beeRow', 'pillars', 'lockBee', 'skyRun', 'landing', 'lockPool', 'lockLedge', 'staircase', 'end']),
   level('berry', 4, 'Drizzle Grump', ['start', 'frog', 'lockBee', 'thorns', 'life', 'lockLedge', 'beeGap', 'lockLow', 'checkpoint', 'arena']),
-  // ---- Teacup Town: everything together, longer runs ----
-  level('tea', 1, 'Tea Party Trail', ['start', 'lemon', 'pool4', 'blocks', 'lockLedge', 'thornStep', 'checkpoint', 'frogPond', 'climb', 'lockPool', ['lemonLedge', { l: 'f' }], 'floatHop', 'lockPillar', 'end']),
-  level('tea', 2, 'Sugar Cube Steps', ['start', 'climb', 'thornRun', 'wand', 'beeRow', 'lockBee', 'twinPools', 'checkpoint', 'poolWide', 'lockLow', 'thornStep', 'lockLedge', 'beeGap', 'end']),
-  level('tea', 3, 'Steamy Spouts', ['start', 'frogPond', 'umbrella', 'bigFloat', 'landing', 'lockPool', 'thornRun', 'checkpoint', 'beeRow', 'lockBee', 'twinPools', 'climb', 'lockPillar', 'end']),
+
+  // ---- World 3 · Teacup Town: the hazard world. Thorns with cover, bridges over tea, timing ----
+  // 3-1 teaches thorns: a short run, then hopping between blocks over them
+  level('tea', 1, 'Tea Party Trail', ['start', 'thorns', 'rest', 'thornHop', 'corridor', 'checkpoint', 'thornCorridor', 'alcove', 'lemonPen', 'lockLedge', 'lockPool', 'staircase', 'end']),
+  // 3-2 repeats with bridges: tea pools crossed on one-way bridges with bees above
+  level('tea', 2, 'Sugar Cube Steps', ['start', 'jamBridge', 'rest', 'wand', 'thornHop', 'checkpoint', 'jamBridge', 'lockPool', 'thornCorridor', 'pipes', 'lockLow', 'lockBee', 'staircase', 'end']),
+  // 3-3 escalates: everything, with the big float in the middle
+  level('tea', 3, 'Steamy Spouts', ['start', 'thornCorridor', 'umbrella', 'beeArch', 'bigFloat', 'landing', 'checkpoint', 'thornHop', 'jamBridge', 'lockBee', 'lemonPen', 'alcove', 'lockPool', 'staircase', 'end']),
   level('tea', 4, 'Steamy Storm', ['start', 'lemon', 'lockPool', 'thornStep', 'life', 'lockBee', 'frogPond', 'lockLow', 'checkpoint', 'arena']),
-  // ---- Moonlit Garden: the trickiest ----
-  level('moon', 1, 'Moonbeam Path', ['start', 'beeGap', 'thornRun', 'frogPond', 'lockLedge', 'poolWide', 'checkpoint', 'lemonLedge', 'beeRow', 'lockPool', 'lockBee', 'twinPools', 'end']),
-  level('moon', 2, 'Firefly Falls', ['start', 'wand', 'bigFloat', 'landing', 'lockPillar', 'thornRun', 'beeGap', 'checkpoint', 'frogPond', 'climb', 'lockBee', 'poolWide', 'lockLow', 'end']),
-  level('moon', 3, 'Starlit Steps', ['start', 'beeRow', 'umbrella', 'bigFloat', 'landing', 'lockPool', 'twinPools', 'checkpoint', ['lemon', { l: 'f' }], 'thornRun', 'lockLedge', 'beeGap', 'frogPond', 'lockBee', 'end']),
+
+  // ---- World 4 · Moonlit Garden: the vertical world. Climbs, pillars, drops, with everything learned ----
+  // 4-1 teaches climbing: up a tower, along pillars, down a tower
+  level('moon', 1, 'Moonbeam Path', ['start', 'towerUp', 'rest', 'pillars', 'checkpoint', 'towerDown', 'alcove', 'climb', 'lockLedge', 'lockPillar', 'staircase', 'end']),
+  // 4-2 repeats with enemies on the climb: bees between pillars, frogs below the drop
+  level('moon', 2, 'Firefly Falls', ['start', 'wand', 'towerUp', 'beeArch', 'pillars', 'checkpoint', 'towerDown', 'frogPond', 'lockBee', 'thornHop', 'lockPool', 'lockPillar', 'staircase', 'end']),
+  // 4-3 escalates: the longest climb, the big float, a sky run, then pillars with bees
+  level('moon', 3, 'Starlit Steps', ['start', 'towerUp', 'umbrella', 'skyRun', 'landing', 'checkpoint', 'pillars', 'beeRow', 'towerDown', 'thornCorridor', 'lockBee', 'alcove', 'lockPillar', 'staircase', 'end']),
   level('moon', 4, 'Midnight Thunder', ['start', 'beeGap', 'lockPool', 'thornRun', 'life', 'lockLedge', 'frogPond', 'lockPillar', 'checkpoint', 'arena']),
 ];
 
