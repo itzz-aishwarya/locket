@@ -38,8 +38,8 @@ export const rng = (seed: number) => { let s = (Math.abs(Math.floor(seed)) % 214
 export const stats = (k: KartId) => KARTS[k];
 export const vmaxOf = (k: KartId) => 600 + 20 * (KARTS[k].speed - 3);
 
-/** Grid slot i: two by two behind the line. */
-export const gridSlot = (i: number) => ({ d: -110 - Math.floor(i / 2) * 250, x: (i % 2 ? 1 : -1) * 175 });
+/** Grid slot i: everyone on the same starting line, spread across the road (decision 89: a fair, readable start). */
+export const gridSlot = (i: number) => ({ d: -110, x: [-225, -75, 75, 225][i % 4] });
 
 export function newRacer(id: string, name: string, kart: KartId, look: Look, slot: number, bot: Bot | null, local: boolean, seed: number): Racer {
   const g = gridSlot(slot);

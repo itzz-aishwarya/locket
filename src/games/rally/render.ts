@@ -157,8 +157,10 @@ export function makeRenderer(track: Track, art: TrackArt, items: ItemArt, view: 
     let ns = 0;
     const put = (n: number, pct: number, xw: number, img: Img | null, kart: DrawKart | null, s: number, lift = 0) => {
       if (ns >= pool.length) return;
-      const z = bz[n] + pct * SEG;
-      if (z < NEAR) return;
+      // a kart level with you (the shared starting line, or a rival alongside) sits just in front of the camera instead
+      // of being dropped, so the whole grid shows at the start
+      let z = bz[n] + pct * SEG;
+      if (z < NEAR) { if (!kart || z < NEAR - 60) return; z = NEAR; }
       const sc = P / z, X0 = bx[n] + (bx[n + 1] - bx[n]) * pct, y0 = by[n] > 1e8 ? by[n + 1] : by[n] + (by[n + 1] - by[n]) * pct;
       const o = pool[ns++];
       o.z = z; o.img = img; o.kart = kart; o.x = W / 2 + (X0 + xw - st.camX) * sc; o.y = y0; o.clip = clip[n]; o.lift = lift;
