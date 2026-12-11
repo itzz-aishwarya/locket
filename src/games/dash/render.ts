@@ -1,6 +1,6 @@
 // Draws a Petal Dash frame at art resolution (1 art px = 1 canvas px; the canvas is scaled up crisp by CSS):
 // three parallax layers, the level's still tiles (pre-rendered once per level), then everything that moves.
-import { type Art, CELL, drawSprite, SKY } from './assets';
+import { type Art, CELL, drawSprite, SKY, SKIN } from './assets';
 import { BLOCK, bossFrame, FLOAT, GIFT, GIFT_EMPTY, GROUND, HAZARD, HH, HW, itemY, type Level, LIQUID, LIQUID_TOP, ONEWAY, OY, ROWS, type Run, T, VIEW_H } from './engine';
 import { FW, type HeroFrames } from './hero';
 
@@ -64,9 +64,10 @@ export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number,
     const off = -(Math.floor(cam * sp) % 422);
     for (let x = off; x < vw; x += 422) g.drawImage(art.bg, 0, i * 195, 422, 195, x, top, 422, 195);
   });
-  // the boss arena darkens to a stormy sky
+  // the boss arena tints the sky in the boss's mood
+  const skin = SKIN[lv.def.world];
   if (r.arenaLock && r.boss && r.boss.state !== 'gone') {
-    g.fillStyle = 'rgba(120,100,160,0.3)';
+    g.fillStyle = skin.arena;
     g.fillRect(0, top, vw, VIEW_H);
   }
 
@@ -110,9 +111,9 @@ export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number,
   for (const e of r.enemies) {
     if (!e.alive || !vis(e.x, 16)) continue;
     const flip = e.dir > 0;
-    if (e.kind === 'bee') drawSprite(g, S, 'bee', Math.floor(clock / 0.08) % 2, e.x - 2 - cam, e.y - 2 + oy, flip);
-    else if (e.kind === 'lemon') drawSprite(g, S, 'lemon', Math.floor(clock / 0.2) % 2, e.x - 2 - cam, e.y - 4 + oy, flip);
-    else drawSprite(g, S, 'frog', e.onGround ? e.state : 2, e.x - 2 - cam, e.y - 4 + oy, flip);
+    if (e.kind === 'bee') drawSprite(g, S, skin.flier, Math.floor(clock / 0.08) % 2, e.x - 2 - cam, e.y - 2 + oy, flip);
+    else if (e.kind === 'lemon') drawSprite(g, S, skin.walker, Math.floor(clock / 0.2) % 2, e.x - 2 - cam, e.y - 4 + oy, flip);
+    else drawSprite(g, S, skin.hopper, e.onGround ? e.state : 2, e.x - 2 - cam, e.y - 4 + oy, flip);
   }
 
   const b = r.boss;
@@ -120,11 +121,11 @@ export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number,
     const blink = b.inv > 0 && Math.floor(clock * 16) % 2 === 0;
     if (!blink) {
       if (b.state === 'down') g.globalAlpha = Math.max(0, 1 - b.st / 1.6);
-      drawSprite(g, S, 'boss_big', bossFrame(b), b.x - cam, b.y + oy);
+      drawSprite(g, S, skin.boss, bossFrame(b), b.x - cam, b.y + oy);
       g.globalAlpha = 1;
     }
   }
-  for (const s of r.shots) if (s.alive) drawSprite(g, S, s.kind === 'bolt' ? 'bolt' : 'raindrop', 0, s.x - cam, s.y + oy);
+  for (const s of r.shots) if (s.alive) drawSprite(g, S, s.kind === 'bolt' ? skin.bolt : skin.drop, 0, s.x - cam, s.y + oy);
 
   drawHero(g, r, sc, cam, oy);
 

@@ -10,9 +10,33 @@
    "frames": 3,
    "note": "the same boss drawn bigger for the arena (same frames)"
   },
+  "boss_frog": {
+   "x": 0,
+   "y": 68,
+   "w": 80,
+   "h": 67,
+   "frames": 3,
+   "note": "Strawberry Fields boss: the grumpy frog king, 0-1 idle, 2 hurt"
+  },
+  "boss_teapot": {
+   "x": 0,
+   "y": 136,
+   "w": 80,
+   "h": 67,
+   "frames": 3,
+   "note": "Teacup Town boss: the steaming teapot, 0-1 idle, 2 hurt"
+  },
+  "boss_moon": {
+   "x": 0,
+   "y": 204,
+   "w": 80,
+   "h": 67,
+   "frames": 3,
+   "note": "Moonlit Garden boss: the sleepy moon, 0-1 idle, 2 hurt"
+  },
   "goal": {
    "x": 241,
-   "y": 0,
+   "y": 204,
    "w": 32,
    "h": 48,
    "frames": 2,
@@ -20,7 +44,7 @@
   },
   "boss": {
    "x": 0,
-   "y": 68,
+   "y": 272,
    "w": 48,
    "h": 40,
    "frames": 3,
@@ -28,7 +52,7 @@
   },
   "checkpoint": {
    "x": 145,
-   "y": 68,
+   "y": 272,
    "w": 16,
    "h": 32,
    "frames": 2,
@@ -36,7 +60,7 @@
   },
   "umbrella_open": {
    "x": 178,
-   "y": 68,
+   "y": 272,
    "w": 36,
    "h": 22,
    "frames": 1,
@@ -44,7 +68,7 @@
   },
   "locket": {
    "x": 215,
-   "y": 68,
+   "y": 272,
    "w": 16,
    "h": 16,
    "frames": 4,
@@ -52,7 +76,7 @@
   },
   "locket_empty": {
    "x": 280,
-   "y": 68,
+   "y": 272,
    "w": 16,
    "h": 16,
    "frames": 1,
@@ -60,7 +84,7 @@
   },
   "bee": {
    "x": 0,
-   "y": 109,
+   "y": 313,
    "w": 16,
    "h": 16,
    "frames": 2,
@@ -68,7 +92,7 @@
   },
   "lemon": {
    "x": 33,
-   "y": 109,
+   "y": 313,
    "w": 16,
    "h": 16,
    "frames": 2,
@@ -76,7 +100,7 @@
   },
   "frog": {
    "x": 66,
-   "y": 109,
+   "y": 313,
    "w": 16,
    "h": 16,
    "frames": 3,
@@ -84,7 +108,7 @@
   },
   "puff": {
    "x": 115,
-   "y": 109,
+   "y": 313,
    "w": 16,
    "h": 16,
    "frames": 3,
@@ -92,7 +116,7 @@
   },
   "wand": {
    "x": 164,
-   "y": 109,
+   "y": 313,
    "w": 16,
    "h": 16,
    "frames": 2,
@@ -100,7 +124,7 @@
   },
   "umbrella": {
    "x": 197,
-   "y": 109,
+   "y": 313,
    "w": 16,
    "h": 16,
    "frames": 2,
@@ -108,43 +132,163 @@
   },
   "bolt": {
    "x": 230,
-   "y": 109,
+   "y": 313,
    "w": 10,
    "h": 16,
    "frames": 1,
    "note": "boss lightning"
   },
-  "heart": {
+  "fly": {
    "x": 241,
-   "y": 109,
+   "y": 313,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "Strawberry Fields flier: housefly, wings 2 frames ~80 ms"
+  },
+  "caterpillar": {
+   "x": 274,
+   "y": 313,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "Strawberry Fields walker: caterpillar, inch 2 frames ~200 ms"
+  },
+  "grasshopper": {
+   "x": 0,
+   "y": 330,
+   "w": 16,
+   "h": 16,
+   "frames": 3,
+   "note": "Strawberry Fields hopper: 0 sit, 1 crouch, 2 hop"
+  },
+  "berry": {
+   "x": 49,
+   "y": 330,
+   "w": 10,
+   "h": 16,
+   "frames": 1,
+   "note": "frog king aimed shot"
+  },
+  "steam": {
+   "x": 60,
+   "y": 330,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "Teacup Town flier: steam puff, 2 frames ~80 ms"
+  },
+  "teacup": {
+   "x": 93,
+   "y": 330,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "Teacup Town walker: runaway teacup, waddle 2 frames ~200 ms"
+  },
+  "sugar": {
+   "x": 126,
+   "y": 330,
+   "w": 16,
+   "h": 16,
+   "frames": 3,
+   "note": "Teacup Town hopper: sugar cube, 0 sit, 1 squash, 2 stretch"
+  },
+  "sugar_shot": {
+   "x": 175,
+   "y": 330,
+   "w": 10,
+   "h": 16,
+   "frames": 1,
+   "note": "teapot aimed shot"
+  },
+  "bat": {
+   "x": 186,
+   "y": 330,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "Moonlit Garden flier: bat, wings 2 frames ~80 ms"
+  },
+  "snail": {
+   "x": 219,
+   "y": 330,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "Moonlit Garden walker: snail, 2 frames ~200 ms"
+  },
+  "firefly": {
+   "x": 252,
+   "y": 330,
+   "w": 16,
+   "h": 16,
+   "frames": 3,
+   "note": "Moonlit Garden hopper: firefly, 0 sit, 1 crouch, 2 hop"
+  },
+  "moonbeam": {
+   "x": 301,
+   "y": 330,
+   "w": 10,
+   "h": 16,
+   "frames": 1,
+   "note": "sleepy moon aimed shot"
+  },
+  "heart": {
+   "x": 0,
+   "y": 347,
    "w": 12,
    "h": 12,
    "frames": 4,
    "note": "spin, ~100 ms/frame; frame 3 is the back"
   },
   "sparkle": {
-   "x": 0,
-   "y": 126,
+   "x": 49,
+   "y": 347,
    "w": 8,
    "h": 8,
    "frames": 4,
    "note": "sparkle, 4 frames ~70 ms"
   },
   "dust": {
-   "x": 33,
-   "y": 126,
+   "x": 82,
+   "y": 347,
    "w": 8,
    "h": 8,
    "frames": 3,
    "note": "dust puff on landing / turning, 3 frames ~60 ms"
   },
   "raindrop": {
-   "x": 58,
-   "y": 126,
+   "x": 107,
+   "y": 347,
    "w": 6,
    "h": 8,
    "frames": 1,
    "note": "boss projectile"
+  },
+  "seed": {
+   "x": 114,
+   "y": 347,
+   "w": 6,
+   "h": 8,
+   "frames": 1,
+   "note": "frog king rain"
+  },
+  "teadrop": {
+   "x": 121,
+   "y": 347,
+   "w": 6,
+   "h": 8,
+   "frames": 1,
+   "note": "teapot rain"
+  },
+  "star": {
+   "x": 128,
+   "y": 347,
+   "w": 6,
+   "h": 8,
+   "frames": 1,
+   "note": "sleepy moon rain"
   }
  }
 }

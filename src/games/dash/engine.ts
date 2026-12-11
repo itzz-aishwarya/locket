@@ -1,5 +1,6 @@
 // Petal Dash's rules: a tile level parsed from its text map, the hero's Mario-like physics (acceleration, variable jump,
-// coyote time, jump buffering), enemies, gift blocks, power-ups, checkpoints, the storm-cloud boss and the camera.
+// coyote time, jump buffering), enemies (three roles: a flier, a walker, a hopper; each world draws its own creatures), gift blocks, power-ups,
+// checkpoints, the world boss (same fight, each world's own creature) and the camera.
 // Pure logic (no DOM), stepped at a fixed rate, so it can also be simulated headless to check that levels are playable.
 import type { World } from './assets';
 
@@ -507,7 +508,7 @@ function hitEnemies(r: Run, prevBottom: number, inp: Input) {
   }
 }
 
-// ---------- the storm cloud ----------
+// ---------- the boss (the storm cloud, the frog king, the teapot, the sleepy moon: one fight, four looks) ----------
 const BOSS_BOX = { x: 8, y: 10, w: 64, h: 40 };
 export const BOSS_HOVER_Y = 18, BOSS_DIP_Y = 50; // dipping, its underside stays just above your head on the ground
 
