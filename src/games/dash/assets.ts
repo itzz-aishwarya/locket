@@ -1,29 +1,26 @@
 // Petal Dash art (games/dash/*.py → public/assets/dash_*): sprite frames, tile cells and the image loader.
 // 1 art px = 1 game px; the game renders at art resolution and the canvas is scaled up crisp.
-import { isBoy } from '../../ui/theme';
-
-export type World = 'candy' | 'berry' | 'tea' | 'moon';
-export const WORLDS: World[] = ['candy', 'berry', 'tea', 'moon'];
-export const WORLD_NAMES: Record<World, string> = { candy: 'Candy Clouds', berry: 'Strawberry Fields', tea: 'Teacup Town', moon: 'Moonlit Garden' };
-// Rocket Dash (decision 95): the boy theme plays the same levels in four boy worlds, with stars, coins, a jetpack and a glider
-export const BOY_WORLD: Record<World, string> = { candy: 'sky', berry: 'jungle', tea: 'cove', moon: 'forest' };
-const WORLD_NAMES_BOY: Record<World, string> = { candy: 'Sky Base', berry: 'Jungle', tea: 'Pirate Cove', moon: 'Night Forest' };
-/** The world's art id in this phone's theme (which tile and background sheets to load). */
-export const artWorld = (w: World) => (isBoy() ? BOY_WORLD[w] : w);
-export const worldName = (w: World) => (isBoy() ? WORLD_NAMES_BOY : WORLD_NAMES)[w];
+export type World = 'candy' | 'berry' | 'tea' | 'moon' | 'sky' | 'jungle' | 'cove' | 'forest';
+export const WORLDS: World[] = ['candy', 'berry', 'tea', 'moon', 'sky', 'jungle', 'cove', 'forest'];
+export const WORLD_NAMES: Record<World, string> = {
+  candy: 'Candy Clouds', berry: 'Strawberry Fields', tea: 'Teacup Town', moon: 'Moonlit Garden',
+  sky: 'Sky Base', jungle: 'Jungle', cove: 'Pirate Cove', forest: 'Night Forest',
+};
+export const worldName = (w: World) => WORLD_NAMES[w];
 /** Letterbox / top-of-sky colour per world (the sky layer's top band). */
-export const SKY: Record<World, string> = { candy: '#F4C2D8', berry: '#A9D6F2', tea: '#F8D2CC', moon: '#2E2C63' };
-const SKY_BOY: Record<World, string> = { candy: '#5E9AD6', berry: '#CFEFD9', tea: '#8FC1EA', moon: '#121A3E' };
-export const skyOf = (w: World) => (isBoy() ? SKY_BOY : SKY)[w];
-/** The collectibles, power-ups and markers in this phone's theme: hearts and lockets, or stars and coins. */
-export const pieces = () => (isBoy() ? PIECES_BOY : PIECES_GIRL);
-const PIECES_GIRL = { heart: 'heart', locket: 'locket', locket_empty: 'locket_empty', wand: 'wand', umbrella: 'umbrella', umbrella_open: 'umbrella_open', goal: 'goal', checkpoint: 'checkpoint' } as const;
-const PIECES_BOY = { heart: 'star', locket: 'coin', locket_empty: 'coin_empty', wand: 'jetpack', umbrella: 'glider', umbrella_open: 'glider_open', goal: 'goal_boy', checkpoint: 'checkpoint_boy' } as const;
-export type Pieces = { [K in keyof typeof PIECES_GIRL]: SpriteName };
-/** The words the screens use for them. */
-export const words = () => (isBoy() ? WORDS_BOY : WORDS_GIRL);
-const WORDS_GIRL = { heart: 'heart', hearts: 'hearts', Hearts: 'Hearts', locket: 'locket', lockets: 'lockets', Lockets: 'Lockets', lives: 'life-hearts', out: 'Out of hearts!' };
-const WORDS_BOY = { heart: 'star', hearts: 'stars', Hearts: 'Stars', locket: 'coin', lockets: 'coins', Lockets: 'Coins', lives: 'lives', out: 'Out of lives!' };
+export const SKY: Record<World, string> = {
+  candy: '#F4C2D8', berry: '#A9D6F2', tea: '#F8D2CC', moon: '#2E2C63', sky: '#5E9AD6', jungle: '#CFEFD9', cove: '#8FC1EA', forest: '#121A3E',
+};
+export const skyOf = (w: World) => SKY[w];
+/** Worlds 1-4 collect hearts and lockets with a wand and an umbrella; worlds 5-8 stars and coins with a jetpack and a glider (decision 97). */
+const PIECES_A = { heart: 'heart', locket: 'locket', locket_empty: 'locket_empty', wand: 'wand', umbrella: 'umbrella', umbrella_open: 'umbrella_open', goal: 'goal', checkpoint: 'checkpoint' } as const;
+const PIECES_B = { heart: 'star', locket: 'coin', locket_empty: 'coin_empty', wand: 'jetpack', umbrella: 'glider', umbrella_open: 'glider_open', goal: 'goal_boy', checkpoint: 'checkpoint_boy' } as const;
+export type Pieces = { [K in keyof typeof PIECES_A]: SpriteName };
+export const isStarWorld = (w: World) => w === 'sky' || w === 'jungle' || w === 'cove' || w === 'forest';
+export const piecesOf = (w: World): Pieces => (isStarWorld(w) ? PIECES_B : PIECES_A);
+const WORDS_A = { heart: 'heart', hearts: 'hearts', Hearts: 'Hearts', locket: 'locket', lockets: 'lockets', Lockets: 'Lockets', lives: 'life-hearts', out: 'Out of hearts!' };
+const WORDS_B = { heart: 'star', hearts: 'stars', Hearts: 'Stars', locket: 'coin', lockets: 'coins', Lockets: 'Coins', lives: 'life-hearts', out: 'Out of hearts!' };
+export const wordsOf = (w: World) => (isStarWorld(w) ? WORDS_B : WORDS_A);
 
 /** Sprite frames in dash_sprites.png (dash_sprites.json): frames sit side by side from (x, y), each w × h. */
 export const SPR = {
@@ -85,19 +82,18 @@ export const SHEET: [number, number] = [320, 471]; // dash_sprites.png
 /** Each world's creatures (decision 90): the same three roles everywhere (a flier at jump height, a walker, a hopper),
  *  its boss, the boss's two projectiles, and the tint the sky takes in the boss arena. */
 export type Skin = { flier: SpriteName; walker: SpriteName; hopper: SpriteName; boss: SpriteName; drop: SpriteName; bolt: SpriteName; arena: string };
-export const skinOf = (w: World): Skin => (isBoy() ? SKIN_BOY : SKIN)[w];
-const SKIN_BOY: Record<World, Skin> = {
-  candy: { flier: 'drone', walker: 'robot', hopper: 'springbot', boss: 'boss_big', drop: 'raindrop', bolt: 'bolt', arena: 'rgba(40,50,110,0.35)' },
-  berry: { flier: 'fly', walker: 'caterpillar', hopper: 'grasshopper', boss: 'boss_frog', drop: 'seed', bolt: 'berry', arena: 'rgba(40,90,50,0.3)' },
-  tea: { flier: 'gull', walker: 'crab', hopper: 'fish', boss: 'boss_kraken', drop: 'ink', bolt: 'ink_blob', arena: 'rgba(40,40,100,0.35)' },
-  moon: { flier: 'bat', walker: 'snail', hopper: 'firefly', boss: 'boss_moon', drop: 'star', bolt: 'moonbeam', arena: 'rgba(10,15,50,0.4)' },
-};
 export const SKIN: Record<World, Skin> = {
   candy: { flier: 'bee', walker: 'lemon', hopper: 'frog', boss: 'boss_big', drop: 'raindrop', bolt: 'bolt', arena: 'rgba(120,100,160,0.3)' },
   berry: { flier: 'fly', walker: 'caterpillar', hopper: 'grasshopper', boss: 'boss_frog', drop: 'seed', bolt: 'berry', arena: 'rgba(90,140,80,0.22)' },
   tea: { flier: 'steam', walker: 'teacup', hopper: 'sugar', boss: 'boss_teapot', drop: 'teadrop', bolt: 'sugar_shot', arena: 'rgba(200,140,120,0.22)' },
   moon: { flier: 'bat', walker: 'snail', hopper: 'firefly', boss: 'boss_moon', drop: 'star', bolt: 'moonbeam', arena: 'rgba(40,30,90,0.35)' },
+  sky: { flier: 'drone', walker: 'robot', hopper: 'springbot', boss: 'boss_big', drop: 'raindrop', bolt: 'bolt', arena: 'rgba(40,50,110,0.35)' },
+  jungle: { flier: 'fly', walker: 'caterpillar', hopper: 'grasshopper', boss: 'boss_frog', drop: 'seed', bolt: 'berry', arena: 'rgba(40,90,50,0.3)' },
+  cove: { flier: 'gull', walker: 'crab', hopper: 'fish', boss: 'boss_kraken', drop: 'ink', bolt: 'ink_blob', arena: 'rgba(40,40,100,0.35)' },
+  forest: { flier: 'bat', walker: 'snail', hopper: 'firefly', boss: 'boss_moon', drop: 'star', bolt: 'moonbeam', arena: 'rgba(10,15,50,0.4)' },
 };
+export const skinOf = (w: World): Skin => SKIN[w];
+
 
 /** Tile sheet cells (dash_tiles.json), [column, row] of 16 px. */
 export const CELL = {
@@ -142,8 +138,7 @@ export function loadImage(name: string): Promise<HTMLImageElement> {
 
 export type Art = { sprites: HTMLImageElement; tiles: HTMLImageElement; bg: HTMLImageElement };
 export const loadArt = async (w: World): Promise<Art> => {
-  const a = artWorld(w);
-  const [sprites, tiles, bg] = await Promise.all([loadImage('dash_sprites.png'), loadImage(`dash_tiles_${a}.png`), loadImage(`dash_bg_${a}.png`)]);
+  const [sprites, tiles, bg] = await Promise.all([loadImage('dash_sprites.png'), loadImage(`dash_tiles_${w}.png`), loadImage(`dash_bg_${w}.png`)]);
   return { sprites, tiles, bg };
 };
 

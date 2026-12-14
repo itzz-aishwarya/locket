@@ -1,4 +1,4 @@
-// Petal Dash's 16 levels (4 worlds × 4; the 4th of each world is its boss), authored as text maps.
+// Star Dash's 32 levels (8 worlds × 4; the 4th of each world is its boss), authored as text maps.
 // Each level is a row of hand-made chunks, 12 tiles tall (rows 0–11; the ground's top is row 9, decor stands on row 8).
 //   #  ground (autotiled)       =  floating platform (solid)    -  jump-through platform    B  block
 //   ?  gift: a heart            W  gift: fairy wand             U  gift: umbrella           +  gift: an extra life-heart
@@ -8,7 +8,6 @@
 //   decor: t tuft  o flower  d small  T tall  D big  S signpost  F fence  u bush
 // Chunks are bottom-aligned (missing top rows are empty) and padded on the right (ground and liquid rows continue).
 import type { World } from './assets';
-import { isBoy } from '../../ui/theme';
 import type { LevelDef } from './engine';
 
 function chunk(s: string): string[] {
@@ -505,21 +504,17 @@ function build(pieces: Piece[]): string[] {
   return rows;
 }
 
-const BOSS_NAMES: Record<World, string> = { candy: 'Cranky Cloud', berry: 'Grumpy Frog King', tea: 'Steamy Teapot', moon: 'Sleepy Moon' };
-const BOSS_NAMES_BOY: Record<World, string> = { candy: 'Thunder Cloud', berry: 'Grumpy Frog King', tea: 'The Kraken', moon: 'Sleepy Moon' };
-const BOY_LEVEL_NAMES: Record<string, string> = {
-  'candy-1': 'Launch Pad', 'candy-2': 'Robot Row', 'candy-3': 'Plasma Pools', 'candy-4': 'Thunder Cloud',
-  'berry-1': 'Vine Valley', 'berry-2': 'Swamp Hops', 'berry-3': 'Fly Trap', 'berry-4': 'Grumpy Frog King',
-  'tea-1': 'Shipwreck Shore', 'tea-2': 'Rope Bridge Run', 'tea-3': 'Urchin Rocks', 'tea-4': 'The Kraken',
-  'moon-1': 'Moonlit Trail', 'moon-2': 'Firefly Hollow', 'moon-3': 'Starlit Climb', 'moon-4': 'Sleepy Moon',
+/** Each world's boss: one fight (engine.ts), eight looks and names; the later worlds take more hits. */
+const BOSS: Record<World, { name: string; hp: number }> = {
+  candy: { name: 'Cranky Cloud', hp: 3 }, berry: { name: 'Grumpy Frog King', hp: 3 }, tea: { name: 'Steamy Teapot', hp: 4 }, moon: { name: 'Sleepy Moon', hp: 4 },
+  sky: { name: 'Thunder Cloud', hp: 4 }, jungle: { name: 'Swamp King', hp: 4 }, cove: { name: 'The Kraken', hp: 5 }, forest: { name: 'Night Moon', hp: 5 },
 };
-/** The level's and its boss's names in this phone's theme (decision 95); the level itself is the same. */
-export const levelName = (l: LevelDef) => (isBoy() ? BOY_LEVEL_NAMES[l.id] ?? l.name : l.name);
-export const bossName = (l: LevelDef) => (isBoy() ? BOSS_NAMES_BOY[l.world] : BOSS_NAMES[l.world]);
+export const levelName = (l: LevelDef) => l.name;
+export const bossName = (l: LevelDef) => l.boss?.name ?? '';
 
 function level(world: World, n: number, name: string, pieces: Piece[], par?: number): LevelDef {
   const map = build(pieces);
-  const boss = n === 4 ? { name: BOSS_NAMES[world], hp: world === 'candy' || world === 'berry' ? 3 : 4 } : undefined;
+  const boss = n === 4 ? { ...BOSS[world] } : undefined;
   // par: a brisk run through the level (about 1.5 tiles a second slower than flat out), or the fight for a boss
   const p = par ?? Math.round(map[0].length / 5.2) + (boss ? 30 : 6);
   return { id: `${world}-${n}`, world, name, par: p, map, boss };
@@ -561,6 +556,30 @@ export const LEVELS: LevelDef[] = [
   // 4-3 escalates: the longest climb, the big float, a sky run, then pillars with bees
   level('moon', 3, 'Starlit Steps', ['start', 'towerUp', 'umbrella', 'skyRun', 'landing', 'checkpoint', 'pillars', 'beeRow', 'towerDown', 'thornCorridor', 'lockBee', 'alcove', 'lockPillar', 'staircase', 'end']),
   level('moon', 4, 'Sleepy Moon', ['start', 'beeGap', 'lockPool', 'thornRun', 'life', 'lockLedge', 'frogPond', 'lockPillar', 'checkpoint', 'arena']),
+
+  // ---- World 5 · Sky Base: the ground world again, faster. Robots in pens and on ledges, drones over the gaps ----
+  level('sky', 1, 'Launch Pad', ['start', 'pipes', 'lemon', 'rest', 'corridor', 'gap3', 'lemonPen', 'checkpoint', 'beeArch', 'gap4', 'alcove', 'lockLow', 'lemonLedge', 'lockLedge', 'staircase', 'end']),
+  level('sky', 2, 'Robot Row', ['start', 'lemonPen', 'corridor', 'wand', 'lemonLedge', 'pipes', 'checkpoint', 'beeRow', 'lemonPen', 'alcove', 'lockPillar', 'gap4', 'lockLedge', 'staircase', 'end']),
+  level('sky', 3, 'Plasma Pools', ['start', 'pool4', 'beeArch', 'umbrella', 'twinPools', 'lemonPen', 'checkpoint', 'poolWide', 'lockPool', 'beeGap', 'corridor', 'lockLow', 'lockLedge', 'staircase', 'end']),
+  level('sky', 4, 'Thunder Cloud', ['start', 'lemonPen', 'lockLedge', 'life', 'lockLow', 'beeGap', 'lockPillar', 'checkpoint', 'arena']),
+
+  // ---- World 6 · Jungle: the sky world again, with more air. Vines, floats and frogs below ----
+  level('jungle', 1, 'Vine Valley', ['start', 'onewayUp', 'skyHop', 'frog', 'floatHop', 'rest', 'checkpoint', 'skyRun', 'landing', 'frogPond', 'lockLedge', 'skyHop', 'lockBee', 'staircase', 'end']),
+  level('jungle', 2, 'Swamp Hops', ['start', 'skyHop', 'wand', 'bigFloat', 'landing', 'frogPond', 'checkpoint', 'jamBridge', 'beeArch', 'skyRun', 'landing', 'lockPool', 'alcove', 'lockBee', 'staircase', 'end']),
+  level('jungle', 3, 'Fly Trap', ['start', 'beeArch', 'skyHop', 'umbrella', 'beeRow', 'pillars', 'checkpoint', 'skyRun', 'landing', 'frogPond', 'beeGap', 'lockBee', 'lockPool', 'lockLedge', 'staircase', 'end']),
+  level('jungle', 4, 'Swamp King', ['start', 'frog', 'lockBee', 'thorns', 'life', 'beeRow', 'lockLedge', 'frogPond', 'lockLow', 'checkpoint', 'arena']),
+
+  // ---- World 7 · Pirate Cove: the hazard world again. Urchins, rope bridges, crabs between ----
+  level('cove', 1, 'Shipwreck Shore', ['start', 'thorns', 'thornHop', 'rest', 'jamBridge', 'thornCorridor', 'checkpoint', 'lemonPen', 'thornHop', 'lockPool', 'alcove', 'lockLedge', 'staircase', 'end']),
+  level('cove', 2, 'Rope Bridge Run', ['start', 'jamBridge', 'wand', 'thornRun', 'jamBridge', 'checkpoint', 'thornCorridor', 'beeArch', 'lockPool', 'pipes', 'thornHop', 'lockBee', 'lockLow', 'staircase', 'end']),
+  level('cove', 3, 'Urchin Rocks', ['start', 'thornCorridor', 'umbrella', 'bigFloat', 'landing', 'thornRun', 'checkpoint', 'beeRow', 'jamBridge', 'thornStep', 'lockBee', 'lemonPen', 'lockPool', 'lockLedge', 'staircase', 'end']),
+  level('cove', 4, 'The Kraken', ['start', 'thornStep', 'lockPool', 'lemon', 'life', 'lockBee', 'thornRun', 'frogPond', 'lockLow', 'checkpoint', 'arena']),
+
+  // ---- World 8 · Night Forest: the vertical world again, the longest climbs with everything learned ----
+  level('forest', 1, 'Moonlit Trail', ['start', 'towerUp', 'pillars', 'rest', 'towerDown', 'climb', 'checkpoint', 'towerUp', 'beeArch', 'pillars', 'lockPillar', 'alcove', 'lockLedge', 'staircase', 'end']),
+  level('forest', 2, 'Firefly Hollow', ['start', 'wand', 'towerUp', 'beeRow', 'pillars', 'towerDown', 'checkpoint', 'frogPond', 'thornHop', 'towerUp', 'lockBee', 'lockPool', 'lockPillar', 'staircase', 'end']),
+  level('forest', 3, 'Starlit Climb', ['start', 'towerUp', 'umbrella', 'skyRun', 'landing', 'pillars', 'checkpoint', 'beeRow', 'towerDown', 'thornCorridor', 'towerUp', 'lockBee', 'alcove', 'lockPillar', 'staircase', 'end']),
+  level('forest', 4, 'Night Moon', ['start', 'beeGap', 'lockPool', 'thornRun', 'life', 'towerUp', 'pillars', 'lockLedge', 'frogPond', 'lockPillar', 'checkpoint', 'arena']),
 ];
 
 export const levelIndex = (id: string) => LEVELS.findIndex((l) => l.id === id);

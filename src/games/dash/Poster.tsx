@@ -49,7 +49,7 @@ export function Poster() {
     g.drawImage(hero.jump, 0, 0);
   }, [hero]);
   return (
-    <div role="img" aria-label={boy ? 'Rocket Dash: you leap past an arc of stars at Sky Base' : 'Petal Dash: you leap past a rainbow of hearts in Candy Clouds'} style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden', background: boy ? '#5E9AD6' : '#F4C2D8' }}>
+    <div role="img" aria-label={boy ? 'Star Dash: you leap past an arc of stars at Sky Base' : 'Star Dash: you leap past a rainbow of hearts in Candy Clouds'} style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden', background: boy ? '#5E9AD6' : '#F4C2D8' }}>
       <style>{CSS}</style>
       <img src={asset(boy ? 'dash_poster_bg_boy.png' : 'dash_poster_bg.png')} alt="" style={{ position: 'absolute', inset: 0, width: '350px', height: '200px', imageRendering: 'pixelated' }} />
       {([[96, 36], [110, 27], [124, 23], [138, 27], [152, 36]] as const).map(([x, y], i) => (

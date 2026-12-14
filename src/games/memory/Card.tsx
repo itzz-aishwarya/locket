@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Look } from '../../avatar/catalog';
 import { Avatar } from '../../avatar/Avatar';
 import { PixelIcon } from '../../ui/icons';
-import { backIcon, PAL, pictures } from './pictures';
+import { ALL_PICTURES, PAL, STAR_BACK } from './pictures';
 
 export const FLIP_MS = 260;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,8 +38,7 @@ export function Picture({ id, size, faces }: { id: string; size: number; faces?:
     const look = faces?.get(id.slice(2))?.look;
     return <span aria-hidden="true" style={{ width: `${size}px`, height: `${size}px`, display: 'block', overflow: 'hidden', background: 'var(--pink-light)', boxShadow: 'var(--ring-2)' }}>{look && <Avatar look={look} width={size} height={size} viewBox="6 2 22 22" />}</span>;
   }
-  const set = pictures();
-  const grid = set[id] ?? set[Object.keys(set)[0]];
+  const grid = ALL_PICTURES[id] ?? ALL_PICTURES.heart;
   return <PixelIcon grid={grid} colours={PAL} px={Math.max(1, Math.floor(size / 12))} />;
 }
 
@@ -51,7 +50,7 @@ export function Back({ w, h }: { w: number; h: number }) {
     <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: BACK, boxShadow: `inset 0 0 0 4px var(--ink), inset 0 0 0 7px ${'#FFD3E1'}, inset 0 -11px 0 0 ${'#E57FA3'}` }}>
       <span style={{ position: 'absolute', left: '11px', top: '11px', width: '4px', height: '4px', background: 'var(--pink-pale)' }} />
       <span style={{ position: 'absolute', right: '11px', bottom: '15px', width: '4px', height: '4px', background: 'var(--pink-pale)' }} />
-      <span style={{ marginTop: `-${Math.round(h * 0.04)}px` }}><PixelIcon grid={backIcon()} colours={PAL} px={px} /></span>
+      <span style={{ marginTop: `-${Math.round(h * 0.04)}px` }}><PixelIcon grid={STAR_BACK} colours={PAL} px={px} /></span>
     </span>
   );
 }

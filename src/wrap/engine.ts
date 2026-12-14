@@ -5,8 +5,6 @@ import LEVELS from './levels.json';
 import WORLDS_JSON from './worlds.json';
 
 export type Puzzle = { id: string; name: string; rows: string[]; par: number };
-import { isBoy } from '../ui/theme';
-
 export type Dir = 'u' | 'd' | 'l' | 'r';
 export const STEP: Record<Dir, [number, number]> = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
 
@@ -14,17 +12,18 @@ export const STEP: Record<Dir, [number, number]> = { u: [0, -1], d: [0, 1], l: [
 export const WORLD1: Puzzle[] = (LEVELS as Omit<Puzzle, 'id'>[]).map((l, i) => ({ ...l, id: `1-${i + 1}` }));
 /** The worlds; 2–5 come from games/shove/gen_worlds.py. A world opens when you finish the one before it. */
 export type World = { n: number; name: string; levels: Puzzle[]; colour: string; thing: string };
-const COLOURS = ['#FCDCE6', '#FFE6A1', '#C3E8D2', '#C7E3F7', '#CBB4EE'];
+const COLOURS = ['#FCDCE6', '#FFE6A1', '#C3E8D2', '#C7E3F7', '#CBB4EE', '#D8E3EE', '#E3BE8E', '#B9E58A', '#C5D3E0', '#C9D8EE'];
 // what each world pushes onto its hearts (the art is in games/shove/gen_items.py)
-const THINGS = ['gift', 'treat', 'flower pot', 'toy', 'treasure'];
-// the boy theme (decision 96): the same puzzles as Cargo Crew, crates onto X marks in five boy worlds
-const BOY_WORLD_NAMES = ['Cargo Bay', 'Pirate Hold', 'Jungle Camp', 'Robot Factory', 'Space Dock'];
-export const gameName = () => (isBoy() ? 'Cargo Crew' : 'Wrap It Up!');
-export const worldName = (w: World) => (isBoy() ? BOY_WORLD_NAMES[w.n - 1] : w.name);
-export const thingName = (w: World) => (isBoy() ? 'crate' : w.thing);
-export const dailyName = () => (isBoy() ? 'Daily crate' : 'Daily gift');
-/** The words the screens use: the thing you push and the spot it goes on. */
-export const words = () => (isBoy() ? { thing: 'crate', things: 'crates', spot: 'an X', done: 'loaded', Done: 'Loaded' } : { thing: 'gift', things: 'gifts', spot: 'a heart', done: 'wrapped', Done: 'Wrapped' });
+const THINGS = ['gift', 'treat', 'flower pot', 'toy', 'treasure', 'crate', 'barrel', 'supply crate', 'part', 'cargo pod'];
+// worlds 1-5 push gifts and such onto hearts, worlds 6-10 crates onto X marks (decision 97); the Daily is World 1's gift
+export const gameName = () => 'Push It!';
+export const worldName = (w: World) => w.name;
+export const thingName = (w: World) => w.thing;
+export const dailyName = () => 'Daily gift';
+export const isCrateWorld = (n: number) => n > 5;
+/** The words the screens use for a world: the thing you push and the spot it goes on. */
+export const wordsFor = (n: number) => (isCrateWorld(n) ? { thing: 'crate', things: 'crates', spot: 'an X', done: 'loaded', Done: 'Loaded' } : { thing: 'gift', things: 'gifts', spot: 'a heart', done: 'wrapped', Done: 'Wrapped' });
+export const words = () => wordsFor(1);
 export const WORLDS: World[] = [
   { n: 1, name: 'Gift shop', levels: WORLD1, colour: COLOURS[0], thing: THINGS[0] },
   ...(WORLDS_JSON as { name: string; levels: Omit<Puzzle, 'id'>[] }[]).map((w, i) => ({

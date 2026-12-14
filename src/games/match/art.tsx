@@ -1,7 +1,6 @@
 // Pastel Match's sweets: 12 × 12 pixel grids drawn as crisp SVG (one character per colour, '.' is empty). Six kinds,
 // each its own shape and colour, plus the rainbow sweet; a striped sweet is its kind with white bands and side arrows.
 import type { Special } from './engine';
-import { isBoy } from '../../ui/theme';
 
 const INK = 'var(--ink)';
 type Art = { name: string; grid: string[]; colours: Record<string, string> };
@@ -55,8 +54,9 @@ export const GEMS: Art[] = [
 ];
 export const BOULDER: Art = { name: 'boulder', grid: ['............', '....XXXX....', '..XXAAAAXX..', '.XAAABAAAAX.', 'XAAAAAAABADX', 'XABAAAAAAADX', 'XAAAABAAADDX', 'XAAAAAAADDDX', '.XAABAADDDX.', '..XXADDDXX..', '....XXXX....', '............'],
   colours: { X: INK, A: '#A9B8CC', D: '#7F8FB0', B: '#55658A' } };
-/** This phone's set: sweets, or gems in the boy theme. */
-export const sweets = () => (isBoy() ? GEMS : SWEETS);
+/** A board's piece set (decision 97): worlds 1-4 and even-day Dailies play sweets, worlds 5-8 and odd days gems. */
+export type SetId = 'sweets' | 'gems';
+export const setArt = (set: SetId) => (set === 'gems' ? GEMS : SWEETS);
 export const RAINBOW_ART: Art = {
   name: 'rainbow sweet',
   grid: ['....XXXX....', '..XXPPPPXX..', '.XPWPPPPPPX.', '.XYYYYYYYYX.', 'XYYYYYYYYYYX', 'XMMMMMMMMMMX', 'XMMMMMMMMMMX', 'XBBBBBBBBBBX', '.XBBBBBBBBX.', '.XVVVVVVVVX.', '..XXVVVVXX..', '....XXXX....'],
@@ -71,8 +71,8 @@ const pathOf = (grid: string[], ch: string) =>
 const striped = (grid: string[]) => grid.map((row, y) => (STRIPE_ROWS.has(y) ? row.replace(/[^.X]/g, 'S') : row));
 
 /** One sweet at `size` px (a multiple of 12 keeps it crisp). */
-export function Sweet({ k, sp = 'none', size = 48 }: { k: number; sp?: Special; size?: number }) {
-  const set = sweets();
+export function Sweet({ k, sp = 'none', size = 48, set: setId = 'sweets' }: { k: number; sp?: Special; size?: number; set?: SetId }) {
+  const set = setArt(setId);
   const art = sp === 'rainbow' || k < 0 ? RAINBOW_ART : set[k] ?? set[0]; // a spent rainbow keeps its kind (-1)
   const grid = sp === 'stripe' && k >= 0 ? striped(art.grid) : art.grid;
   const colours = sp === 'stripe' ? { ...art.colours, S: '#FFFFFF' } : art.colours;

@@ -1,5 +1,6 @@
 // Solo: turn two cards over; a pair stays up with a sparkle, otherwise both turn back. Fewest moves (and time) wins stars;
 // the best per board size goes to the circle's scores (src/games/scores.ts).
+import type { PictureSet } from './pictures';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { play } from '../../lib/sound';
 import { useCloud } from '../../state/cloud';
@@ -13,11 +14,11 @@ import { Grid } from './Grid';
 
 const MISS_MS = 800;
 
-export function Solo({ size, withFaces, onBack, onBoard }: { size: SizeId; withFaces: boolean; onBack: () => void; onBoard: () => void }) {
+export function Solo({ size, set, onBack, onBoard }: { size: SizeId; set: PictureSet; onBack: () => void; onBoard: () => void }) {
   const cloud = useCloud();
   const faces = useMemo(() => new Map(cloud.members.map((m) => [m.user_id, m])), [cloud.members]);
   const [game, setGame] = useState(0);
-  const deck = useMemo(() => deal(size, withFaces ? cloud.members.map((m) => m.user_id) : []), [game]);
+  const deck = useMemo(() => deal(size, set === 'faces' ? cloud.members.map((m) => m.user_id) : [], set), [game]);
   const [up, setUp] = useState<number[]>([]);
   const [found, setFound] = useState<boolean[]>(() => Array(size).fill(false));
   const [moves, setMoves] = useState(0);

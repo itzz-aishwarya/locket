@@ -7,8 +7,7 @@ import { play } from '../../lib/sound';
 import { useCloud } from '../../state/cloud';
 import { useProfile } from '../../state/profile';
 import { loadScores, type ScoreRow } from '../scores';
-import { asset, pieces, words, worldName } from './assets';
-import { isBoy } from '../../ui/theme';
+import { asset, piecesOf, wordsOf, worldName } from './assets';
 import type { Layout } from './Game';
 import { LEVELS, levelName } from './levels';
 import { current, fmtTime, GAME_ID, type Save, totalLockets, totalStars, unlocked } from './progress';
@@ -16,8 +15,10 @@ import { Btn, BUTTER, Chip, CREAM, ICON, INK, PINK, PINK_D, PINK_L, Px, raised, 
 import { themeHex } from '../../ui/theme';
 
 // the level nodes on the map (the same list as games/dash/gen_dash_extra.py NODES)
-const NODES: [number, number][] = [[30, 128], [52, 116], [74, 132], [98, 118], [130, 118], [150, 134], [172, 122], [196, 114],
+const PAGE_NODES: [number, number][] = [[30, 128], [52, 116], [74, 132], [98, 118], [130, 118], [150, 134], [172, 122], [196, 114],
   [228, 112], [250, 126], [274, 116], [296, 112], [330, 122], [352, 136], [376, 126], [400, 116]];
+// the map has two pages (decision 97): worlds 1-4, then 5-8 another 422 px along the same picture
+const NODES: [number, number][] = [...PAGE_NODES, ...PAGE_NODES.map(([x, y]) => [x + 422, y] as [number, number])];
 
 /** A pixel ellipse with a 2-px ink ring and a darker bottom (F face, S shade, K ink). */
 function blob(w: number, h: number) {
@@ -35,18 +36,23 @@ export function MapScreen({ L, save, onPlay, onExit }: { L: Layout; save: Save; 
   const [board, setBoard] = useState(false);
   const [shake, setShake] = useState<{ i: number; n: number } | null>(null);
   const { vw, vh, s, pad } = L;
-  const ox = Math.round((vw - 422) / 2), oy = Math.round((vh - 195) / 2);
   const here = current(save);
+  const [page, setPage] = useState(here >= 16 ? 1 : 0);
+  const ox = Math.round((vw - 422) / 2) - page * 422, oy = Math.round((vh - 195) / 2);
   const tap = (i: number) => {
     if (!unlocked(save, i)) { play('bump'); setShake((o) => ({ i, n: (o?.n ?? 0) + 1 })); return; }
     onPlay(i);
   };
   return (
-    <div style={{ position: 'absolute', inset: 0, background: isBoy() ? '#5E9AD6' : '#C7E3F7' }}>
+    <div style={{ position: 'absolute', inset: 0, background: '#C7E3F7' }}>
       <div style={{ position: 'absolute', left: 0, top: 0, width: `${vw}px`, height: `${vh}px`, transform: `scale(${s})`, transformOrigin: '0 0' }}>
-        <img src={asset(isBoy() ? 'dash_map_boy.png' : 'dash_map.png')} alt="" draggable={false} style={{ position: 'absolute', left: `${ox}px`, top: `${oy}px`, width: '422px', height: '195px', imageRendering: 'pixelated' }} />
+        <img src={asset('dash_map.png')} alt="" draggable={false} style={{ position: 'absolute', left: `${ox}px`, top: `${oy}px`, width: '844px', height: '195px', imageRendering: 'pixelated' }} />
+        {/* page turns */}
+        {page > 0 && <Btn label="Worlds 1 to 4" onClick={() => { play('tap'); setPage(0); }} style={{ position: 'absolute', left: `${pad.l}px`, top: `${Math.round(vh / 2) - 8}px`, width: '16px', height: '16px', pointerEvents: 'auto' }}><Px grid={ICON.back} /></Btn>}
+        {page < 1 && <Btn label="Worlds 5 to 8" onClick={() => { play('tap'); setPage(1); }} style={{ position: 'absolute', right: `${pad.r}px`, top: `${Math.round(vh / 2) - 8}px`, width: '16px', height: '16px', pointerEvents: 'auto' }}><Px grid={ICON.back} style={{ transform: 'scaleX(-1)' }} /></Btn>}
         {LEVELS.map((l, i) => {
           const [x, y] = NODES[i], boss = i % 4 === 3, open = unlocked(save, i), done = save.levels[l.id];
+          if (Math.floor(i / 16) !== page) return null;
           const face = done ? PINK : open ? BUTTER : '#EFE8F0';
           const grid = boss ? BOSS : NODE, w = grid[0].length, h = grid.length;
           const label = `${worldName(l.world)} ${(i % 4) + 1}: ${levelName(l)}${done ? `, ${done.stars} of 3 stars, best ${fmtTime(done.time)}` : open ? '' : ', locked'}`;
@@ -77,11 +83,11 @@ export function MapScreen({ L, save, onPlay, onExit }: { L: Layout; save: Save; 
         {/* header */}
         <Btn label="Back to Games" onClick={onExit} style={{ position: 'absolute', left: `${pad.l}px`, top: `${pad.t}px`, width: '16px', height: '16px' }}><Px grid={ICON.back} /></Btn>
         <div style={{ position: 'absolute', left: 0, right: 0, top: `${pad.t}px`, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
-          <Chip face={PINK} style={{ height: '16px', padding: '0 8px', boxShadow: `${raised()}, inset 0 -2px 0 0 ${PINK_D}` }}><h1 class="db-t" style={{ margin: 0, fontSize: '11px', lineHeight: '12px', letterSpacing: '.6px' }}>{isBoy() ? 'Rocket Dash' : 'Petal Dash'}</h1></Chip>
+          <Chip face={PINK} style={{ height: '16px', padding: '0 8px', boxShadow: `${raised()}, inset 0 -2px 0 0 ${PINK_D}` }}><h1 class="db-t" style={{ margin: 0, fontSize: '11px', lineHeight: '12px', letterSpacing: '.6px' }}>Star Dash</h1></Chip>
         </div>
         <div style={{ position: 'absolute', right: `${pad.r}px`, top: `${pad.t}px`, display: 'flex', gap: '8px' }}>
-          <Chip label={`${totalLockets(save)} ${words().lockets}`} style={{ height: '16px', paddingLeft: '0' }}><Sprite name={pieces().locket} /><span class="db-t" style={{ fontSize: '10px' }}>{totalLockets(save)}</span></Chip>
-          <Chip label={`${save.hearts} ${words().hearts}`} style={{ height: '16px' }}><Sprite name={pieces().heart} /><span class="db-t" style={{ fontSize: '10px' }}>×{save.hearts}</span></Chip>
+          <Chip label={`${totalLockets(save)} ${wordsOf(LEVELS[here].world).lockets}`} style={{ height: '16px', paddingLeft: '0' }}><Sprite name={piecesOf(LEVELS[here].world).locket} /><span class="db-t" style={{ fontSize: '10px' }}>{totalLockets(save)}</span></Chip>
+          <Chip label={`${save.hearts} ${wordsOf(LEVELS[here].world).hearts}`} style={{ height: '16px' }}><Sprite name={piecesOf(LEVELS[here].world).heart} /><span class="db-t" style={{ fontSize: '10px' }}>×{save.hearts}</span></Chip>
           <Btn label="Leaderboard" onClick={() => { play('tap'); setBoard(true); }} style={{ width: '16px', height: '16px', background: BUTTER }}><Px grid={ICON.trophy} /></Btn>
         </div>
         {board && <Board save={save} vh={vh} onClose={() => setBoard(false)} />}

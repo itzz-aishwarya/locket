@@ -56,7 +56,7 @@ export function Race({ setup, live, onExit, onAgain }: { setup: RaceSetup; live:
   // the art: sky, props, items and every racer's kart with their own driver
   useEffect(() => {
     let alive = true;
-    Promise.all([loadTrack(setup.track), loadItems(), loadKartSheet()]).then(([art, items, sheet]) => {
+    Promise.all([loadTrack(setup.track), loadItems(setup.track), loadKartSheet()]).then(([art, items, sheet]) => {
       if (!alive) return;
       const karts = new Map(setup.entrants.map((e) => [e.id, kartArt(sheet, e.kart, e.look)]));
       for (const p of Object.values(art.props)) prewarm(p, 2);
@@ -173,7 +173,7 @@ export function Race({ setup, live, onExit, onAgain }: { setup: RaceSetup; live:
           else if (ev.e === 'peelHit' && lv) lv.api.hit(ev.key);
           else if (ev.e === 'finish' && lv) { const r = w.racers.find((q) => q.id === ev.id); if (r?.finishMs != null) lv.api.finish(ev.id, Math.round(r.finishMs)); }
           if (!mine) continue;
-          if (ev.e === 'pickup') { play('coins'); const it = w.racers.find((q) => q.id === setup.meId)?.item; if (it && ev.id === setup.meId) say(`${itemName(it)}! Press ITEM`); }
+          if (ev.e === 'pickup') { play('coins'); const it = w.racers.find((q) => q.id === setup.meId)?.item; if (it && ev.id === setup.meId) say(`${itemName(setup.track, it)}! Press ITEM`); }
           else if (ev.e === 'boost') play('gift');
           else if (ev.e === 'shield') play('water');
           else if (ev.e === 'driftBoost') play('wrap');
@@ -294,7 +294,7 @@ export function Race({ setup, live, onExit, onAgain }: { setup: RaceSetup; live:
             <div style={{ ...panel(false), width: '76px', height: '44px', ...centreCol }}><span style={hudLabel}>LAP</span><b style={hudValue}>{hud.lap}/{LAPS}</b></div>
             <div style={{ ...panel(false), width: '82px', height: '44px', ...centreCol }}><span style={hudLabel}>TIME</span><b style={hudValue} ref={timeEl}>0:00.0</b></div>
           </div>
-          <div aria-label={hud.item ? `Item: ${itemName(hud.item)}` : 'No item'} role="status" style={{ ...panel(false), position: 'absolute', right: '16px', top: '46px', width: '60px', height: '60px', display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+          <div aria-label={hud.item ? `Item: ${itemName(setup.track, hud.item)}` : 'No item'} role="status" style={{ ...panel(false), position: 'absolute', right: '16px', top: '46px', width: '60px', height: '60px', display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
             <span style={{ width: '48px', height: '48px', background: BG, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{hud.item && <span key={hud.item} class="rl-pop"><ItemIcon name={ITEM_ICON[hud.item]} /></span>}</span>
           </div>
           {/* progress to the finish, with everyone's faces */}

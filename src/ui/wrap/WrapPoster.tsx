@@ -55,7 +55,7 @@ export function WrapPoster({ width = 350, height = 200, still: fixed = false, ti
   const burst = done && t < PUSH_TO + 1400;
 
   return (
-    <div role="img" aria-label={isBoy() ? 'Cargo Crew: you push a crate onto an X mark in a cargo bay' : 'Wrap It Up!: you push a gift box onto a heart in a pink gift shop'} style={{ position: 'relative', width: `${width}px`, height: `${height}px`, overflow: 'hidden', background: `url(${asset(isBoy() ? 'wrap_poster_bg_boy.png' : 'wrap_poster_bg.png')}) 0 0 / 350px 200px no-repeat`, imageRendering: 'pixelated' }}>
+    <div role="img" aria-label={isBoy() ? 'Push It!: you push a crate onto an X mark in a cargo bay' : 'Push It!: you push a gift box onto a heart in a gift shop'} style={{ position: 'relative', width: `${width}px`, height: `${height}px`, overflow: 'hidden', background: `url(${asset(isBoy() ? 'wrap_poster_bg_boy.png' : 'wrap_poster_bg.png')}) 0 0 / 350px 200px no-repeat`, imageRendering: 'pixelated' }}>
       {(isBoy() ? [Star, Star, Star] : [Heart, Heart, Heart]).map((Bob, i) => <Bob key={i} left={[96, 200, 170][i]} top={[58, 22, 70][i]} d={[0, 0.9, 1.6][i]} />)}
       <Sparkle left={262} top={44} d={0.2} />
       <Sparkle left={330} top={92} d={1.1} />

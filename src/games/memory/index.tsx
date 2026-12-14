@@ -1,5 +1,4 @@
-import { isBoy } from '../../ui/theme';
-import { gameName } from './pictures';
+import { gameName, type PictureSet } from './pictures';
 // Memory Locket: a cosy pixel pairs game. Solo on three board sizes (fewest moves wins stars and a place on the circle's
 // board), or a live duel with a friend in the circle (live.ts). The menu lists the duels waiting for a second player.
 import { useState } from 'preact/hooks';
@@ -20,14 +19,14 @@ import { Leaderboard } from './Leaderboard';
 import { MemoryPoster } from './Poster';
 import { Solo } from './Solo';
 
-export const META = { id: 'memory', name: 'Memory Locket', boyName: 'Memory Vault', tagline: 'Find the pairs, alone or in a duel', boyTagline: 'Crack the pairs, alone or in a duel' };
+export const META = { id: 'memory', name: 'Pair Up', tagline: 'Find the pairs, alone or in a duel' };
 
 /** The game's poster on its Games card (350 × 200). */
 export function Poster() {
   return <><CardStyles /><MemoryPoster /></>;
 }
 
-type View = { v: 'menu' } | { v: 'solo'; size: SizeId; faces: boolean } | { v: 'duel'; room: string; host: boolean };
+type View = { v: 'menu' } | { v: 'solo'; size: SizeId; set: PictureSet } | { v: 'duel'; room: string; host: boolean };
 
 /** The game, full screen; Back returns to the Games tab. */
 export function Game({ onExit }: { onExit: () => void }) {
@@ -41,8 +40,8 @@ export function Game({ onExit }: { onExit: () => void }) {
       <CardStyles />
       <div class="col" style={{ top: 'var(--top-shift, 0px)', bottom: 0, display: 'flex', flexDirection: 'column', paddingTop: '44px', paddingBottom: '22px', boxSizing: 'border-box' }}>
         {view.v === 'menu' && <Menu onExit={onExit} onBoard={() => setBoard(16)} say={say}
-          onSolo={(size, faces) => setView({ v: 'solo', size, faces })} onDuel={(room, host) => setView({ v: 'duel', room, host })} />}
-        {view.v === 'solo' && <Solo key={`${view.size}${view.faces}`} size={view.size} withFaces={view.faces} onBack={menu} onBoard={() => setBoard(view.size)} />}
+          onSolo={(size, set) => setView({ v: 'solo', size, set })} onDuel={(room, host) => setView({ v: 'duel', room, host })} />}
+        {view.v === 'solo' && <Solo key={`${view.size}${view.set}`} size={view.size} set={view.set} onBack={menu} onBoard={() => setBoard(view.size)} />}
         {view.v === 'duel' && <DuelScreen key={view.room} room={view.room} host={view.host} size={16} onExit={menu} say={say} />}
         {board && <Leaderboard start={board} onClose={() => setBoard(null)} />}
       </div>
@@ -52,17 +51,19 @@ export function Game({ onExit }: { onExit: () => void }) {
 }
 
 const FACES_KEY = 'locket.memory.faces';
-const loadFaces = () => { try { return localStorage.getItem(FACES_KEY) === '1'; } catch { return false; } };
+const SET_KEY = 'locket.memory.set';
+const SET_LABEL: Record<PictureSet, string> = { cute: 'Cute things', cool: 'Cool things', faces: "Friends' faces" };
+const loadSet = (): PictureSet => { try { const v = localStorage.getItem(SET_KEY); if (v === 'cool' || v === 'faces' || v === 'cute') return v; return localStorage.getItem(FACES_KEY) === '1' ? 'faces' : 'cute'; } catch { return 'cute'; } };
 
-function Menu({ onExit, onBoard, onSolo, onDuel, say }: { onExit: () => void; onBoard: () => void; onSolo: (s: SizeId, faces: boolean) => void; onDuel: (room: string, host: boolean) => void; say: (m: string) => void }) {
+function Menu({ onExit, onBoard, onSolo, onDuel, say }: { onExit: () => void; onBoard: () => void; onSolo: (s: SizeId, set: PictureSet) => void; onDuel: (room: string, host: boolean) => void; say: (m: string) => void }) {
   const cloud = useCloud();
   const online = !!supabase && !!cloud.circle && !!cloud.me;
   const canFaces = cloud.members.length >= 2;
-  const [faces, setFaces] = useState(loadFaces);
-  const useFaces = faces && canFaces;
+  const [setChoice, setSetChoice] = useState<PictureSet>(loadSet);
+  const set: PictureSet = setChoice === 'faces' && !canFaces ? 'cute' : setChoice;
   const open = useOpenDuels();
   const [code, setCode] = useState('');
-  const pickFaces = (on: boolean) => { setFaces(on); try { localStorage.setItem(FACES_KEY, on ? '1' : '0'); } catch { /* ignore */ } };
+  const pickSet = (v: PictureSet) => { setSetChoice(v); try { localStorage.setItem(SET_KEY, v); } catch { /* ignore */ } };
   const [inviting, setInviting] = useState<string | null>(null); // the new room, while you pick who to invite
   const host = () => { play('tap'); setInviting(newRoom()); };
   const join = (room: string) => { play('tap'); onDuel(room, false); };
@@ -79,7 +80,7 @@ function Menu({ onExit, onBoard, onSolo, onDuel, say }: { onExit: () => void; on
             {SIZE_IDS.map((s) => {
               const b = myBest(scoreId(s), 'all');
               return (
-                <button key={s} type="button" class="px-btn" onClick={() => { play('tap'); onSolo(s, useFaces); }} aria-label={`${SIZES[s].name}: ${SIZES[s].cols} by ${SIZES[s].rows}, ${s / 2} pairs${b === undefined ? '' : `, best ${b} moves`}`}
+                <button key={s} type="button" class="px-btn" onClick={() => { play('tap'); onSolo(s, set); }} aria-label={`${SIZES[s].name}: ${SIZES[s].cols} by ${SIZES[s].rows}, ${s / 2} pairs${b === undefined ? '' : `, best ${b} moves`}`}
                   style={{ flex: '1 1 0', height: '96px', flexDirection: 'column', gap: '3px' }}>
                   <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>{SIZES[s].name}</span>
                   <span style={{ fontSize: '20px', lineHeight: '24px' }}>{SIZES[s].cols} × {SIZES[s].rows}</span>
@@ -91,10 +92,10 @@ function Menu({ onExit, onBoard, onSolo, onDuel, say }: { onExit: () => void; on
           </div>
           <div role="radiogroup" aria-label="Pictures" style={{ display: 'flex', gap: '8px', marginTop: '20px', alignItems: 'center' }}>
             <span style={{ fontSize: '14px', fontWeight: 700, marginRight: '4px' }}>Pictures</span>
-            {[false, true].map((f) => (
-              <button key={String(f)} type="button" role="radio" aria-checked={useFaces === f} disabled={f && !canFaces} onClick={() => pickFaces(f)}
-                style={{ flex: '1 1 0', height: '44px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, color: f && !canFaces ? 'var(--muted-2)' : INK, background: useFaces === f ? 'var(--pink)' : 'var(--cream)', boxShadow: 'var(--ring-2)', cursor: f && !canFaces ? 'default' : 'pointer' }}>
-                {f ? "Friends' faces" : isBoy() ? 'Cool things' : 'Cute things'}
+            {(['cute', 'cool', 'faces'] as PictureSet[]).map((f) => (
+              <button key={f} type="button" role="radio" aria-checked={set === f} disabled={f === 'faces' && !canFaces} onClick={() => pickSet(f)}
+                style={{ flex: '1 1 0', height: '44px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, color: f === 'faces' && !canFaces ? 'var(--muted-2)' : INK, background: set === f ? 'var(--pink)' : 'var(--cream)', boxShadow: 'var(--ring-2)', cursor: f && !canFaces ? 'default' : 'pointer' }}>
+                {SET_LABEL[f]}
               </button>
             ))}
           </div>

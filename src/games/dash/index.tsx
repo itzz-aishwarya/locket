@@ -3,4 +3,4 @@
 // and three golden lockets per level. Canvas 2D at art resolution, scaled up crisp; always played in landscape.
 export { Game } from './Game';
 export { Poster } from './Poster';
-export const META = { id: 'dash', name: 'Petal Dash', boyName: 'Rocket Dash', tagline: 'Run, jump and collect hearts through dreamy worlds', boyTagline: 'Run, jump and grab stars through wild worlds' };
+export const META = { id: 'dash', name: 'Star Dash', tagline: 'Run, jump and collect through eight worlds' };

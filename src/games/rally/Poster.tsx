@@ -34,7 +34,7 @@ export function Poster() {
     return () => { on = false; };
   }, [profile?.look]);
   return (
-    <div role="img" aria-label={isBoy() ? 'Turbo Rally: your kart drifts down a pine canyon road after a friend' : 'Sweet Rally: your kart drifts down a cherry blossom road after a friend'} style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden' }}>
+    <div role="img" aria-label={isBoy() ? 'Kart Rally: your kart drifts down a pine canyon road after a friend' : 'Kart Rally: your kart drifts down a cherry blossom road after a friend'} style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden' }}>
       <style>{CSS}</style>
       <img src={`${BASE}rally_poster_bg${isBoy() ? '_boy' : ''}.png`} alt="" width={350} height={200} style={{ display: 'block', imageRendering: 'pixelated' }} />
       {kart && <img src={kart} alt="" class="rlp-kart" aria-hidden="true" />}

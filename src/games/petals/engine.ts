@@ -1,12 +1,12 @@
 // Catch the Petals: the rules, kept free of the screen so they read on their own. Positions are CSS px in the play area;
 // the screen calls step() every frame and turns the events it returns into sounds and HUD updates.
-import { type Grid, things } from './sprites';
+import { currentScene, type Grid, type Scene, thingsFor } from './sprites';
 
 export type Kind = 'petal' | 'blossom' | 'daisy' | 'strawberry' | 'apple' | 'gold' | 'ladybird' | 'bee';
 type Spec = { grid: Grid; pts: number; bug?: boolean; speed: number; sway: number };
 /** What falls: each kind's art (in this phone's theme), points, speed and sway. */
-export const kinds = (): Record<Kind, Spec> => {
-  const t = things();
+const kindsFor = (scene: Scene): Record<Kind, Spec> => {
+  const t = thingsFor(scene);
   return {
     petal: { grid: t.petal, pts: 1, speed: 70, sway: 34 },
     blossom: { grid: t.blossom, pts: 1, speed: 85, sway: 16 },
@@ -18,10 +18,17 @@ export const kinds = (): Record<Kind, Spec> => {
     bee: { grid: t.bugB[0], pts: 0, bug: true, speed: 80, sway: 70 },
   };
 };
-export const KINDS = kinds();
+const cache = new Map<Scene, Record<Kind, Spec>>();
+/** The kinds for the scene chosen on the start panel. */
+export function kinds(): Record<Kind, Spec> {
+  const sc = currentScene();
+  let k = cache.get(sc);
+  if (!k) { k = kindsFor(sc); cache.set(sc, k); }
+  return k;
+}
 /** CSS px per art px for falling things (the avatar is drawn at 2×, the items a touch bigger so they read on a phone). */
 export const Z = 3;
-export const size = (k: Kind) => ({ w: KINDS[k].grid[0].length * Z, h: KINDS[k].grid.length * Z });
+export const size = (k: Kind) => ({ w: kinds()[k].grid[0].length * Z, h: kinds()[k].grid.length * Z });
 
 export type Item = { kind: Kind; x: number; y: number; vy: number; phase: number };
 export type Fx = { x: number; y: number; vx: number; vy: number; life: number; max: number; text?: string; colour: string; sparkle?: boolean };
@@ -61,7 +68,7 @@ function pick(t: number, r: () => number): Kind {
 /** Drops something new somewhere along the top. */
 export function spawn(world: World, kind: Kind, r: () => number) {
   const { w, h } = size(kind), m = w / 2 + 6;
-  world.items.push({ kind, x: m + r() * (world.w - 2 * m), y: -h / 2, vy: KINDS[kind].speed * (0.9 + r() * 0.2), phase: r() * Math.PI * 2 });
+  world.items.push({ kind, x: m + r() * (world.w - 2 * m), y: -h / 2, vy: kinds()[kind].speed * (0.9 + r() * 0.2), phase: r() * Math.PI * 2 });
 }
 
 function burst(world: World, x: number, y: number, colour: string, n: number, r: () => number, sparkle = false) {
@@ -87,7 +94,7 @@ export function step(world: World, dt: number, r: () => number = Math.random): E
 
   const left = world.px - world.reach, right = world.px + world.reach;
   world.items = world.items.filter((it) => {
-    const spec = KINDS[it.kind], { w } = size(it.kind);
+    const spec = kinds()[it.kind], { w } = size(it.kind);
     const before = it.y;
     it.y += it.vy * p.speed * dt;
     if (spec.sway) it.x = Math.min(world.w - w / 2, Math.max(w / 2, it.x + Math.cos(world.t * (it.kind === 'bee' ? 3 : 2) + it.phase) * spec.sway * dt));
@@ -142,7 +149,7 @@ export function drift(world: World, dt: number, r: () => number = Math.random) {
     world.spawnIn = 0.7 + r() * 0.6;
   }
   world.items = world.items.filter((it) => {
-    const spec = KINDS[it.kind];
+    const spec = kinds()[it.kind];
     it.y += it.vy * 0.6 * dt;
     it.x += Math.cos(world.t * 2 + it.phase) * spec.sway * dt;
     return it.y - size(it.kind).h / 2 < world.groundY;

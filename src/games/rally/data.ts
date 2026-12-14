@@ -1,7 +1,6 @@
 // Sweet Rally's fixed data: the sprite sheets' layout (from games/rally/*.json), the four karts and their stats, the four
 // tracks (road colours from rally_tracks.json and the shape of each lap), and the computer racers.
 import type { Look } from '../../avatar/catalog';
-import { isBoy } from '../../ui/theme';
 
 export const BASE = `${import.meta.env.BASE_URL}assets/`;
 export const LAPS = 3;
@@ -14,10 +13,9 @@ export const INK2 = 'var(--ink-2)', MINT = '#C3E8D2', BUTTER = '#FFE6A1', HOT = 
 // ---------- karts (rally_karts.png, see games/rally/rally_karts.json) ----------
 export type KartId = 'strawberry' | 'cupcake' | 'swan' | 'teacup' | 'rocket' | 'monster' | 'formula' | 'dino';
 export const KART_IDS: KartId[] = ['strawberry', 'cupcake', 'swan', 'teacup', 'rocket', 'monster', 'formula', 'dino'];
-/** Every kart, your theme's four first (a boy can still pick the swan, a girl the rocket). */
-export const kartIdsFor = (): KartId[] => (isBoy() ? [...KART_IDS.slice(4), ...KART_IDS.slice(0, 4)] : KART_IDS);
-export const defaultKart = (): KartId => (isBoy() ? 'rocket' : 'strawberry');
-export const gameName = () => (isBoy() ? 'Turbo Rally' : 'Sweet Rally');
+export const kartIdsFor = (): KartId[] => KART_IDS;
+export const defaultKart = (): KartId => 'strawberry';
+export const gameName = () => 'Kart Rally';
 export const FRAMES = ['straight', 'left', 'right', 'drift_left', 'drift_right'] as const;
 export type Frame = 0 | 1 | 2 | 3 | 4; // index into FRAMES
 export const KW = 64, KH = 48, SKW = 32, SKH = 24;
@@ -54,13 +52,13 @@ export const ITEMS_SHEET = [400, 158] as const;
 export type Item = 'heart' | 'bubble' | 'bow';
 export const ITEM_ICON: Record<Item, ItemSprite> = { heart: 'heart_boost', bubble: 'bubble_icon', bow: 'bow_icon' };
 export const ITEM_NAME: Record<Item, string> = { heart: 'Heart boost', bubble: 'Bubble shield', bow: 'Bow peel' };
-const ITEM_NAME_BOY: Record<Item, string> = { heart: 'Turbo bolt', bubble: 'Force field', bow: 'Oil slick' };
-/** The item's name in this phone's theme (the same item: each phone draws its own art). */
-export const itemName = (i: Item) => (isBoy() ? ITEM_NAME_BOY : ITEM_NAME)[i];
+const ITEM_NAME_CRATE: Record<Item, string> = { heart: 'Turbo bolt', bubble: 'Force field', bow: 'Oil slick' };
+/** The item's name on a track: gift-box tracks hand out hearts, bubbles and bows; crate tracks bolts, fields and oil. */
+export const itemName = (t: TrackId, i: Item) => (TRACKS[t].art.items === 'crate' ? ITEM_NAME_CRATE : ITEM_NAME)[i];
 
 // ---------- tracks ----------
-export type TrackId = 'sakura' | 'macaron' | 'rainbow' | 'starry';
-export const TRACK_IDS: TrackId[] = ['sakura', 'macaron', 'rainbow', 'starry'];
+export type TrackId = 'sakura' | 'macaron' | 'rainbow' | 'starry' | 'pine' | 'harbour' | 'neon' | 'comet';
+export const TRACK_IDS: TrackId[] = ['sakura', 'macaron', 'rainbow', 'starry', 'pine', 'harbour', 'neon', 'comet'];
 export const isTrack = (t: unknown): t is TrackId => typeof t === 'string' && (TRACK_IDS as string[]).includes(t);
 type PropKind = 'side' | 'overhead' | 'float';
 export type PropInfo = { rect: [number, number, number, number]; kind: PropKind };
@@ -74,10 +72,12 @@ export type TrackInfo = {
   overhead: string | null; // an arch over the road, twice a lap
   floaters: string | null; // drifting lanterns
   sections: Section[];
+  art: { sky: string; props: string; items: 'gift' | 'crate' }; // the sheets this track draws with (decision 97)
 };
 const side = (x: number, w: number, h: number): PropInfo => ({ rect: [x, 0, w, h], kind: 'side' });
 export const TRACKS: Record<TrackId, TrackInfo> = {
   sakura: {
+    art: { sky: 'rally_sky_sakura.png', props: 'rally_props_sakura.png', items: 'gift' },
     id: 'sakura', title: 'Sakura Boulevard', stars: 1,
     road: ['#DCCFE3', '#D5C7DD'], roadCycles: false, rumble: ['#F7B9CB', '#FFFBF6'], lane: '#FFFBF6', ground: ['#C3E8B5', '#B7E0A8'], dots: '#F7B9CB', haze: '#CBEBC3',
     props: {
@@ -88,6 +88,7 @@ export const TRACKS: Record<TrackId, TrackInfo> = {
     sections: [[100, 0, 0], [150, 0.8, 0], [80, 0, 200], [200, -0.6, 0], [120, 0, -200], [180, 1.0, 300], [100, 0, -300], [220, -0.9, 0], [140, 0.5, 150], [120, 0, -150], [200, 0.7, 0], [90, 0, 0]],
   },
   macaron: {
+    art: { sky: 'rally_sky_macaron.png', props: 'rally_props_macaron.png', items: 'gift' },
     id: 'macaron', title: 'Macaron Coast', stars: 2,
     road: ['#E2D5DA', '#DACCD2'], roadCycles: false, rumble: ['#F7B9CB', '#C3E8D2', '#FFE6A1', '#CBB4EE'], lane: '#FFFBF6', ground: ['#FFEBCB', '#FCE2BC'], dots: '#FFFBF6', haze: '#BDE7F3',
     props: {
@@ -98,6 +99,7 @@ export const TRACKS: Record<TrackId, TrackInfo> = {
     sections: [[100, 0, 0], [240, -0.7, 0], [120, 0, 400], [140, 1.2, -400], [160, 0, 0], [200, -1.1, 250], [160, 0.6, -250], [120, 0, 0], [220, 1.3, 0], [100, 0, 300], [140, -0.8, -300]],
   },
   rainbow: {
+    art: { sky: 'rally_sky_rainbow.png', props: 'rally_props_rainbow.png', items: 'gift' },
     id: 'rainbow', title: 'Rainbow Bridge', stars: 3,
     road: ['#F7B9CB', '#FFC9A8', '#FFE6A1', '#C3E8D2', '#BFDDF5', '#CBB4EE'], roadCycles: true, rumble: ['#FFFFFF', '#F7B9CB'], lane: '#FFFFFF', ground: ['#E4D7F6', '#DCCEF2'], dots: '#FFFFFF', haze: '#FFFFFF',
     props: {
@@ -108,6 +110,7 @@ export const TRACKS: Record<TrackId, TrackInfo> = {
     sections: [[100, 0, 0], [160, 0, 700], [160, 0, -700], [120, 1.2, 0], [120, -1.2, 0], [140, 0, 500], [100, 1.4, 0], [140, 0, -500], [160, -1.0, 0], [100, 1.1, 0], [140, 0, 800], [140, 0, -800], [120, 0, 0]],
   },
   starry: {
+    art: { sky: 'rally_sky_starry.png', props: 'rally_props_starry.png', items: 'gift' },
     id: 'starry', title: 'Starry Skyway', stars: 3,
     road: ['#4B4F88', '#454980'], roadCycles: false, rumble: ['#FFE6A1', '#9A89C8'], lane: '#FFF1B8', ground: ['#3E3672', '#393069'], dots: '#FFF1B8', haze: '#3B3470',
     props: {
@@ -117,34 +120,36 @@ export const TRACKS: Record<TrackId, TrackInfo> = {
     plan: ['lantern_post', 'fairy_tree', 'moon_lamp', 'star_post', 'lantern_post', 'fairy_tree'], overhead: null, floaters: 'sky_lantern',
     sections: [[100, 0, 0], [140, 1.4, 200], [80, 0, 0], [140, -1.4, -200], [120, 1.1, 400], [120, -0.9, -400], [100, 0, 0], [180, 1.5, 0], [100, 0, 300], [120, -1.3, -300], [160, 0.8, 0], [140, -1.2, 250], [100, 0, -250]],
   },
-};
-
-/** The boy theme's look for each track (decision 94): other names, skies, roadsides and road colours; the laps are the same. */
-export type TrackSkin = Omit<TrackInfo, 'id' | 'stars' | 'sections'>;
-export const TRACKS_BOY: Record<TrackId, TrackSkin> = {
-  sakura: {
+  pine: {
+    id: 'pine', stars: 2, art: { sky: 'rally_sky_sakura_boy.png', props: 'rally_props_sakura_boy.png', items: 'crate' },
     title: 'Pine Canyon', road: ['#B9BFC9', '#AEB4BF'], roadCycles: false, rumble: ['#3F7FD0', '#FBFDFF'], lane: '#FBFDFF', ground: ['#9ED98A', '#8FCB7C'], dots: '#5FAE5E', haze: '#CFE6F5',
     props: { pine_tree: { rect: [0, 0, 56, 88], kind: 'side' }, pine_small: { rect: [58, 0, 40, 64], kind: 'side' }, camp_lamp: { rect: [100, 0, 28, 72], kind: 'side' }, boulder: { rect: [130, 0, 44, 28], kind: 'side' }, sign_left: { rect: [176, 0, 40, 44], kind: 'side' }, sign_right: { rect: [218, 0, 40, 44], kind: 'side' }, gate: { rect: [260, 0, 192, 96], kind: 'overhead' } },
     plan: ['pine_tree', 'camp_lamp', 'pine_small', 'boulder', 'pine_tree', 'pine_small'], overhead: 'gate', floaters: null,
+    sections: [[100, 0, 0], [180, 0.9, 100], [120, 0, 300], [200, -1.1, 0], [100, 0, -400], [160, 0.7, 200], [140, -0.8, -200], [120, 0, 0], [220, 1.2, 0], [100, 0, 250], [160, -0.9, -250], [100, 0, 0]],
   },
-  macaron: {
+  harbour: {
+    id: 'harbour', stars: 2, art: { sky: 'rally_sky_macaron_boy.png', props: 'rally_props_macaron_boy.png', items: 'crate' },
     title: 'Harbour Run', road: ['#C9CDD6', '#BFC3CD'], roadCycles: false, rumble: ['#FFB36B', '#FBFDFF', '#E8536A', '#FBFDFF'], lane: '#FBFDFF', ground: ['#F2DDB0', '#E9D2A0'], dots: '#FBFDFF', haze: '#BDE7F3',
     props: { palm: { rect: [0, 0, 64, 96], kind: 'side' }, crane: { rect: [66, 0, 56, 96], kind: 'side' }, containers: { rect: [124, 0, 56, 40], kind: 'side' }, lighthouse: { rect: [182, 0, 40, 96], kind: 'side' }, boat: { rect: [224, 0, 64, 56], kind: 'side' }, buoy: { rect: [290, 0, 24, 36], kind: 'side' }, sign_left: { rect: [316, 0, 40, 44], kind: 'side' }, sign_right: { rect: [358, 0, 40, 44], kind: 'side' } },
     plan: ['palm', 'containers', 'crane', 'buoy', 'boat', 'palm', 'lighthouse', 'containers'], overhead: null, floaters: null,
+    sections: [[100, 0, 0], [200, -0.8, 0], [140, 0, 0], [160, 1.0, 300], [120, 0, -300], [220, -1.2, 0], [100, 0, 400], [140, 0.9, -400], [160, 0, 0], [180, 1.3, 0], [120, -0.7, 0], [100, 0, 0]],
   },
-  rainbow: {
+  neon: {
+    id: 'neon', stars: 3, art: { sky: 'rally_sky_rainbow_boy.png', props: 'rally_props_rainbow_boy.png', items: 'crate' },
     title: 'Neon Circuit', road: ['#3A3F6E', '#343962'], roadCycles: false, rumble: ['#2EE6D6', '#FF4FA3'], lane: '#FFE6A1', ground: ['#2A2F55', '#262A4E'], dots: '#2EE6D6', haze: '#3B3474',
     props: { neon_arch: { rect: [0, 0, 64, 40], kind: 'side' }, billboard: { rect: [66, 0, 56, 66], kind: 'side' }, tyre_wall: { rect: [124, 0, 44, 28], kind: 'side' }, light_tower: { rect: [170, 0, 30, 66], kind: 'side' }, cone: { rect: [202, 0, 20, 28], kind: 'side' }, sign_left: { rect: [224, 0, 40, 44], kind: 'side' }, sign_right: { rect: [266, 0, 40, 44], kind: 'side' }, neon_gate: { rect: [308, 0, 192, 100], kind: 'overhead' } },
     plan: ['billboard', 'light_tower', 'tyre_wall', 'neon_arch', 'cone', 'light_tower'], overhead: 'neon_gate', floaters: null,
+    sections: [[100, 0, 0], [120, 1.3, 0], [120, -1.3, 0], [160, 0, 600], [140, 1.1, 0], [160, 0, -600], [120, -1.4, 0], [100, 0, 0], [180, 1.5, 300], [120, 0, -300], [140, -1.0, 0], [160, 0, 700], [160, 0, -700], [100, 0, 0]],
   },
-  starry: {
+  comet: {
+    id: 'comet', stars: 3, art: { sky: 'rally_sky_starry_boy.png', props: 'rally_props_starry_boy.png', items: 'crate' },
     title: 'Comet Skyway', road: ['#4B4F88', '#454980'], roadCycles: false, rumble: ['#FFE6A1', '#5E9AD6'], lane: '#FFF1B8', ground: ['#3E3672', '#393069'], dots: '#9FC8EE', haze: '#3B3470',
     props: { rocket_post: { rect: [0, 0, 40, 80], kind: 'side' }, dish: { rect: [42, 0, 48, 60], kind: 'side' }, planet_lamp: { rect: [92, 0, 34, 76], kind: 'side' }, antenna: { rect: [128, 0, 30, 66], kind: 'side' }, comet: { rect: [160, 0, 22, 30], kind: 'float' }, sign_left: { rect: [184, 0, 40, 44], kind: 'side' }, sign_right: { rect: [226, 0, 40, 44], kind: 'side' } },
     plan: ['rocket_post', 'dish', 'planet_lamp', 'antenna', 'rocket_post', 'dish'], overhead: null, floaters: 'comet',
+    sections: [[100, 0, 0], [140, -1.4, 200], [100, 0, 0], [140, 1.4, -200], [160, 0, 500], [120, -1.2, 0], [120, 1.0, -500], [100, 0, 0], [200, -1.5, 0], [120, 0, 300], [140, 1.3, -300], [120, -0.9, 0], [160, 0, 0]],
   },
 };
-/** The track as this phone draws it: the girls' or the boys' look over the shared lap. */
-export const trackSkin = (t: TrackId): TrackInfo => (isBoy() ? { ...TRACKS[t], ...TRACKS_BOY[t] } : TRACKS[t]);
+
 
 // ---------- computer racers ----------
 export type Bot = { name: string; look: Look; kart: KartId; skill: number };

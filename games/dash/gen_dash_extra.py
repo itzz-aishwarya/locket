@@ -21,7 +21,7 @@ BOY_OF = {'candy': 'sky', 'berry': 'jungle', 'tea': 'cove', 'moon': 'forest'}
 BOY_NAMES = {'sky': 'SKY BASE', 'jungle': 'JUNGLE', 'cove': 'PIRATE COVE', 'forest': 'NIGHT FOREST'}
 
 def map_bg(boy=False):
-    im = Image.new('RGBA', (VW, VH), hx('#C7E3F7' if not boy else '#5E9AD6'))
+    im = Image.new('RGBA', (VW, VH), hx('#C7E3F7'))
     for y in range(VH):
         for x in range(VW):
             if (y % 14 == 7) and (x + y * 5) % 46 < 7: put(im, x, y, '#DCEEFA')
@@ -78,8 +78,8 @@ def poster_bg(boy=False):
 
 
 if __name__ == '__main__':
-    map_bg().save(os.path.join(PUBLIC, 'dash_map.png')); print('map ok')
+    import dash_boy  # registers the later worlds' backgrounds
+    both = Image.new('RGBA', (VW * 2, VH)); both.alpha_composite(map_bg(), (0, 0)); both.alpha_composite(map_bg(True), (VW, 0))
+    both.save(os.path.join(PUBLIC, 'dash_map.png')); print('map ok (two pages)')
     poster_bg().save(os.path.join(PUBLIC, 'dash_poster_bg.png')); print('poster bg ok')
-    import dash_boy  # registers the boy worlds' backgrounds
-    map_bg(True).save(os.path.join(PUBLIC, 'dash_map_boy.png')); print('boy map ok')
     poster_bg(True).save(os.path.join(PUBLIC, 'dash_poster_bg_boy.png')); print('boy poster bg ok')

@@ -16,7 +16,7 @@ import { Select } from './Select';
 import { Shell } from './ui';
 
 export { Poster } from './Poster';
-export const META = { id: 'rally', name: 'Sweet Rally', boyName: 'Turbo Rally', tagline: 'Race cute karts on candy roads with your circle', boyTagline: 'Race rockets and monster trucks with your circle' };
+export const META = { id: 'rally', name: 'Kart Rally', tagline: 'Eight karts, eight tracks, race your circle' };
 
 type View = { v: 'menu' } | { v: 'solo'; n: number } | { v: 'live'; room: string; host: boolean };
 const KART_KEY = 'locket.rally.kart', TRACK_KEY = 'locket.rally.track';
