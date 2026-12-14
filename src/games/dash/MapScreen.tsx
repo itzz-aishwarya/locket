@@ -7,9 +7,10 @@ import { play } from '../../lib/sound';
 import { useCloud } from '../../state/cloud';
 import { useProfile } from '../../state/profile';
 import { loadScores, type ScoreRow } from '../scores';
-import { asset, WORLD_NAMES } from './assets';
+import { asset, pieces, words, worldName } from './assets';
+import { isBoy } from '../../ui/theme';
 import type { Layout } from './Game';
-import { LEVELS } from './levels';
+import { LEVELS, levelName } from './levels';
 import { current, fmtTime, GAME_ID, type Save, totalLockets, totalStars, unlocked } from './progress';
 import { Btn, BUTTER, Chip, CREAM, ICON, INK, PINK, PINK_D, PINK_L, Px, raised, ring, Sprite } from './ui';
 import { themeHex } from '../../ui/theme';
@@ -41,14 +42,14 @@ export function MapScreen({ L, save, onPlay, onExit }: { L: Layout; save: Save; 
     onPlay(i);
   };
   return (
-    <div style={{ position: 'absolute', inset: 0, background: '#C7E3F7' }}>
+    <div style={{ position: 'absolute', inset: 0, background: isBoy() ? '#5E9AD6' : '#C7E3F7' }}>
       <div style={{ position: 'absolute', left: 0, top: 0, width: `${vw}px`, height: `${vh}px`, transform: `scale(${s})`, transformOrigin: '0 0' }}>
-        <img src={asset('dash_map.png')} alt="" draggable={false} style={{ position: 'absolute', left: `${ox}px`, top: `${oy}px`, width: '422px', height: '195px', imageRendering: 'pixelated' }} />
+        <img src={asset(isBoy() ? 'dash_map_boy.png' : 'dash_map.png')} alt="" draggable={false} style={{ position: 'absolute', left: `${ox}px`, top: `${oy}px`, width: '422px', height: '195px', imageRendering: 'pixelated' }} />
         {LEVELS.map((l, i) => {
           const [x, y] = NODES[i], boss = i % 4 === 3, open = unlocked(save, i), done = save.levels[l.id];
           const face = done ? PINK : open ? BUTTER : '#EFE8F0';
           const grid = boss ? BOSS : NODE, w = grid[0].length, h = grid.length;
-          const label = `${WORLD_NAMES[l.world]} ${(i % 4) + 1}: ${l.name}${done ? `, ${done.stars} of 3 stars, best ${fmtTime(done.time)}` : open ? '' : ', locked'}`;
+          const label = `${worldName(l.world)} ${(i % 4) + 1}: ${levelName(l)}${done ? `, ${done.stars} of 3 stars, best ${fmtTime(done.time)}` : open ? '' : ', locked'}`;
           return (
             <button key={`${l.id}-${shake?.i === i ? shake.n : 0}`} type="button" class={`db-btn${shake?.i === i ? ' db-shake' : ''}`} aria-label={label} onClick={() => tap(i)}
               style={{ position: 'absolute', left: `${ox + x - Math.floor(w / 2)}px`, top: `${oy + y - Math.floor(h / 2)}px`, width: `${w}px`, height: `${h}px`, background: 'none', filter: 'drop-shadow(0 2px 0 rgba(58,34,48,.28))' }}>
@@ -76,11 +77,11 @@ export function MapScreen({ L, save, onPlay, onExit }: { L: Layout; save: Save; 
         {/* header */}
         <Btn label="Back to Games" onClick={onExit} style={{ position: 'absolute', left: `${pad.l}px`, top: `${pad.t}px`, width: '16px', height: '16px' }}><Px grid={ICON.back} /></Btn>
         <div style={{ position: 'absolute', left: 0, right: 0, top: `${pad.t}px`, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
-          <Chip face={PINK} style={{ height: '16px', padding: '0 8px', boxShadow: `${raised()}, inset 0 -2px 0 0 ${PINK_D}` }}><h1 class="db-t" style={{ margin: 0, fontSize: '11px', lineHeight: '12px', letterSpacing: '.6px' }}>Petal Dash</h1></Chip>
+          <Chip face={PINK} style={{ height: '16px', padding: '0 8px', boxShadow: `${raised()}, inset 0 -2px 0 0 ${PINK_D}` }}><h1 class="db-t" style={{ margin: 0, fontSize: '11px', lineHeight: '12px', letterSpacing: '.6px' }}>{isBoy() ? 'Rocket Dash' : 'Petal Dash'}</h1></Chip>
         </div>
         <div style={{ position: 'absolute', right: `${pad.r}px`, top: `${pad.t}px`, display: 'flex', gap: '8px' }}>
-          <Chip label={`${totalLockets(save)} lockets`} style={{ height: '16px', paddingLeft: '0' }}><Sprite name="locket" /><span class="db-t" style={{ fontSize: '10px' }}>{totalLockets(save)}</span></Chip>
-          <Chip label={`${save.hearts} hearts`} style={{ height: '16px' }}><Sprite name="heart" /><span class="db-t" style={{ fontSize: '10px' }}>×{save.hearts}</span></Chip>
+          <Chip label={`${totalLockets(save)} ${words().lockets}`} style={{ height: '16px', paddingLeft: '0' }}><Sprite name={pieces().locket} /><span class="db-t" style={{ fontSize: '10px' }}>{totalLockets(save)}</span></Chip>
+          <Chip label={`${save.hearts} ${words().hearts}`} style={{ height: '16px' }}><Sprite name={pieces().heart} /><span class="db-t" style={{ fontSize: '10px' }}>×{save.hearts}</span></Chip>
           <Btn label="Leaderboard" onClick={() => { play('tap'); setBoard(true); }} style={{ width: '16px', height: '16px', background: BUTTER }}><Px grid={ICON.trophy} /></Btn>
         </div>
         {board && <Board save={save} vh={vh} onClose={() => setBoard(false)} />}

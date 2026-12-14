@@ -17,12 +17,16 @@ NODES = [(30, 128), (52, 116), (74, 132), (98, 118),
          (330, 122), (352, 136), (376, 126), (400, 116)]
 
 
-def map_bg():
-    im = Image.new('RGBA', (VW, VH), hx('#C7E3F7'))
+BOY_OF = {'candy': 'sky', 'berry': 'jungle', 'tea': 'cove', 'moon': 'forest'}
+BOY_NAMES = {'sky': 'SKY BASE', 'jungle': 'JUNGLE', 'cove': 'PIRATE COVE', 'forest': 'NIGHT FOREST'}
+
+def map_bg(boy=False):
+    im = Image.new('RGBA', (VW, VH), hx('#C7E3F7' if not boy else '#5E9AD6'))
     for y in range(VH):
         for x in range(VW):
             if (y % 14 == 7) and (x + y * 5) % 46 < 7: put(im, x, y, '#DCEEFA')
     isl = [('candy', 60, 108, 52, 46), ('berry', 160, 116, 50, 44), ('tea', 262, 104, 50, 44), ('moon', 362, 114, 52, 46)]
+    if boy: isl = [(BOY_OF[w], cx, cy, rx, ry) for (w, cx, cy, rx, ry) in isl]
     lay = BG.Layer(); lay.im = im
     for (w, cx, cy, rx, ry) in isl:
         mk = ell(cx, cy, rx, ry) | ell(cx - rx * .4, cy - ry * .55, rx * .55, ry * .5) | ell(cx + rx * .45, cy - ry * .45, rx * .5, ry * .5)
@@ -34,7 +38,7 @@ def map_bg():
              ('tea', 'decor_big', 0, 262, 86), ('tea', 'decor_tall', 0, 232, 94), ('tea', 'decor_tall', 1, 294, 92), ('tea', 'decor', 0, 300, 132),
              ('moon', 'decor_big', 0, 364, 92), ('moon', 'decor_tall', 3, 330, 100), ('moon', 'decor', 0, 398, 128), ('moon', 'decor_tall', 0, 400, 100)]
     for (w, name, i, x, yb) in props:
-        p = cell(w, name, i); place(im, p, x - p.width // 2, yb - p.height)
+        p = cell(BOY_OF[w] if boy else w, name, i); place(im, p, x - p.width // 2, yb - p.height)
 
     def dot(x, y):
         d = rbox(x - 1, y - 1, x + 2, y + 2, 1)
@@ -44,18 +48,19 @@ def map_bg():
         for k in range(1, n):
             t = k / n; dot(round(a[0] + (b[0] - a[0]) * t), round(a[1] + (b[1] - a[1]) * t + math.sin(t * math.pi) * 3))
     for (w, cx, cy, rx, ry) in isl:
-        nm = {'candy': 'CANDY CLOUDS', 'berry': 'STRAWBERRY FIELDS', 'tea': 'TEACUP TOWN', 'moon': 'MOONLIT GARDEN'}[w]
+        nm = {'candy': 'CANDY CLOUDS', 'berry': 'STRAWBERRY FIELDS', 'tea': 'TEACUP TOWN', 'moon': 'MOONLIT GARDEN', **BOY_NAMES}[w]
         tw = text_w(nm); x0 = cx - tw // 2 - 4; y0 = cy + ry + 14
         x0 = max(4, min(VW - tw - 12, x0))
-        panel(im, x0, y0, x0 + tw + 8, y0 + 12, face='#FFFFFF' if w != 'moon' else '#EFE8FA', shadow=2)
+        panel(im, x0, y0, x0 + tw + 8, y0 + 12, face='#FFFFFF' if w not in ('moon', 'forest') else '#EFE8FA', shadow=2)
         text(im, nm, x0 + 4, y0 + 3, INK)
     return im
 
 
-def poster_bg():
+def poster_bg(boy=False):
     """gen_dash_mocks.poster() without the hero, the heart arc and the bee (the card animates those)."""
     PW, PH = 175, 100
-    sky, far, near = BG.layers('candy')
+    w = 'sky' if boy else 'candy'
+    sky, far, near = BG.layers(w)
     im = Image.new('RGBA', (PW, PH))
     im.alpha_composite(sky.crop((0, 40, PW, 40 + PH)))
     im.alpha_composite(far.crop((230, 60, 230 + PW, 60 + PH)))
@@ -65,13 +70,16 @@ def poster_bg():
     gy = 5 * T + oy
     dec = Image.new('RGBA', (PW, PH))
     for (name, i, c, x) in (('decor_tall', 0, 0, 4), ('decor', 3, 0, 26), ('flower', 0, 0, 44), ('decor_big', 0, 0, 128), ('decor', 0, 0, 108), ('flower', 1, 0, 160)):
-        p = cell('candy', name, i); place(dec, p, x, gy - p.height)
+        p = cell(w, name, i); place(dec, p, x, gy - p.height)
     im.alpha_composite(dec)
-    im.alpha_composite(level('candy', rows, oy).crop((0, 0, PW, PH)))
-    place(im, spr('lemon', 0), 86, gy - 16)
+    im.alpha_composite(level(w, rows, oy).crop((0, 0, PW, PH)))
+    place(im, spr('robot' if boy else 'lemon', 0), 86, gy - 16)
     return up(im, 2)
 
 
 if __name__ == '__main__':
     map_bg().save(os.path.join(PUBLIC, 'dash_map.png')); print('map ok')
     poster_bg().save(os.path.join(PUBLIC, 'dash_poster_bg.png')); print('poster bg ok')
+    import dash_boy  # registers the boy worlds' backgrounds
+    map_bg(True).save(os.path.join(PUBLIC, 'dash_map_boy.png')); print('boy map ok')
+    poster_bg(True).save(os.path.join(PUBLIC, 'dash_poster_bg_boy.png')); print('boy poster bg ok')

@@ -3,13 +3,14 @@
 // and the pause, level-clear and out-of-hearts panels.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { DEFAULT_LOOK } from '../../avatar/catalog';
+import { isBoy } from '../../ui/theme';
 import { play, type Sfx } from '../../lib/sound';
 import { useProfile } from '../../state/profile';
-import { loadArt, SKY, WORLDS } from './assets';
+import { loadArt, WORLDS, pieces, skyOf, words } from './assets';
 import { clampCam, DT, type Ev, HW, type Input, LIVES, newRun, parseLevel, type Power, type Run, starsFor, step } from './engine';
 import type { Layout } from './Game';
 import { buildHero } from './hero';
-import { LEVELS } from './levels';
+import { LEVELS, bossName, levelName } from './levels';
 import { bankHearts, fmtTime, recordClear, type Result, type Save } from './progress';
 import { draw, prerender, type Scene } from './render';
 import { Btn, BUTTER, Chip, CREAM, ICON, INK, PINK, PINK_D, Px, raised, ring, Sprite } from './ui';
@@ -34,6 +35,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
   const phaseRef = useRef<Phase>('play');
   const [phase, setPhaseState] = useState<Phase>('play');
   const setPhase = (p: Phase) => { phaseRef.current = p; setPhaseState(p); };
+  const P = pieces(), W = words();
   const [hud, setHud] = useState<Hud>({ hearts: 0, lockets: lv.lockets.map(() => false), time: 0, lives: LIVES, power: 'none', boss: null });
   const [result, setResult] = useState<Result | null>(null);
   const [lostLife, setLostLife] = useState(0);
@@ -103,10 +105,10 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
       const cv = canvas.current, g = cv?.getContext('2d');
       if (g && cv) {
         if (scene.current) draw(g, r, scene.current, cv.width, cv.height, still);
-        else { g.fillStyle = SKY[def.world]; g.fillRect(0, 0, cv.width, cv.height); }
+        else { g.fillStyle = skyOf(def.world); g.fillRect(0, 0, cv.width, cv.height); }
       }
       // the HUD only re-renders when something on it changes
-      const b = r.boss && r.arenaLock && r.boss.state !== 'gone' ? { name: r.boss.name, hp: r.boss.hp, max: r.boss.max } : null;
+      const b = r.boss && r.arenaLock && r.boss.state !== 'gone' ? { name: bossName(def), hp: r.boss.hp, max: r.boss.max } : null;
       const t = Math.floor(r.time);
       const key = `${r.heartsGot}|${r.lockets.map((l) => (l.got ? 1 : 0)).join('')}|${t}|${r.lives}|${r.hero.power}|${b ? b.hp : '-'}`;
       if (key !== lastHud) { lastHud = key; setHud({ hearts: r.heartsGot, lockets: r.lockets.map((l) => l.got), time: t, lives: r.lives, power: r.hero.power, boss: b }); }
@@ -189,32 +191,32 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
   const next = idx + 1 < LEVELS.length ? idx + 1 : null;
   const quit = (to: () => void) => { bank(); to(); };
   return (
-    <div style={{ position: 'absolute', inset: 0, background: SKY[def.world] }}>
-      <canvas ref={canvas} aria-label={`Petal Dash, level ${worldNo}-${levelNo}: ${def.name}`} style={{ position: 'absolute', left: 0, top: 0, width: `${vw * s}px`, height: `${vh * s}px`, imageRendering: 'pixelated' }} />
+    <div style={{ position: 'absolute', inset: 0, background: skyOf(def.world) }}>
+      <canvas ref={canvas} aria-label={`${isBoy() ? 'Rocket Dash' : 'Petal Dash'}, level ${worldNo}-${levelNo}: ${levelName(def)}`} style={{ position: 'absolute', left: 0, top: 0, width: `${vw * s}px`, height: `${vh * s}px`, imageRendering: 'pixelated' }} />
       {/* the touch layer (under the HUD's own buttons) */}
       <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => e.preventDefault()}
         style={{ position: 'absolute', inset: 0, touchAction: 'none' }} />
       <div style={{ position: 'absolute', left: 0, top: 0, width: `${vw}px`, height: `${vh}px`, transform: `scale(${s})`, transformOrigin: '0 0', pointerEvents: 'none' }}>
         {/* top left: hearts, lockets, time */}
         <div style={{ position: 'absolute', left: `${pad.l}px`, top: `${pad.t}px`, display: 'flex', gap: '8px' }}>
-          <Chip label={`${hud.hearts} hearts`}><Sprite name="heart" style={{ marginLeft: '-1px' }} /><span class="db-t" style={{ fontSize: '10px' }}>×{hud.hearts}</span></Chip>
-          <Chip label={`${hud.lockets.filter(Boolean).length} of 3 lockets`} style={{ gap: '1px', padding: '0 1px' }}>
-            {hud.lockets.map((g, i) => <span key={`${i}${g}`} class={g ? 'db-pop' : undefined} style={{ display: 'flex', margin: '-2px 0' }}><Sprite name={g ? 'locket' : 'locket_empty'} /></span>)}
+          <Chip label={`${hud.hearts} ${W.hearts}`}><Sprite name={P.heart} style={{ marginLeft: '-1px' }} /><span class="db-t" style={{ fontSize: '10px' }}>×{hud.hearts}</span></Chip>
+          <Chip label={`${hud.lockets.filter(Boolean).length} of 3 ${W.lockets}`} style={{ gap: '1px', padding: '0 1px' }}>
+            {hud.lockets.map((g, i) => <span key={`${i}${g}`} class={g ? 'db-pop' : undefined} style={{ display: 'flex', margin: '-2px 0' }}><Sprite name={g ? P.locket : P.locket_empty} /></span>)}
           </Chip>
           <Chip label={`time ${fmtTime(hud.time)}`}><Px grid={ICON.clock} /><span class="db-t" style={{ fontSize: '10px', minWidth: '18px' }}>{fmtTime(hud.time)}</span></Chip>
           {hud.boss && (
             <Chip face="#EFE6F7" label={`${hud.boss.name}: ${hud.boss.hp} of ${hud.boss.max}`} style={{ gap: '2px' }}>
               <span class="db-t" style={{ marginRight: '2px' }}>{hud.boss.name}</span>
-              {Array.from({ length: hud.boss.max }, (_, i) => <span key={`${i}-${i < hud.boss!.hp}`} class={i === hud.boss!.hp ? 'db-shake' : undefined}><Px grid={ICON.heart} colours={{ H: i < hud.boss!.hp ? 'var(--pink-hot)' : '#D9CCE0', W: i < hud.boss!.hp ? '#FFC2D6' : '#D9CCE0' }} /></span>)}
+              {Array.from({ length: hud.boss.max }, (_, i) => <span key={`${i}-${i < hud.boss!.hp}`} class={i === hud.boss!.hp ? 'db-shake' : undefined}><Px grid={isBoy() ? ICON.star : ICON.heart} colours={{ Y: i < hud.boss!.hp ? '#FFD86A' : '#D9CCE0', H: i < hud.boss!.hp ? 'var(--pink-hot)' : '#D9CCE0', W: i < hud.boss!.hp ? '#FFC2D6' : '#D9CCE0' }} /></span>)}
             </Chip>
           )}
         </div>
         {/* top right: life-hearts (and the power you hold), pause */}
         <div style={{ position: 'absolute', right: `${pad.r}px`, top: `${pad.t}px`, display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-          <Chip label={`${hud.lives} life-hearts`} style={{ gap: '2px' }}>
-            {hud.power !== 'none' && <Sprite name={hud.power} style={{ margin: '-2px 1px -2px -2px' }} />}
+          <Chip label={`${hud.lives} ${W.lives}`} style={{ gap: '2px' }}>
+            {hud.power !== 'none' && <Sprite name={P[hud.power]} style={{ margin: '-2px 1px -2px -2px' }} />}
             {Array.from({ length: Math.max(LIVES, hud.lives) }, (_, i) => (
-              <span key={`${i}-${i < hud.lives}-${lostLife}`} class={i === hud.lives ? 'db-shake' : undefined}><Px grid={ICON.heart} colours={{ H: i < hud.lives ? 'var(--pink-hot)' : 'var(--shade-3)', W: i < hud.lives ? '#FFC2D6' : 'var(--shade-3)' }} /></span>
+              <span key={`${i}-${i < hud.lives}-${lostLife}`} class={i === hud.lives ? 'db-shake' : undefined}><Px grid={isBoy() ? ICON.star : ICON.heart} colours={{ Y: i < hud.lives ? '#FFD86A' : 'var(--shade-3)', H: i < hud.lives ? 'var(--pink-hot)' : 'var(--shade-3)', W: i < hud.lives ? (isBoy() ? '#FFFFFF' : '#FFC2D6') : 'var(--shade-3)' }} /></span>
             ))}
           </Chip>
           <Btn label="Pause" onClick={() => { if (phaseRef.current === 'play') { setPhase('paused'); play('tap'); } }} style={{ width: '16px', height: '16px', pointerEvents: 'auto' }}>
@@ -223,7 +225,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
         </div>
         {/* the level's name for a moment at the start */}
         <div class="db-banner" style={{ position: 'absolute', left: 0, right: 0, top: `${pad.t + 26}px`, display: hud.boss ? 'none' : 'flex', justifyContent: 'center' }}>
-          <Chip face={PINK} style={{ boxShadow: `${raised()}, inset 0 -2px 0 0 ${PINK_D}` }}><span class="db-t">{worldNo}-{levelNo} · {def.name}</span></Chip>
+          <Chip face={PINK} style={{ boxShadow: `${raised()}, inset 0 -2px 0 0 ${PINK_D}` }}><span class="db-t">{worldNo}-{levelNo} · {levelName(def)}</span></Chip>
         </div>
         {/* the controls (drawn here; the touch layer underneath takes the touches) */}
         <Pad x={pad.l} y={vh - pad.b - 28} on={held.l}><Px grid={ICON.left} /></Pad>
@@ -243,7 +245,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
           </Panel>
         )}
         {phase === 'over' && (
-          <Panel title="Out of hearts!">
+          <Panel title={W.out}>
             <span class="db-t" style={{ fontWeight: 600, color: 'var(--ink-2)', textAlign: 'center', whiteSpace: 'normal', lineHeight: '11px' }}>You found {hud.hearts} hearts · have another go!</span>
             <Btn pink onClick={() => onPlay(idx)} style={{ height: '18px', width: '100%' }}><Px grid={ICON.replay} /><span class="db-t">Try again</span></Btn>
             <Btn onClick={onMap} style={{ height: '16px', width: '100%' }}><Px grid={ICON.home} /><span class="db-t">Map</span></Btn>
@@ -297,12 +299,12 @@ function Clear({ vw, vh, res, total, par, next, onNext, onReplay, onMap }: { vw:
           <BigStar on={res.stars >= 3} size={18} delay={0.7} />
         </div>
         <div style={row}>
-          <Sprite name="heart" /><span class="db-t" style={{ flex: '1 1 auto' }}>Hearts</span>
+          <Sprite name={pieces().heart} /><span class="db-t" style={{ flex: '1 1 auto' }}>{words().Hearts}</span>
           <span class="db-t" style={{ color: PINK_D }}>{res.hearts}/{total}</span>
         </div>
         <div style={row}>
-          <Sprite name="locket" style={{ margin: '0 -2px' }} /><span class="db-t" style={{ flex: '1 1 auto' }}>Lockets</span>
-          {res.lockets.map((g, i) => <Sprite key={i} name={g ? 'locket' : 'locket_empty'} style={{ margin: '0 -1px' }} />)}
+          <Sprite name={pieces().locket} style={{ margin: '0 -2px' }} /><span class="db-t" style={{ flex: '1 1 auto' }}>{words().Lockets}</span>
+          {res.lockets.map((g, i) => <Sprite key={i} name={g ? pieces().locket : pieces().locket_empty} style={{ margin: '0 -1px' }} />)}
         </div>
         <div style={row}>
           <span style={{ width: '12px', display: 'flex', justifyContent: 'center' }}><Px grid={ICON.clock} /></span><span class="db-t" style={{ flex: '1 1 auto' }}>Time</span>

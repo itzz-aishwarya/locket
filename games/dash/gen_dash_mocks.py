@@ -13,7 +13,7 @@ T, VW, VH = 16, 422, 195
 LAY = json.load(open(os.path.join(PUBLIC, 'dash_tiles.json'), encoding='utf-8'))['layout']
 SPR = json.load(open(os.path.join(PUBLIC, 'dash_sprites.json'), encoding='utf-8'))['sprites']
 SHEET = Image.open(os.path.join(PUBLIC, 'dash_sprites.png')).convert('RGBA')
-TILES = {w: Image.open(os.path.join(PUBLIC, f'dash_tiles_{w}.png')).convert('RGBA') for w in ('candy', 'berry', 'tea', 'moon')}
+TILES = {w: Image.open(os.path.join(PUBLIC, f'dash_tiles_{w}.png')).convert('RGBA') for w in ('candy', 'berry', 'tea', 'moon', 'sky', 'jungle', 'cove', 'forest') if os.path.exists(os.path.join(PUBLIC, f'dash_tiles_{w}.png'))}
 AV = avatar()
 HERO = SP.hero_frames(AV)
 
@@ -215,7 +215,8 @@ def play(world):
 
 # ---------- the world map ----------
 WORLD_COL = {'candy': ('#FBDDE9', '#F4C2D8', '#E7B8CB'), 'berry': ('#C9EBC4', '#A8DE9A', '#86C08F'),
-             'tea': ('#FCE9D3', '#F5D7A6', '#DDB27A'), 'moon': ('#8C80C4', '#6F64AE', '#56498E')}
+             'tea': ('#FCE9D3', '#F5D7A6', '#DDB27A'), 'moon': ('#8C80C4', '#6F64AE', '#56498E'),
+             'sky': ('#D8E3EE', '#A9B8CC', '#7F8FB0'), 'jungle': ('#B9E58A', '#7CC26B', '#4E9A4E'), 'cove': ('#F8EBCC', '#F2DDB0', '#D9BE8A'), 'forest': ('#2F6B3A', '#1F4A2A', '#163A20')}
 def face_pin(im, cx, bottom):
     """The player's marker: her face (the app's head crop) in a cream circle with the ink ring, pointing down."""
     head = AV.crop((6, 3, 28, 25))
