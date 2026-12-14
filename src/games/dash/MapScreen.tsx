@@ -47,9 +47,6 @@ export function MapScreen({ L, save, onPlay, onExit }: { L: Layout; save: Save; 
     <div style={{ position: 'absolute', inset: 0, background: '#C7E3F7' }}>
       <div style={{ position: 'absolute', left: 0, top: 0, width: `${vw}px`, height: `${vh}px`, transform: `scale(${s})`, transformOrigin: '0 0' }}>
         <img src={asset('dash_map.png')} alt="" draggable={false} style={{ position: 'absolute', left: `${ox}px`, top: `${oy}px`, width: '844px', height: '195px', imageRendering: 'pixelated' }} />
-        {/* page turns */}
-        {page > 0 && <Btn label="Worlds 1 to 4" onClick={() => { play('tap'); setPage(0); }} style={{ position: 'absolute', left: `${pad.l}px`, top: `${Math.round(vh / 2) - 8}px`, width: '16px', height: '16px', pointerEvents: 'auto' }}><Px grid={ICON.back} /></Btn>}
-        {page < 1 && <Btn label="Worlds 5 to 8" onClick={() => { play('tap'); setPage(1); }} style={{ position: 'absolute', right: `${pad.r}px`, top: `${Math.round(vh / 2) - 8}px`, width: '16px', height: '16px', pointerEvents: 'auto' }}><Px grid={ICON.back} style={{ transform: 'scaleX(-1)' }} /></Btn>}
         {LEVELS.map((l, i) => {
           const [x, y] = NODES[i], boss = i % 4 === 3, open = unlocked(save, i), done = save.levels[l.id];
           if (Math.floor(i / 16) !== page) return null;
@@ -84,6 +81,15 @@ export function MapScreen({ L, save, onPlay, onExit }: { L: Layout; save: Save; 
         <Btn label="Back to Games" onClick={onExit} style={{ position: 'absolute', left: `${pad.l}px`, top: `${pad.t}px`, width: '16px', height: '16px' }}><Px grid={ICON.back} /></Btn>
         <div style={{ position: 'absolute', left: 0, right: 0, top: `${pad.t}px`, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
           <Chip face={PINK} style={{ height: '16px', padding: '0 8px', boxShadow: `${raised()}, inset 0 -2px 0 0 ${PINK_D}` }}><h1 class="db-t" style={{ margin: 0, fontSize: '11px', lineHeight: '12px', letterSpacing: '.6px' }}>Star Dash</h1></Chip>
+        </div>
+        {/* the two pages of the map (decision 97): worlds 1-4 and 5-8, always both a tap away */}
+        <div role="tablist" aria-label="Map pages" style={{ position: 'absolute', left: 0, right: 0, top: `${pad.t + 22}px`, display: 'flex', justifyContent: 'center', gap: '6px', pointerEvents: 'none' }}>
+          {([0, 1] as const).map((p) => (
+            <button key={p} type="button" role="tab" aria-selected={page === p} onClick={() => { if (page !== p) { play('tap'); setPage(p); } }}
+              style={{ pointerEvents: 'auto', height: '14px', padding: '0 7px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '9px', lineHeight: '14px', fontWeight: 700, color: INK, cursor: 'pointer', background: page === p ? PINK : CREAM, boxShadow: page === p ? `${ring()}, inset 0 -2px 0 0 ${PINK_D}` : ring() }}>
+              {p === 0 ? 'Worlds 1–4' : 'Worlds 5–8'}
+            </button>
+          ))}
         </div>
         <div style={{ position: 'absolute', right: `${pad.r}px`, top: `${pad.t}px`, display: 'flex', gap: '8px' }}>
           <Chip label={`${totalLockets(save)} ${wordsOf(LEVELS[here].world).lockets}`} style={{ height: '16px', paddingLeft: '0' }}><Sprite name={piecesOf(LEVELS[here].world).locket} /><span class="db-t" style={{ fontSize: '10px' }}>{totalLockets(save)}</span></Chip>

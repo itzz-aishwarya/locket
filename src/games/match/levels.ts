@@ -80,12 +80,12 @@ export const LEVELS: LevelDef[] = [
   // ---- World 7 · Ice Vault ----
   L(7, 1, 'Ice corners', { t: 'jelly', n: 12 }, 26, [...box(0, 0, 3, 2), ...box(4, 0, 3, 2)]),
   L(7, 2, 'Topaz chill', { t: 'collect', k: 3, n: 26 }, 31),
-  L(7, 3, 'Ice crystal', { t: 'jelly', n: heart.length }, 27, heart),
+  L(7, 3, 'Ice crystal', { t: 'jelly', n: heart.length }, 29, heart),
   L(7, 4, 'Cold chain', { t: 'combo', n: 8 }, 28),
   L(7, 5, 'Full freeze', { t: 'jelly', n: 28 }, 33, rows(2, 3, 4, 5)),
   // ---- World 8 · Star Forge ----
   L(8, 1, 'Amethyst bed', { t: 'collect', k: 4, n: 28 }, 33),
-  L(8, 2, 'Prism maker', { t: 'special', n: 6 }, 31),
+  L(8, 2, 'Prism maker', { t: 'special', n: 6 }, 33),
   L(8, 3, 'Meteor shower', { t: 'collect', k: 5, n: 28 }, 34),
   L(8, 4, 'Cascade forge', { t: 'combo', n: 10 }, 33),
   L(8, 5, 'Grand blast', { t: 'score', n: 2800 }, 36),
