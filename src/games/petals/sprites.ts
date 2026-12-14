@@ -1,11 +1,15 @@
 // Catch the Petals: the pixel art, as character grids (one character per art px, '.' is empty) in the app's palette.
 // The game paints them onto small canvases once and scales them up crisply; the poster and panels use them as SVG.
 
+import { isBoy } from '../../ui/theme';
+
 export const INK = '#5A3A57';
 export const PAL: Record<string, string> = {
   X: INK, P: '#F7B9CB', L: '#FFE3EC', D: '#E98AA8', W: '#FFFBF6', w: '#E9DCEB', Y: '#FFD86A', O: '#E9A94F',
   R: '#F0607A', r: '#C9405E', G: '#8BCB6B', g: '#5E9E4E', B: '#A8743F', K: '#3E2A3C', C: '#DFF1FB', S: '#FFF2B0',
   N: '#E9B87A', n: '#C98F52', E: '#C9B6C6',
+  // the boy theme's colours (decision 96): steel, teal, blue, rock, flame
+  M: '#93A4BB', m: '#55658A', T: '#2EE6D6', U: '#8FC1EA', u: '#3F7FD0', A: '#A9B8CC', a: '#7F8FB0', V: '#C9B6E3', F: '#FFB36B', f: '#F08A4B',
 };
 
 export type Grid = string[];
@@ -60,3 +64,40 @@ export function paint(grid: Grid): HTMLCanvasElement {
 
 /** Colours for a grid in PixelIcon form (only the characters it uses). */
 export const colours = (grid: Grid) => Object.fromEntries([...new Set(grid.join(''))].filter((c) => c !== '.').map((c) => [c, PAL[c] ?? INK]));
+
+// ---------- the boy theme: Catch the Comets (decision 96) ----------
+/** A comet fragment (the petal). */
+export const COMET: Grid = ['XX.....', 'XUUX...', '.XUUX..', '..XUUXX', '...XUWX', '....XX.'];
+/** A star bit and a moon rock (1 point each). */
+export const STARBIT: Grid = ['....X....', '...XYX...', 'XXXXYXXXX', 'XYYYWYYYX', '.XYYYYYX.', '..XYYYX..', '.XYYXYYX.', '.XYX.XYX.', '.XX...XX.'];
+export const MOONROCK: Grid = ['...XXX...', '..XAAAX..', '.XAAaAAX.', 'XAAAAAAaX', 'XAaAAAAaX', 'XAAAAaAaX', '.XAAAAaX.', '..XaaaX..', '...XXX...'];
+/** A gem and a gold bolt (2 points). */
+export const GEM: Grid = ['..XXXXX..', '.XUWUUUX.', 'XUUUUUUuX', 'XXXXXXXXX', '.XUUUUuX.', '.XUUUUuX.', '..XUUuX..', '...XUX...', '....X....'];
+export const BOLT: Grid = ['.....XX..', '....XYYX.', '...XYYX..', '..XYYYXXX', '.XYYYYYYX', '.XXXXYYX.', '....XYX..', '...XYX...', '...XX....'];
+/** The rare gold star (5 points). */
+export const GOLD_STAR: Grid = ['....X....', '...XYX...', 'XXXXYXXXX', 'XYYYWYYYX', '.XYYYYYX.', '..XYYYX..', '.XYYXYYX.', '.XX...XX.'];
+/** Hazards: an asteroid, and a UFO in two frames. */
+export const ASTEROID: Grid = ['..XXXXX..', '.XAAAaAX.', 'XAaAAAAaX', 'XAAAAaAAX', 'XAAaAAAaX', 'XaAAAAaaX', '.XAAaAaX.', '..XXXXX..', '.........'];
+export const UFO: [Grid, Grid] = [
+  ['....XXX....', '...XTWTX...', '..XXXXXXX..', '.XMMMMMMMX.', 'XMYMMYMMYMX', '.XXXXXXXXX.', '...X.X.X...', '...........'],
+  ['....XXX....', '...XTTTX...', '..XXXXXXX..', '.XMMMMMMMX.', 'XMMYMMYMMMX', '.XXXXXXXXX.', '....X.X....', '...X...X...'],
+];
+/** The steel bucket held in front of you. */
+export const BUCKET: Grid = [
+  'XXXXXXXXXXXXXXXXXX',
+  'XMMMMMMMMMMMMMMMMX',
+  'XXXXXXXXXXXXXXXXXX',
+  '.XmMMMMMMMMMMMMmX.',
+  '.XmMMMMMMMMMMMMmX.',
+  '.XmmMMMMMMMMMMmmX.',
+  '..XmmmmmmmmmmmmX..',
+  '..XXXXXXXXXXXXXX..',
+];
+/** Stars for lives, full and lost. */
+export const STAR_LIFE: Grid = ['...X...', '..XYX..', 'XXXYXXX', '.XYYYX.', '..XYX..', '.XYXYX.', '.X...X.'];
+export const STAR_EMPTY: Grid = ['...X...', '..XEX..', 'XXXEXXX', '.XEEEX.', '..XEX..', '.XEXEX.', '.X...X.'];
+export const PLANET: Grid = ['.....XXXXXX.....', '...XXUUUUUUXX...', '..XUUUUUUUUUUX..', '.XUUUUUUUUUUUUX.', 'XUUUUUUUUUUUUUUX', 'XuuUUUUUUUUUuuuX', '.XXXXXXXXXXXXXX.'];
+/** This phone's set of things: petals and fruit, or comets and gems. */
+export const things = () => (isBoy()
+  ? { petal: COMET, blossom: STARBIT, daisy: MOONROCK, fruitA: GEM, fruitB: BOLT, gold: GOLD_STAR, bugA: ASTEROID, bugB: UFO, basket: BUCKET, life: STAR_LIFE, lifeEmpty: STAR_EMPTY, cloud: PLANET }
+  : { petal: PETAL, blossom: BLOSSOM, daisy: DAISY, fruitA: STRAWBERRY, fruitB: APPLE, gold: GOLD, bugA: LADYBIRD, bugB: BEE, basket: BASKET, life: HEART, lifeEmpty: HEART_EMPTY, cloud: CLOUD });

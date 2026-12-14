@@ -15,6 +15,8 @@ import { NewPolaroid, NewPolaroidButton, PolaroidBoard, PolaroidView, useBoard }
 import { PullToRefresh } from './PullToRefresh';
 import { check as checkForUpdate } from '../../lib/update';
 import { WrapPoster } from '../wrap/WrapPoster';
+import { gameName } from '../../wrap/engine';
+import { isBoy } from '../theme';
 import { MINI_GAMES , metaName, metaTagline } from '../../games/registry';
 
 export type Tab = 'heartbeat' | 'chat' | 'games';
@@ -127,8 +129,8 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, onMini, openThrea
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px 14px' }}>
                 <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <b style={{ fontSize: '20px', lineHeight: '24px' }}>Wrap It Up!</b>
-                  <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 500, color: 'var(--ink-2)' }}>Push every gift onto a heart · daily puzzle with friends</span>
+                  <b style={{ fontSize: '20px', lineHeight: '24px' }}>{gameName()}</b>
+                  <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 500, color: 'var(--ink-2)' }}>{isBoy() ? 'Push every crate onto an X · daily puzzle with friends' : 'Push every gift onto a heart · daily puzzle with friends'}</span>
                 </div>
                 <button type="button" class="px-btn pink" onClick={onWrap} style={{ height: '44px', padding: '0 20px', fontSize: '18px' }}>Play</button>
               </div>

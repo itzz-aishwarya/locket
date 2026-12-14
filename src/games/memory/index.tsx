@@ -1,3 +1,5 @@
+import { isBoy } from '../../ui/theme';
+import { gameName } from './pictures';
 // Memory Locket: a cosy pixel pairs game. Solo on three board sizes (fewest moves wins stars and a place on the circle's
 // board), or a live duel with a friend in the circle (live.ts). The menu lists the duels waiting for a second player.
 import { useState } from 'preact/hooks';
@@ -18,7 +20,7 @@ import { Leaderboard } from './Leaderboard';
 import { MemoryPoster } from './Poster';
 import { Solo } from './Solo';
 
-export const META = { id: 'memory', name: 'Memory Locket', tagline: 'Find the pairs, alone or in a duel' };
+export const META = { id: 'memory', name: 'Memory Locket', boyName: 'Memory Vault', tagline: 'Find the pairs, alone or in a duel', boyTagline: 'Crack the pairs, alone or in a duel' };
 
 /** The game's poster on its Games card (350 × 200). */
 export function Poster() {
@@ -68,7 +70,7 @@ function Menu({ onExit, onBoard, onSolo, onDuel, say }: { onExit: () => void; on
 
   return (
     <>
-      <Header title="Memory Locket" sub={`${total} of 9 stars`} onBack={onExit} backLabel="Back to Games"
+      <Header title={gameName()} sub={`${total} of 9 stars`} onBack={onExit} backLabel="Back to Games"
         right={<button type="button" class="px-icon-btn" aria-label="Leaderboard" onClick={onBoard} style={{ width: '44px', height: '44px', background: '#FFE6A1' }}><PixelIcon grid={G.trophy} colours={{ X: INK, Y: '#FFD86A', C: 'var(--cream)' }} px={4} /></button>} />
       <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '8px 20px 20px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
         <section style={{ ...card, background: 'linear-gradient(var(--pink-light) 0 52px, var(--cream) 52px)' }} aria-label="Solo">
@@ -92,7 +94,7 @@ function Menu({ onExit, onBoard, onSolo, onDuel, say }: { onExit: () => void; on
             {[false, true].map((f) => (
               <button key={String(f)} type="button" role="radio" aria-checked={useFaces === f} disabled={f && !canFaces} onClick={() => pickFaces(f)}
                 style={{ flex: '1 1 0', height: '44px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, color: f && !canFaces ? 'var(--muted-2)' : INK, background: useFaces === f ? 'var(--pink)' : 'var(--cream)', boxShadow: 'var(--ring-2)', cursor: f && !canFaces ? 'default' : 'pointer' }}>
-                {f ? "Friends' faces" : 'Cute things'}
+                {f ? "Friends' faces" : isBoy() ? 'Cool things' : 'Cute things'}
               </button>
             ))}
           </div>

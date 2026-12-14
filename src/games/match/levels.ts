@@ -5,6 +5,7 @@
 // to the bottom, exists in the engine but no level uses it: on a 7-wide board the player gets too few chances to aim a
 // cherry down, so it tested at 5-15% clear however it was tuned.)
 import { CHERRY, type Clear, type Grid } from './engine';
+import { isBoy } from '../../ui/theme';
 
 export type Goal =
   | { t: 'score'; n: number }                 // reach n points
@@ -22,6 +23,21 @@ export const WORLDS = [
   { n: 3, name: 'Cupcake Tower', colour: '#FFE6A1' },
   { n: 4, name: 'Rainbow Parlour', colour: '#DCCBF2' },
 ];
+// the boy theme (decision 96): Gem Blast's worlds and level names over the same levels
+const WORLDS_BOY = [
+  { n: 1, name: 'Crystal Cave', colour: '#D3E7F7' },
+  { n: 2, name: 'Lava Mine', colour: '#FFD6A8' },
+  { n: 3, name: 'Ice Vault', colour: '#E4F0FA' },
+  { n: 4, name: 'Star Forge', colour: '#C9D8EE' },
+];
+const BOY_LEVEL_NAMES: Record<string, string> = {
+  '1-1': 'First strike', '1-2': 'Ruby run', '1-3': 'Blue streak', '1-4': 'Tidy haul', '1-5': 'Cave rush',
+  '2-1': 'Striped ore', '2-2': 'Chain reaction', '2-3': 'Emerald hunt', '2-4': 'Three stripes', '2-5': 'Lava party',
+  '3-1': 'Ice top', '3-2': 'Ice middle', '3-3': 'Frozen heart', '3-4': 'Cold corners', '3-5': 'Full freeze',
+  '4-1': 'Amethyst bed', '4-2': 'Prism maker', '4-3': 'Cascade', '4-4': 'Topaz forge', '4-5': 'Grand blast',
+};
+export const worlds = () => (isBoy() ? WORLDS_BOY : WORLDS);
+export const levelName = (l: LevelDef) => (isBoy() ? BOY_LEVEL_NAMES[l.id] ?? l.name : l.name);
 
 // jelly layouts, as cell indices on the 7 × 8 board
 const row = (y: number) => Array.from({ length: 7 }, (_, x) => y * 7 + x);

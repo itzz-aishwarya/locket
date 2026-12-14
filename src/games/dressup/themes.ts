@@ -1,6 +1,7 @@
 // Dress-Up Day's themes: one a day, picked from the date so the whole circle styles the same one.
 // Each has a backdrop for the stage (sky → floor) and a colour hint from the outfit palette.
 import { COLOURS } from '../../avatar/catalog';
+import { isBoy } from '../../ui/theme';
 
 export type Theme = { name: string; blurb: string; sky: [string, string]; floor: string; hint: string[] };
 
@@ -39,6 +40,27 @@ export const THEMES: Theme[] = [
   T('Cloud nine', 'Light as a cloud, soft as a dream.', ['#E6EEFF', '#FFFFFF'], '#DCE6F7', ['Cream', 'Sky', 'Lavender']),
 ];
 
+
+// the boy theme's wording for the same days (decision 96): the colours and hints stay, the names and blurbs suit a boy
+const BOY: [string, string][] = [
+  ['Campfire day', 'Flannel, marshmallows and a crackling fire.'], ['Moon mission', 'Suit up for a night on the moon.'],
+  ['Forest trek', 'Leaves everywhere: greens and a branch or two.'], ['Blue everything', 'Hair, eyes, outfit… all of it. Blue.'],
+  ['Rainy garage', 'Cocoa, grey skies and tools on the bench.'], ['Beach sunset', 'Warm peach skies and a breezy sea.'],
+  ['Royal guard', 'The smartest uniform, a crown-worthy entrance.'], ['Cozy pyjamas', 'Soft, sleepy and ready for a story.'],
+  ['Pizza night', 'Red sauce, a cheesy grin, a slice of fun.'], ['Mint chocolate', 'Cool mint with a cocoa swirl.'],
+  ['Treehouse club', 'Leafy greens and a secret password.'], ["Captain's day", 'Ahoy! Navy, white and a sea breeze.'],
+  ['Skate park', 'Decks, kickflips and a bow at the end.'], ['Starry night', 'Deep blues sprinkled with tiny stars.'],
+  ['Lemonade stand', 'Sunny yellow and fresh as a lemon.'], ['Autumn leaves', 'Ginger, cocoa and crunchy leaves.'],
+  ['Snow day', 'Snowflakes, cosy layers and rosy cheeks.'], ['Dragon forest', 'Mossy greens, scales and a little magic.'],
+  ['Arcade pop', 'Bright, loud and a bit silly.'], ['Library afternoon', 'Quiet colours, a good book, a cardigan.'],
+  ['Ice-cream parlour', 'Scoops of mint, peach and strawberry.'], ['Rainbow day', 'Every colour at once, the brighter the better.'],
+  ['Bakery morning', 'Aprons on, flour everywhere, warm buns.'], ['Lavender fields', 'Rows and rows of soft purple.'],
+  ['Shark lagoon', 'Sea-glass hair and a fin or two.'], ['Cherry picking', 'Red cherries, green leaves, a straw basket.'],
+  ['Birthday party', 'Balloons, cake and your coolest outfit.'], ["Lunch at Grandpa's", 'Checks, braces and the best biscuits.'],
+  ['Spring showers', 'Puddle boots and a sunny umbrella.'], ['Cloud nine', 'Light as a cloud, soft as a dream.'],
+];
+const themed = (t: Theme, i: number): Theme => (isBoy() && BOY[i] ? { ...t, name: BOY[i][0], blurb: BOY[i][1] } : t);
+
 /** Today on this phone, as 'YYYY-MM-DD' (the same key the other daily games use). */
 export const dayKey = (d = new Date()) => d.toLocaleDateString('en-CA');
 export const yesterdayKey = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
@@ -46,7 +68,8 @@ export const yesterdayKey = () => { const d = new Date(); d.setDate(d.getDate() 
 /** The theme for a day: a fixed shuffle (×7 is coprime with 30) so neighbouring days feel different. */
 export function themeFor(day: string): Theme {
   const n = Math.round(Date.parse(`${day}T00:00:00Z`) / 86_400_000);
-  return THEMES[(((n * 7) % THEMES.length) + THEMES.length) % THEMES.length];
+  const i = (((n * 7) % THEMES.length) + THEMES.length) % THEMES.length;
+  return themed(THEMES[i], i);
 }
 
 /** A hint colour's swatch (falls back to cream if the palette ever renames it). */

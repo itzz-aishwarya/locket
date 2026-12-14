@@ -1,3 +1,4 @@
+import { gameName } from './pictures';
 // The live Memory duel: two friends in the circle take turns on one board. Like Wrap It Up!'s co-op (src/wrap/coop.ts), no
 // tables: a realtime channel per room carries who is there (presence) and the game (broadcast). The host's phone is the
 // referee: it deals the deck, checks each flip the guest asks for and sends the whole board back, so both phones always
@@ -40,7 +41,7 @@ const CODE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 /** A short room code that reads well in the chat (no 0/O or 1/I). */
 export const newRoom = () => Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join('');
 export const cleanRoom = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-export const inviteText = (room: string) => `🎴 Duel me in Memory Locket! Room ${room} ${inviteTag('memory', room)}`;
+export const inviteText = (room: string) => `🎴 Duel me in ${gameName()}! Room ${room} ${inviteTag('memory', room)}`;
 
 const emptyBoard = (size: SizeId): Board => ({ round: 0, phase: 'lobby', size, deck: [], up: [], owner: [], turn: 0, scores: [0, 0], guest: '', seq: 0 });
 

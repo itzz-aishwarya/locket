@@ -7,14 +7,15 @@ import { type Member, useCloud } from '../../state/cloud';
 import { ICONS, Loader, PixelIcon } from '../../ui/icons';
 import { G, Header, Stars } from '../../ui/wrap/Wrap';
 import { loadScores, myBest, type ScoreRow, today } from '../scores';
-import { Sweet } from './art';
+import { Sweet, sweets } from './art';
+import { isBoy } from '../../ui/theme';
 import { MOVES, STAR_AT } from './engine';
-import { goalText, LEVELS, WORLDS } from './levels';
+import { goalText, levelName, LEVELS, worlds } from './levels';
 import { cleared, current, loadSave, starsOf, totalStars, unlocked } from './progress';
 import { MatchStyles, type Mode, periodOf, Play } from './play';
 
 export { Poster } from './poster';
-export const META = { id: 'match', name: 'Pastel Match', tagline: 'Swap sweets to make rows of three' };
+export const META = { id: 'match', name: 'Pastel Match', boyName: 'Gem Blast', tagline: 'Swap sweets to make rows of three', boyTagline: 'Swap gems to blast rows of three' };
 
 const INK = 'var(--ink)';
 const R2 = 'var(--ring-2)';
@@ -29,7 +30,8 @@ const Face = ({ look, size }: { look?: Member['look']; size: number }) => (
 );
 
 type View = { v: 'menu' } | { v: 'play'; mode: Mode } | { v: 'board'; tab: 'daily' | 'all'; from?: Mode };
-const SWEET_NAMES = ['strawberry macaron', 'heart candy', 'bow', 'cupcake', 'star cookie', 'flower'];
+const SWEET_NAMES = () => sweets().map((a) => a.name);
+const W = isBoy() ? 'gem' : 'sweet';
 
 /** The game, full screen; Back returns to the Games tab. */
 export function Game({ onExit }: { onExit: () => void }) {
@@ -61,7 +63,7 @@ function Menu({ onExit, onPlay, onBoard }: { onExit: () => void; onPlay: (m: Mod
 
   return (
     <>
-      <Header title={META.name} sub={META.tagline} onBack={onExit} backLabel="Back to Games"
+      <Header title={isBoy() ? META.boyName : META.name} sub={isBoy() ? META.boyTagline : META.tagline} onBack={onExit} backLabel="Back to Games"
         right={<button type="button" class="px-icon-btn" aria-label="Leaderboard" onClick={onBoard} style={{ width: '44px', height: '44px', background: '#FFE6A1' }}>{trophy}</button>} />
       <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '8px 20px 20px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
         {/* the six sweets, bobbing */}
@@ -73,7 +75,7 @@ function Menu({ onExit, onPlay, onBoard }: { onExit: () => void; onPlay: (m: Mod
 
         <div style={{ ...card, flex: 'none', background: 'linear-gradient(var(--pink-light) 0 52px, var(--cream) 52px)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '16px' }}>
-            <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Daily sweets</h2>
+            <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>{isBoy() ? 'Daily gems' : 'Daily sweets'}</h2>
             <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>{MOVES} moves</span>
           </div>
           <p style={{ ...note, margin: 0 }}>One board a day, the same for the whole circle. Highest score wins. A new board at midnight.</p>
@@ -112,9 +114,9 @@ function Menu({ onExit, onPlay, onBoard }: { onExit: () => void; onPlay: (m: Mod
           <h2 style={{ margin: '0 0 12px', fontSize: '18px', lineHeight: '22px' }}>How to play</h2>
           {[
             { art: <span style={{ display: 'flex' }}><Sweet k={1} size={24} /><Sweet k={1} size={24} /><Sweet k={1} size={24} /></span>, text: 'Swipe a sweet into its neighbour’s place (or tap one, then the other) to make a row of 3.' },
-            { art: <Sweet k={2} sp="stripe" size={36} />, text: 'Match 4 for a striped sweet: when it pops, it clears its whole row.' },
-            { art: <Sweet k={0} sp="rainbow" size={36} />, text: 'Match 5 for a rainbow sweet: swap it with any sweet to clear all of that kind.' },
-            { art: <b style={{ fontSize: '18px' }}>×2</b>, text: `Sweets falling into new matches score more each time. Stars at ${STAR_AT.join(', ')}.` },
+            { art: <Sweet k={2} sp="stripe" size={36} />, text: '`Match 4 for a striped ${W}: when it pops, it clears its whole row.`' },
+            { art: <Sweet k={0} sp="rainbow" size={36} />, text: `Match 5 for a ${isBoy() ? 'prism' : 'rainbow sweet'}: swap it with any ${W} to clear all of that kind.` },
+            { art: <b style={{ fontSize: '18px' }}>×2</b>, text: `${isBoy() ? 'Gems' : 'Sweets'} falling into new matches score more each time. Stars at ${STAR_AT.join(', ')}.` },
           ].map((h, i) => (
             <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: i ? '10px' : 0 }}>
               <span style={{ width: '76px', flex: 'none', display: 'flex', justifyContent: 'center' }}>{h.art}</span>
@@ -140,7 +142,7 @@ function Leaderboard({ tab, onTab, onBack }: { tab: 'daily' | 'all'; onTab: (t: 
 
   return (
     <>
-      <Header title="Leaderboard" sub="Your circle" onBack={onBack} backLabel="Back to Pastel Match" />
+      <Header title="Leaderboard" sub="Your circle" onBack={onBack} backLabel={`Back to ${isBoy() ? META.boyName : META.name}`} />
       <div role="tablist" aria-label="Leaderboard" style={{ flex: 'none', display: 'flex', gap: '8px', margin: '8px 20px 16px' }}>
         {([['daily', 'Today'], ['all', 'All time']] as const).map(([k, t]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => onTab(k)} style={{ flex: '1 1 0', height: '44px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '17px', fontWeight: 700, color: 'var(--ink)', background: tab === k ? 'var(--pink)' : 'var(--cream)', boxShadow: 'var(--ring-4)', cursor: 'pointer' }}>{t}</button>
@@ -179,7 +181,7 @@ function LevelMap({ onPlay }: { onPlay: (id: string) => void }) {
         <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Levels</h2>
         <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>{total} of {LEVELS.length * 3} <Stars n={1} px={2} gap={0} /></span>
       </div>
-      {WORLDS.map((w) => {
+      {worlds().map((w) => {
         const levels = LEVELS.filter((l) => l.world === w.n);
         const open = unlocked(save, LEVELS.indexOf(levels[0]));
         return (
@@ -192,9 +194,9 @@ function LevelMap({ onPlay }: { onPlay: (id: string) => void }) {
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               {levels.map((l) => {
                 const i = LEVELS.indexOf(l), ok = unlocked(save, i), st = starsOf(save, l.id), isCur = i === cur;
-                const label = `Level ${l.id}, ${l.name}: ${goalText(l.goal, SWEET_NAMES)} in ${l.moves} moves${ok ? `, ${st} stars` : ', locked'}`;
+                const label = `Level ${l.id}, ${levelName(l)}: ${goalText(l.goal, SWEET_NAMES())} in ${l.moves} moves${ok ? `, ${st} stars` : ', locked'}`;
                 return ok ? (
-                  <button key={l.id} type="button" aria-label={label} title={goalText(l.goal, SWEET_NAMES)} onClick={() => onPlay(l.id)}
+                  <button key={l.id} type="button" aria-label={label} title={goalText(l.goal, SWEET_NAMES())} onClick={() => onPlay(l.id)}
                     style={{ width: '58px', height: '64px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: 0, border: 0, borderRadius: 0, fontFamily: 'inherit', color: 'var(--ink)', background: isCur ? 'var(--pink)' : cleared(save, l.id) ? 'var(--cream)' : 'var(--cream-2)', boxShadow: 'var(--ring-4), 0 6px 0 0 var(--ink)', cursor: 'pointer' }}>
                     <b style={{ fontSize: '20px', lineHeight: '22px' }}>{l.n}</b><Stars n={st} px={2} gap={1} />
                   </button>

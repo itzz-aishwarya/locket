@@ -4,6 +4,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import { useProfile } from '../../state/profile';
+import { gameName } from '../../wrap/engine';
+import { isBoy } from '../theme';
 
 const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
 const LOOP = 5200, PUSH_FROM = 400, PUSH_TO = 3000, DIST = 76; // ms; the push covers 76 px
@@ -19,7 +21,12 @@ const Heart = ({ left, top, d }: { left: number; top: number; d: number }) => (
     <svg width="18" height="16" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="var(--pink-mid)" d="M1 0h2v1H1zM6 0h2v1H6zM0 1h9v3H0zM1 4h7v1H1zM2 5h5v1H2zM3 6h3v1H3zM4 7h1v1H4z" /><path fill="var(--pink-pale)" d="M1 1h1v1H1z" /></svg>
   </span>
 );
-const tile = (i: number) => `url(${asset('wrap_tiles.png')}) ${-i * S}px 0 / ${13 * S}px ${S}px no-repeat`;
+const tile = (i: number) => `url(${asset(isBoy() ? 'wrap_tiles_boy_1.png' : 'wrap_tiles.png')}) ${-i * S}px 0 / ${13 * S}px ${S}px no-repeat`;
+const Star = ({ left, top, d }: { left: number; top: number; d: number }) => (
+  <span class="lk-bob" style={{ position: 'absolute', left: `${left}px`, top: `${top}px`, display: 'flex', animationDelay: `${d}s` }}>
+    <svg width="18" height="16" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#FFE6A1" d="M4 0h1v1H4zM3 1h3v1H3zM0 2h9v1H0zM1 3h7v1H1zM2 4h5v1H2zM2 5h5v1H2zM1 6h3v1H1zM5 6h3v1H5zM0 7h2v1H0zM7 7h2v1H7z" /></svg>
+  </span>
+);
 
 /** `still` shows the finished moment without animating (the small cards in Chat). */
 export function WrapPoster({ width = 350, height = 200, still: fixed = false, title = true }: { width?: number; height?: number; still?: boolean; title?: boolean }) {
@@ -48,10 +55,8 @@ export function WrapPoster({ width = 350, height = 200, still: fixed = false, ti
   const burst = done && t < PUSH_TO + 1400;
 
   return (
-    <div role="img" aria-label="Wrap It Up!: you push a gift box onto a heart in a pink gift shop" style={{ position: 'relative', width: `${width}px`, height: `${height}px`, overflow: 'hidden', background: `url(${asset('wrap_poster_bg.png')}) 0 0 / 350px 200px no-repeat`, imageRendering: 'pixelated' }}>
-      <Heart left={96} top={58} d={0} />
-      <Heart left={200} top={22} d={0.9} />
-      <Heart left={170} top={70} d={1.6} />
+    <div role="img" aria-label={isBoy() ? 'Cargo Crew: you push a crate onto an X mark in a cargo bay' : 'Wrap It Up!: you push a gift box onto a heart in a pink gift shop'} style={{ position: 'relative', width: `${width}px`, height: `${height}px`, overflow: 'hidden', background: `url(${asset(isBoy() ? 'wrap_poster_bg_boy.png' : 'wrap_poster_bg.png')}) 0 0 / 350px 200px no-repeat`, imageRendering: 'pixelated' }}>
+      {(isBoy() ? [Star, Star, Star] : [Heart, Heart, Heart]).map((Bob, i) => <Bob key={i} left={[96, 200, 170][i]} top={[58, 22, 70][i]} d={[0, 0.9, 1.6][i]} />)}
       <Sparkle left={262} top={44} d={0.2} />
       <Sparkle left={330} top={92} d={1.1} />
       <Sparkle left={300} top={60} d={0.7} />
@@ -67,7 +72,7 @@ export function WrapPoster({ width = 350, height = 200, still: fixed = false, ti
         </span>
       )}
 
-      {title && <span class="on-scene-title" style={{ position: 'absolute', left: '14px', top: '8px', fontSize: '30px', lineHeight: '34px', fontWeight: 700 }}>Wrap It Up!</span>}
+      {title && <span class="on-scene-title" style={{ position: 'absolute', left: '14px', top: '8px', fontSize: '30px', lineHeight: '34px', fontWeight: 700 }}>{gameName()}</span>}
     </div>
   );
 }

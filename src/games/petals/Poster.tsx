@@ -4,7 +4,8 @@
 import { Avatar } from '../../avatar/Avatar';
 import { useProfile } from '../../state/profile';
 import { PixelIcon } from '../../ui/icons';
-import { BASKET, BEE, BLOSSOM, CLOUD, colours, DAISY, GOLD, type Grid, LADYBIRD, PETAL, STRAWBERRY } from './sprites';
+import { BASKET, colours, type Grid, things } from './sprites';
+import { isBoy } from '../../ui/theme';
 
 const AV_LEFT = 230, AV_TOP = 40, Z = 3; // the avatar box (102×150) and the art scale
 const BASKET_X = AV_LEFT + (102 - BASKET[0].length * Z) / 2, BASKET_Y = AV_TOP + 75;
@@ -29,15 +30,16 @@ const Sprite = ({ grid, left, top, px = Z, cls, d = 0 }: { grid: Grid; left: num
 );
 
 export function Poster() {
-  const profile = useProfile();
+  const profile = useProfile(), T = things(), boy = isBoy();
+  const BEE = T.bugB, BLOSSOM = T.blossom, CLOUD = T.cloud, DAISY = T.daisy, GOLD = T.gold, LADYBIRD = T.bugA, PETAL = T.petal, STRAWBERRY = T.fruitA;
   return (
-    <div role="img" aria-label="Catch the Petals: you hold a basket as petals, fruit and a golden heart fall into it" style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden', background: 'linear-gradient(#BFE3F5 0 40px, #C8E5F5 40px 80px, #D6E8F6 80px 116px, #E6E7F3 116px 146px, #FCE3EE 146px)' }}>
+    <div role="img" aria-label={boy ? 'Catch the Comets: you hold a bucket as comets, gems and a gold star fall into it' : 'Catch the Petals: you hold a basket as petals, fruit and a golden heart fall into it'} style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden', background: boy ? '#1A2350' : 'linear-gradient(#BFE3F5 0 40px, #C8E5F5 40px 80px, #D6E8F6 80px 116px, #E6E7F3 116px 146px, #FCE3EE 146px)' }}>
       <style>{CSS}</style>
       <Sprite grid={CLOUD} left={276} top={10} />
       <Sprite grid={CLOUD} left={150} top={52} px={2} />
-      <span aria-hidden="true" style={{ position: 'absolute', left: '-50px', bottom: '18px', width: '260px', height: '90px', borderRadius: '50%', background: '#DCEFCB' }} />
-      <span aria-hidden="true" style={{ position: 'absolute', right: '-70px', bottom: '14px', width: '300px', height: '76px', borderRadius: '50%', background: '#C6E6AE' }} />
-      <span aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '28px', background: '#A9D58F', boxShadow: 'inset 0 4px 0 0 #95C97B' }} />
+      <span aria-hidden="true" style={{ position: 'absolute', left: '-50px', bottom: '18px', width: '260px', height: '90px', borderRadius: '50%', background: boy ? '#55658A' : '#DCEFCB' }} />
+      <span aria-hidden="true" style={{ position: 'absolute', right: '-70px', bottom: '14px', width: '300px', height: '76px', borderRadius: '50%', background: boy ? '#3F4C70' : '#C6E6AE' }} />
+      <span aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '28px', background: boy ? '#A9B8CC' : '#A9D58F', boxShadow: `inset 0 4px 0 0 ${boy ? '#7F8FB0' : '#95C97B'}` }} />
 
       <Sprite grid={DAISY} left={14} top={160} px={2} />
       <Sprite grid={BLOSSOM} left={40} top={168} px={2} />
@@ -66,7 +68,7 @@ export function Poster() {
       <Sprite grid={STRAWBERRY} left={BASKET_X + 24} top={6} cls="ptp-fall" d={-1.8} />
       <Sprite grid={GOLD} left={BASKET_X + 14} top={10} cls="ptp-fall" d={-0.9} />
 
-      <Sprite grid={BASKET} left={BASKET_X} top={BASKET_Y} />
+      <Sprite grid={T.basket} left={BASKET_X} top={BASKET_Y} />
       <svg class="lk-twinkle" width="9" height="9" viewBox="0 0 3 3" shape-rendering="crispEdges" aria-hidden="true" style={{ position: 'absolute', left: `${BASKET_X - 10}px`, top: `${BASKET_Y - 8}px` }}>
         <path fill="#FFFFFF" d="M1 0h1v1H1zM0 1h3v1H0zM1 2h1v1H1z" />
       </svg>

@@ -1,3 +1,4 @@
+import { gameName } from '../../wrap/engine';
 // Wrap It Up! cards in Chat: a challenge ("Beat my 34 moves on 1-8"; Try it plays that level, and the result goes back
 // to the same chat), a race invite or a play-together invite (Join opens the room; old invites say it has closed).
 import { levelById, readChallenge } from '../../wrap/engine';
@@ -42,7 +43,7 @@ export function ChallengeCard({ text, msg, mine, from, thread }: { text: string;
       <Banner />
       <div style={{ padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
         <b style={{ fontSize: '16px', lineHeight: '20px' }}>Play together · {clv.name}</b>
-        <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' }}>Wrap It Up! · two of you on one board · {clv.id}</span>
+        <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' }}>{gameName()} · two of you on one board · {clv.id}</span>
         <button type="button" class="px-btn pink" onClick={() => openWrap({ coop: { room: co.room, level: co.level } })} style={{ height: '40px', fontSize: '16px' }}>{mine ? 'Back to the room' : 'Join'}</button>
       </div>
     </div>
@@ -53,7 +54,7 @@ export function ChallengeCard({ text, msg, mine, from, thread }: { text: string;
       <Banner />
       <div style={{ padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
         <b style={{ fontSize: '16px', lineHeight: '20px' }}>{mine ? 'Your race' : `${from}'s race`} · {lv.name}</b>
-        <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' }}>Wrap It Up! live race · {lv.id}</span>
+        <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' }}>{gameName()} live race · {lv.id}</span>
         <button type="button" class="px-btn pink" onClick={() => openWrap({ race: { room: inv.room, level: inv.level } })} style={{ height: '40px', fontSize: '16px' }}>{mine ? 'Back to the race' : 'Join race'}</button>
       </div>
     </div>
@@ -65,7 +66,7 @@ export function ChallengeCard({ text, msg, mine, from, thread }: { text: string;
       <Banner />
       <div style={{ padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
         <b style={{ fontSize: '16px', lineHeight: '20px' }}>Beat {mine ? 'my' : `${from}'s`} {ch.moves} moves</b>
-        <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' }}>Wrap It Up! · {ch.level.id} · {ch.level.name}</span>
+        <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 600, color: 'var(--ink-2)' }}>{gameName()} · {ch.level.id} · {ch.level.name}</span>
         {!mine && (
           <button type="button" class="px-btn pink" onClick={() => openWrap({ level: ch.level.id, challenge: { msg, from, thread, moves: ch.moves } })} style={{ height: '40px', fontSize: '16px' }}>Try it</button>
         )}
