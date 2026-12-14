@@ -3,10 +3,9 @@
 // and the pause, level-clear and out-of-hearts panels.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { DEFAULT_LOOK } from '../../avatar/catalog';
-import { isBoy } from '../../ui/theme';
 import { play, type Sfx } from '../../lib/sound';
 import { useProfile } from '../../state/profile';
-import { loadArt, WORLDS, pieces, skyOf, words } from './assets';
+import { loadArt, type World, WORLDS, piecesOf, skyOf, wordsOf } from './assets';
 import { clampCam, DT, type Ev, HW, type Input, LIVES, newRun, parseLevel, type Power, type Run, starsFor, step } from './engine';
 import type { Layout } from './Game';
 import { buildHero } from './hero';
@@ -35,7 +34,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
   const phaseRef = useRef<Phase>('play');
   const [phase, setPhaseState] = useState<Phase>('play');
   const setPhase = (p: Phase) => { phaseRef.current = p; setPhaseState(p); };
-  const P = pieces(), W = words();
+  const P = piecesOf(def.world), W = wordsOf(def.world);
   const [hud, setHud] = useState<Hud>({ hearts: 0, lockets: lv.lockets.map(() => false), time: 0, lives: LIVES, power: 'none', boss: null });
   const [result, setResult] = useState<Result | null>(null);
   const [lostLife, setLostLife] = useState(0);
@@ -192,7 +191,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
   const quit = (to: () => void) => { bank(); to(); };
   return (
     <div style={{ position: 'absolute', inset: 0, background: skyOf(def.world) }}>
-      <canvas ref={canvas} aria-label={`${isBoy() ? 'Rocket Dash' : 'Petal Dash'}, level ${worldNo}-${levelNo}: ${levelName(def)}`} style={{ position: 'absolute', left: 0, top: 0, width: `${vw * s}px`, height: `${vh * s}px`, imageRendering: 'pixelated' }} />
+      <canvas ref={canvas} aria-label={`Star Dash, level ${worldNo}-${levelNo}: ${levelName(def)}`} style={{ position: 'absolute', left: 0, top: 0, width: `${vw * s}px`, height: `${vh * s}px`, imageRendering: 'pixelated' }} />
       {/* the touch layer (under the HUD's own buttons) */}
       <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => e.preventDefault()}
         style={{ position: 'absolute', inset: 0, touchAction: 'none' }} />
@@ -207,7 +206,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
           {hud.boss && (
             <Chip face="#EFE6F7" label={`${hud.boss.name}: ${hud.boss.hp} of ${hud.boss.max}`} style={{ gap: '2px' }}>
               <span class="db-t" style={{ marginRight: '2px' }}>{hud.boss.name}</span>
-              {Array.from({ length: hud.boss.max }, (_, i) => <span key={`${i}-${i < hud.boss!.hp}`} class={i === hud.boss!.hp ? 'db-shake' : undefined}><Px grid={isBoy() ? ICON.star : ICON.heart} colours={{ Y: i < hud.boss!.hp ? '#FFD86A' : '#D9CCE0', H: i < hud.boss!.hp ? 'var(--pink-hot)' : '#D9CCE0', W: i < hud.boss!.hp ? '#FFC2D6' : '#D9CCE0' }} /></span>)}
+              {Array.from({ length: hud.boss.max }, (_, i) => <span key={`${i}-${i < hud.boss!.hp}`} class={i === hud.boss!.hp ? 'db-shake' : undefined}><Px grid={ICON.heart} colours={{ Y: i < hud.boss!.hp ? '#FFD86A' : '#D9CCE0', H: i < hud.boss!.hp ? 'var(--pink-hot)' : '#D9CCE0', W: i < hud.boss!.hp ? '#FFC2D6' : '#D9CCE0' }} /></span>)}
             </Chip>
           )}
         </div>
@@ -216,7 +215,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
           <Chip label={`${hud.lives} ${W.lives}`} style={{ gap: '2px' }}>
             {hud.power !== 'none' && <Sprite name={P[hud.power]} style={{ margin: '-2px 1px -2px -2px' }} />}
             {Array.from({ length: Math.max(LIVES, hud.lives) }, (_, i) => (
-              <span key={`${i}-${i < hud.lives}-${lostLife}`} class={i === hud.lives ? 'db-shake' : undefined}><Px grid={isBoy() ? ICON.star : ICON.heart} colours={{ Y: i < hud.lives ? '#FFD86A' : 'var(--shade-3)', H: i < hud.lives ? 'var(--pink-hot)' : 'var(--shade-3)', W: i < hud.lives ? (isBoy() ? '#FFFFFF' : '#FFC2D6') : 'var(--shade-3)' }} /></span>
+              <span key={`${i}-${i < hud.lives}-${lostLife}`} class={i === hud.lives ? 'db-shake' : undefined}><Px grid={ICON.heart} colours={{ Y: i < hud.lives ? '#FFD86A' : 'var(--shade-3)', H: i < hud.lives ? 'var(--pink-hot)' : 'var(--shade-3)', W: i < hud.lives ? '#FFC2D6' : 'var(--shade-3)' }} /></span>
             ))}
           </Chip>
           <Btn label="Pause" onClick={() => { if (phaseRef.current === 'play') { setPhase('paused'); play('tap'); } }} style={{ width: '16px', height: '16px', pointerEvents: 'auto' }}>
@@ -252,7 +251,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
           </Panel>
         )}
         {phase === 'clear' && result && (
-          <Clear vw={vw} vh={vh} res={result} total={run.current.heartsTotal} par={def.par} next={next} onNext={() => next !== null && onPlay(next)} onReplay={() => onPlay(idx)} onMap={onMap} />
+          <Clear world={def.world} vw={vw} vh={vh} res={result} total={run.current.heartsTotal} par={def.par} next={next} onNext={() => next !== null && onPlay(next)} onReplay={() => onPlay(idx)} onMap={onMap} />
         )}
       </div>
     </div>
@@ -283,7 +282,8 @@ const BigStar = ({ on, size, delay }: { on: boolean; size: number; delay: number
   </span>
 );
 
-function Clear({ vw, vh, res, total, par, next, onNext, onReplay, onMap }: { vw: number; vh: number; res: Result; total: number; par: number; next: number | null; onNext: () => void; onReplay: () => void; onMap: () => void }) {
+function Clear({ world, vw, vh, res, total, par, next, onNext, onReplay, onMap }: { world: World; vw: number; vh: number; res: Result; total: number; par: number; next: number | null; onNext: () => void; onReplay: () => void; onMap: () => void }) {
+  const P = piecesOf(world), W = wordsOf(world);
   const row = { display: 'flex', alignItems: 'center', gap: '6px', height: '22px', borderBottom: '1px solid #F2E4EA' } as const;
   const top = Math.max(26, Math.round((vh - 150) / 2));
   return (
@@ -299,12 +299,12 @@ function Clear({ vw, vh, res, total, par, next, onNext, onReplay, onMap }: { vw:
           <BigStar on={res.stars >= 3} size={18} delay={0.7} />
         </div>
         <div style={row}>
-          <Sprite name={pieces().heart} /><span class="db-t" style={{ flex: '1 1 auto' }}>{words().Hearts}</span>
+          <Sprite name={P.heart} /><span class="db-t" style={{ flex: '1 1 auto' }}>{W.Hearts}</span>
           <span class="db-t" style={{ color: PINK_D }}>{res.hearts}/{total}</span>
         </div>
         <div style={row}>
-          <Sprite name={pieces().locket} style={{ margin: '0 -2px' }} /><span class="db-t" style={{ flex: '1 1 auto' }}>{words().Lockets}</span>
-          {res.lockets.map((g, i) => <Sprite key={i} name={g ? pieces().locket : pieces().locket_empty} style={{ margin: '0 -1px' }} />)}
+          <Sprite name={P.locket} style={{ margin: '0 -2px' }} /><span class="db-t" style={{ flex: '1 1 auto' }}>{W.Lockets}</span>
+          {res.lockets.map((g, i) => <Sprite key={i} name={g ? P.locket : P.locket_empty} style={{ margin: '0 -1px' }} />)}
         </div>
         <div style={row}>
           <span style={{ width: '12px', display: 'flex', justifyContent: 'center' }}><Px grid={ICON.clock} /></span><span class="db-t" style={{ flex: '1 1 auto' }}>Time</span>

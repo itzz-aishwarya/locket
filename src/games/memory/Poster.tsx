@@ -5,8 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import { useProfile } from '../../state/profile';
 import { Back, Face, Sparkle } from './Card';
-import { PAL, pictures } from './pictures';
-import { isBoy } from '../../ui/theme';
+import { ALL_PICTURES, PAL } from './pictures';
 import { PixelIcon } from '../../ui/icons';
 
 const LOOP = 6400, STEP = 80, FLIP = 240;
@@ -52,12 +51,12 @@ export function MemoryPoster() {
   const hop = fresh.length && t % 600 < 300 ? -8 : 0;
 
   return (
-    <div role="img" aria-label={isBoy() ? 'Memory Vault: you beside a table of vault cards, turning them over to find matching pairs' : 'Memory Locket: you beside a table of locket cards, turning them over to find matching pairs'}
+    <div role="img" aria-label="Pair Up: you beside a table of face-down cards, turning them over to find matching pairs"
       style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden', background: 'conic-gradient(#FCE3EB 25%, #F9D5E1 0 50%, #FCE3EB 0 75%, #F9D5E1 0) 0 0 / 32px 32px' }}>
       {/* the table */}
       <span aria-hidden="true" style={{ position: 'absolute', left: '108px', top: '50px', width: '242px', height: '156px', background: '#C9B3E6', boxShadow: 'inset 4px 4px 0 0 var(--lilac), 0 0 0 4px var(--ink)' }} />
-      <span aria-hidden="true" class="lk-bob" style={{ position: 'absolute', left: '286px', top: '8px' }}><PixelIcon grid={pictures()[isBoy() ? {heart: 'rocket', star: 'gem', flower: 'planet', cat: 'dino', bunny: 'robot', cake: 'trophy'}['heart' as 'heart'] ?? Object.keys(pictures())[0] : 'heart']} colours={PAL} px={3} /></span>
-      <span aria-hidden="true" class="lk-bob" style={{ position: 'absolute', left: '246px', top: '16px', animationDelay: '0.8s' }}><PixelIcon grid={pictures()[isBoy() ? {heart: 'rocket', star: 'gem', flower: 'planet', cat: 'dino', bunny: 'robot', cake: 'trophy'}['star' as 'heart'] ?? Object.keys(pictures())[0] : 'star']} colours={PAL} px={2} /></span>
+      <span aria-hidden="true" class="lk-bob" style={{ position: 'absolute', left: '286px', top: '8px' }}><PixelIcon grid={ALL_PICTURES.heart} colours={PAL} px={3} /></span>
+      <span aria-hidden="true" class="lk-bob" style={{ position: 'absolute', left: '246px', top: '16px', animationDelay: '0.8s' }}><PixelIcon grid={ALL_PICTURES.star} colours={PAL} px={2} /></span>
       <Sparkle left={20} top={58} d={0.3} />
       <Sparkle left={326} top={40} d={1.2} />
       <Sparkle left={230} top={6} d={0.7} />

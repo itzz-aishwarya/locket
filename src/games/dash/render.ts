@@ -1,6 +1,6 @@
 // Draws a Petal Dash frame at art resolution (1 art px = 1 canvas px; the canvas is scaled up crisp by CSS):
 // three parallax layers, the level's still tiles (pre-rendered once per level), then everything that moves.
-import { type Art, CELL, drawSprite, pieces, skinOf, skyOf } from './assets';
+import { type Art, CELL, drawSprite, piecesOf, skinOf, skyOf } from './assets';
 import { BLOCK, bossFrame, FLOAT, GIFT, GIFT_EMPTY, GROUND, HAZARD, HH, HW, itemY, type Level, LIQUID, LIQUID_TOP, ONEWAY, OY, ROWS, type Run, T, VIEW_H } from './engine';
 import { FW, type HeroFrames } from './hero';
 
@@ -57,7 +57,7 @@ export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number,
   let cam = Math.round(r.camX);
   let shY = 0;
   if (r.shake > 0 && !reduced) { cam += Math.round(Math.sin(clock * 90) * 2); shY = Math.round(Math.cos(clock * 77) * 1.5); }
-  const P = pieces();
+  const P = piecesOf(lv.def.world);
   if (top > 0) { g.fillStyle = skyOf(lv.def.world); g.fillRect(0, 0, vw, top); }
 
   // parallax: sky, far hills, near hills (each 422 × 195, seamless left to right)
@@ -154,7 +154,7 @@ function drawHero(g: CanvasRenderingContext2D, r: Run, sc: Scene, cam: number, o
   if (grounded) { g.fillStyle = 'rgba(58,34,48,0.18)'; g.fillRect(x + 10, y + hf.feet + 1, 14, 1); }
   if (h.floating) {
     // the umbrella held up over her head with both hands
-    drawSprite(g, S, pieces().umbrella_open, 0, x - 1, y - 16);
+    drawSprite(g, S, piecesOf(r.lv.def.world).umbrella_open, 0, x - 1, y - 16);
     g.fillStyle = '#B5835A'; g.fillRect(x + 17, y + 1, 1, 5);
   }
   g.drawImage(fr, x, y);
@@ -164,7 +164,7 @@ function drawHero(g: CanvasRenderingContext2D, r: Run, sc: Scene, cam: number, o
       g.fillStyle = hf.skin; g.fillRect(hx, y + 2, 3, 3);
       g.fillStyle = hf.skinEdge; g.fillRect(hx, y + 4, 3, 1);
     }
-  } else if (h.power === 'wand') drawSprite(g, S, pieces().wand, Math.floor(r.clock / 0.3) % 2, x + 24, y + 26);
-  else if (h.power === 'umbrella') drawSprite(g, S, pieces().umbrella, 0, x - 6, y + 26, true);
+  } else if (h.power === 'wand') drawSprite(g, S, piecesOf(r.lv.def.world).wand, Math.floor(r.clock / 0.3) % 2, x + 24, y + 26);
+  else if (h.power === 'umbrella') drawSprite(g, S, piecesOf(r.lv.def.world).umbrella, 0, x - 6, y + 26, true);
 }
 

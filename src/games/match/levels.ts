@@ -5,7 +5,7 @@
 // to the bottom, exists in the engine but no level uses it: on a 7-wide board the player gets too few chances to aim a
 // cherry down, so it tested at 5-15% clear however it was tuned.)
 import { CHERRY, type Clear, type Grid } from './engine';
-import { isBoy } from '../../ui/theme';
+import type { SetId } from './art';
 
 export type Goal =
   | { t: 'score'; n: number }                 // reach n points
@@ -15,29 +15,22 @@ export type Goal =
   | { t: 'jelly'; n: number }                 // clear the jelly under n cells (matching on a cell clears its jelly)
   | { t: 'drop'; n: number };                 // bring n cherries to the bottom
 
-export type LevelDef = { id: string; world: number; n: number; name: string; goal: Goal; moves: number; jelly?: number[] };
+export type LevelDef = { id: string; world: number; n: number; name: string; goal: Goal; moves: number; jelly?: number[]; set: SetId };
 
 export const WORLDS = [
-  { n: 1, name: 'Macaron Café', colour: '#FCDCE6' },
-  { n: 2, name: 'Candy Garden', colour: '#D7F1E2' },
-  { n: 3, name: 'Cupcake Tower', colour: '#FFE6A1' },
-  { n: 4, name: 'Rainbow Parlour', colour: '#DCCBF2' },
+  { n: 1, name: 'Macaron Café', colour: '#FCDCE6', set: 'sweets' as SetId },
+  { n: 2, name: 'Candy Garden', colour: '#D7F1E2', set: 'sweets' as SetId },
+  { n: 3, name: 'Cupcake Tower', colour: '#FFE6A1', set: 'sweets' as SetId },
+  { n: 4, name: 'Rainbow Parlour', colour: '#DCCBF2', set: 'sweets' as SetId },
+  { n: 5, name: 'Crystal Cave', colour: '#D3E7F7', set: 'gems' as SetId },
+  { n: 6, name: 'Lava Mine', colour: '#FFD6A8', set: 'gems' as SetId },
+  { n: 7, name: 'Ice Vault', colour: '#E4F0FA', set: 'gems' as SetId },
+  { n: 8, name: 'Star Forge', colour: '#C9D8EE', set: 'gems' as SetId },
 ];
-// the boy theme (decision 96): Gem Blast's worlds and level names over the same levels
-const WORLDS_BOY = [
-  { n: 1, name: 'Crystal Cave', colour: '#D3E7F7' },
-  { n: 2, name: 'Lava Mine', colour: '#FFD6A8' },
-  { n: 3, name: 'Ice Vault', colour: '#E4F0FA' },
-  { n: 4, name: 'Star Forge', colour: '#C9D8EE' },
-];
-const BOY_LEVEL_NAMES: Record<string, string> = {
-  '1-1': 'First strike', '1-2': 'Ruby run', '1-3': 'Blue streak', '1-4': 'Tidy haul', '1-5': 'Cave rush',
-  '2-1': 'Striped ore', '2-2': 'Chain reaction', '2-3': 'Emerald hunt', '2-4': 'Three stripes', '2-5': 'Lava party',
-  '3-1': 'Ice top', '3-2': 'Ice middle', '3-3': 'Frozen heart', '3-4': 'Cold corners', '3-5': 'Full freeze',
-  '4-1': 'Amethyst bed', '4-2': 'Prism maker', '4-3': 'Cascade', '4-4': 'Topaz forge', '4-5': 'Grand blast',
-};
-export const worlds = () => (isBoy() ? WORLDS_BOY : WORLDS);
-export const levelName = (l: LevelDef) => (isBoy() ? BOY_LEVEL_NAMES[l.id] ?? l.name : l.name);
+export const worlds = () => WORLDS;
+export const levelName = (l: LevelDef) => l.name;
+/** The Daily alternates: sweets on even days, gems on odd. */
+export const dailySet = (day: string): SetId => (Number(day.slice(-2)) % 2 ? 'gems' : 'sweets');
 
 // jelly layouts, as cell indices on the 7 × 8 board
 const row = (y: number) => Array.from({ length: 7 }, (_, x) => y * 7 + x);
@@ -45,7 +38,7 @@ const rows = (...ys: number[]) => ys.flatMap(row);
 const heart = [9, 11, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 30, 31, 32, 38, 39, 40, 45, 46, 52]; // a heart shape
 const box = (x0: number, y0: number, w: number, h: number) => Array.from({ length: w * h }, (_, i) => (y0 + Math.floor(i / w)) * 7 + x0 + (i % w));
 
-const L = (world: number, n: number, name: string, goal: Goal, moves: number, jelly?: number[]): LevelDef => ({ id: `${world}-${n}`, world, n, name, goal, moves, jelly });
+const L = (world: number, n: number, name: string, goal: Goal, moves: number, jelly?: number[]): LevelDef => ({ id: `${world}-${n}`, world, n, name, goal, moves, jelly, set: world > 4 ? 'gems' : 'sweets' });
 
 export const LEVELS: LevelDef[] = [
   // World 1 · Macaron Café: learn to match, then to collect
@@ -72,6 +65,30 @@ export const LEVELS: LevelDef[] = [
   L(4, 3, 'Cascade', { t: 'combo', n: 8 }, 26),
   L(4, 4, 'Star bakery', { t: 'collect', k: 4, n: 24 }, 26),
   L(4, 5, 'Grand opening', { t: 'score', n: 2600 }, 28),
+  // ---- World 5 · Crystal Cave: the gems arrive; the same ideas with bigger numbers ----
+  L(5, 1, 'First spark', { t: 'score', n: 1400 }, 22),
+  L(5, 2, 'Ruby run', { t: 'collect', k: 0, n: 20 }, 24),
+  L(5, 3, 'Sapphire streak', { t: 'collect', k: 1, n: 22 }, 26),
+  L(5, 4, 'Stripe seam', { t: 'special', n: 3 }, 20),
+  L(5, 5, 'Cave-in', { t: 'combo', n: 6 }, 24),
+  // ---- World 6 · Lava Mine ----
+  L(6, 1, 'Lava top', { t: 'jelly', n: 14 }, 23, rows(0, 1)),
+  L(6, 2, 'Emerald vein', { t: 'collect', k: 2, n: 24 }, 29),
+  L(6, 3, 'Three stripes', { t: 'special', n: 5 }, 28),
+  L(6, 4, 'Lava middle', { t: 'jelly', n: 14 }, 23, rows(3, 4)),
+  L(6, 5, 'Eruption', { t: 'score', n: 2200 }, 32),
+  // ---- World 7 · Ice Vault ----
+  L(7, 1, 'Ice corners', { t: 'jelly', n: 12 }, 26, [...box(0, 0, 3, 2), ...box(4, 0, 3, 2)]),
+  L(7, 2, 'Topaz chill', { t: 'collect', k: 3, n: 26 }, 31),
+  L(7, 3, 'Ice crystal', { t: 'jelly', n: heart.length }, 27, heart),
+  L(7, 4, 'Cold chain', { t: 'combo', n: 8 }, 28),
+  L(7, 5, 'Full freeze', { t: 'jelly', n: 28 }, 33, rows(2, 3, 4, 5)),
+  // ---- World 8 · Star Forge ----
+  L(8, 1, 'Amethyst bed', { t: 'collect', k: 4, n: 28 }, 33),
+  L(8, 2, 'Prism maker', { t: 'special', n: 6 }, 31),
+  L(8, 3, 'Meteor shower', { t: 'collect', k: 5, n: 28 }, 34),
+  L(8, 4, 'Cascade forge', { t: 'combo', n: 10 }, 33),
+  L(8, 5, 'Grand blast', { t: 'score', n: 2800 }, 36),
 ];
 export const levelById = (id: string) => LEVELS.find((l) => l.id === id) ?? null;
 

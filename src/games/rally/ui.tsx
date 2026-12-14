@@ -5,7 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import type { Look } from '../../avatar/catalog';
 import { PixelIcon } from '../../ui/icons';
-import { BASE, CREAM, HOT, INK, ITEM_RECTS, ITEMS_SHEET, type ItemSprite, type KartId, trackSkin, type TrackId } from './data';
+import { BASE, CREAM, HOT, INK, ITEM_RECTS, ITEMS_SHEET, type ItemSprite, type KartId, TRACKS, type TrackId } from './data';
 import { kartPicture, loadItems, loadTrack } from './sprites';
 import { makeRenderer, type View } from './render';
 import { buildTrack } from './track';
@@ -88,7 +88,7 @@ export function trackThumb(track: TrackId, view: View, camD = 160, skyX = 0): Pr
   const key = `${track}|${view.W}x${view.H}|${camD}|${skyX}`;
   let p = thumbs.get(key);
   if (!p) {
-    p = Promise.all([loadTrack(track), loadItems()]).then(([art, items]) => {
+    p = Promise.all([loadTrack(track), loadItems(track)]).then(([art, items]) => {
       const c = document.createElement('canvas');
       c.width = view.W; c.height = view.H;
       const r = makeRenderer(buildTrack(track), art, items, view);
@@ -111,8 +111,8 @@ export function useTrackThumb(track: TrackId, view: View, camD?: number, skyX?: 
   return url;
 }
 export const THUMB_VIEW: View = { W: 60, H: 30, HY: 11, kartY: 30, kartHw: 21 };
-export const SKY_X: Record<TrackId, number> = { sakura: 120, macaron: 90, rainbow: 200, starry: 40 };
-export const trackTitle = (t: TrackId) => trackSkin(t).title;
+export const SKY_X: Record<TrackId, number> = { sakura: 120, macaron: 90, rainbow: 200, starry: 40, pine: 150, harbour: 60, neon: 220, comet: 80 };
+export const trackTitle = (t: TrackId) => TRACKS[t].title;
 
 /** The screen scaffolding of a game in the Games tab. */
 export const Shell = ({ children, bg = 'var(--bg)' }: { children: ComponentChildren; bg?: string }) => (

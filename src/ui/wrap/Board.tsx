@@ -11,13 +11,12 @@ import type { Board as B, Dir, State } from '../../wrap/engine';
 export const CELL = 44;
 export const PAD = 12; // room above the top row for the girl's head
 const K = '#3A2230';
-import { isBoy } from '../theme';
 const asset = (n: string) => `${import.meta.env.BASE_URL}assets/${n}`;
 // tiles.png (games/shove/gen_art.py): floor a, floor b, heart, wall top, wall with front, 4 gifts, the same 4 wrapped
 const T = { floorA: 0, floorB: 1, heart: 2, wall: 3, wallFront: 4, gift: 5, wrapped: 9 };
 
 // each world has its own colours: wrap_tiles.png (World 1 and the Daily gift), wrap_tiles_2.png … wrap_tiles_5.png
-const sheetName = (world: number) => (isBoy() ? `wrap_tiles_boy_${world}.png` : world > 1 ? `wrap_tiles_${world}.png` : 'wrap_tiles.png');
+const sheetName = (world: number) => (world > 5 ? `wrap_tiles_boy_${world - 5}.png` : world > 1 ? `wrap_tiles_${world}.png` : 'wrap_tiles.png');
 const sheets = new Map<string, Promise<HTMLImageElement>>();
 const tiles = (world: number) => {
   const key = sheetName(world);

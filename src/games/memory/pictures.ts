@@ -1,4 +1,3 @@
-import { isBoy } from '../../ui/theme';
 // Memory Locket's card pictures: 12 × 12 pixel grids, one character per pixel ('.' is empty), coloured by PAL.
 export const PAL: Record<string, string> = {
   X: '#5A3A57', // ink outline
@@ -264,10 +263,13 @@ export const PICTURES_BOY: Record<string, string[]> = {
 };
 /** The card back's padlock (the boy theme's locket). */
 export const PADLOCK = ['....XXXX....', '...XSSSSX...', '..XSXXXXSX..', '..XSX..XSX..', '.XXXXXXXXXX.', '.XYYYYYYYYX.', '.XYYYXXYYYX.', '.XYYYXXYYYX.', '.XYYYYXYYYX.', '.XYYYYYYYYX.', '..XXXXXXXX..', '............'];
-export const pictures = () => (isBoy() ? PICTURES_BOY : PICTURES);
-export const pictureIds = () => Object.keys(pictures());
-export const backIcon = () => (isBoy() ? PADLOCK : LOCKET);
-export const gameName = () => (isBoy() ? 'Memory Vault' : 'Memory Locket');
+/** The picture sets (decision 97): cute things, cool things, or friends' faces; every card id is looked up in both tables. */
+export type PictureSet = 'cute' | 'cool' | 'faces';
+export const ALL_PICTURES: Record<string, string[]> = { ...PICTURES, ...PICTURES_BOY };
+export const pictureIds = (set: PictureSet = 'cute') => Object.keys(set === 'cool' ? PICTURES_BOY : PICTURES);
+/** The card back's star: the same for every set. */
+export const STAR_BACK = ['.....XX.....', '....XYYX....', '....XYYX....', 'XXXXYWYYXXXX', 'XYYYYYYYYYYX', '.XYYYYYYYYX.', '..XYYYYYYX..', '..XYYYYYYX..', '.XYYYXXYYYX.', '.XYYX..XYYX.', 'XYX......XYX', 'XX........XX'];
+export const gameName = () => 'Pair Up';
 
 /** The card back's locket: a little gold heart on its chain loop. */
 export const LOCKET = [

@@ -1,8 +1,6 @@
 // Catch the Petals: the pixel art, as character grids (one character per art px, '.' is empty) in the app's palette.
 // The game paints them onto small canvases once and scales them up crisply; the poster and panels use them as SVG.
 
-import { isBoy } from '../../ui/theme';
-
 export const INK = '#5A3A57';
 export const PAL: Record<string, string> = {
   X: INK, P: '#F7B9CB', L: '#FFE3EC', D: '#E98AA8', W: '#FFFBF6', w: '#E9DCEB', Y: '#FFD86A', O: '#E9A94F',
@@ -97,7 +95,12 @@ export const BUCKET: Grid = [
 export const STAR_LIFE: Grid = ['...X...', '..XYX..', 'XXXYXXX', '.XYYYX.', '..XYX..', '.XYXYX.', '.X...X.'];
 export const STAR_EMPTY: Grid = ['...X...', '..XEX..', 'XXXEXXX', '.XEEEX.', '..XEX..', '.XEXEX.', '.X...X.'];
 export const PLANET: Grid = ['.....XXXXXX.....', '...XXUUUUUUXX...', '..XUUUUUUUUUUX..', '.XUUUUUUUUUUUUX.', 'XUUUUUUUUUUUUUUX', 'XuuUUUUUUUUUuuuX', '.XXXXXXXXXXXXXX.'];
-/** This phone's set of things: petals and fruit, or comets and gems. */
-export const things = () => (isBoy()
+/** The two scenes (decision 97): a meadow of petals and fruit, or space with comets and gems. Picked on the start panel, remembered. */
+export type Scene = 'meadow' | 'space';
+const SCENE_KEY = 'locket.petals.scene';
+export function currentScene(): Scene { try { return localStorage.getItem(SCENE_KEY) === 'space' ? 'space' : 'meadow'; } catch { return 'meadow'; } }
+export function setScene(s: Scene) { try { localStorage.setItem(SCENE_KEY, s); } catch { /* this session only */ } }
+export const thingsFor = (scene: Scene) => (scene === 'space'
   ? { petal: COMET, blossom: STARBIT, daisy: MOONROCK, fruitA: GEM, fruitB: BOLT, gold: GOLD_STAR, bugA: ASTEROID, bugB: UFO, basket: BUCKET, life: STAR_LIFE, lifeEmpty: STAR_EMPTY, cloud: PLANET }
   : { petal: PETAL, blossom: BLOSSOM, daisy: DAISY, fruitA: STRAWBERRY, fruitB: APPLE, gold: GOLD, bugA: LADYBIRD, bugB: BEE, basket: BASKET, life: HEART, lifeEmpty: HEART_EMPTY, cloud: CLOUD });
+export const things = () => thingsFor(currentScene());

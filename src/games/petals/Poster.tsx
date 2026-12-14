@@ -4,8 +4,7 @@
 import { Avatar } from '../../avatar/Avatar';
 import { useProfile } from '../../state/profile';
 import { PixelIcon } from '../../ui/icons';
-import { BASKET, colours, type Grid, things } from './sprites';
-import { isBoy } from '../../ui/theme';
+import { BASKET, colours, currentScene, type Grid, things } from './sprites';
 
 const AV_LEFT = 230, AV_TOP = 40, Z = 3; // the avatar box (102×150) and the art scale
 const BASKET_X = AV_LEFT + (102 - BASKET[0].length * Z) / 2, BASKET_Y = AV_TOP + 75;
@@ -30,10 +29,10 @@ const Sprite = ({ grid, left, top, px = Z, cls, d = 0 }: { grid: Grid; left: num
 );
 
 export function Poster() {
-  const profile = useProfile(), T = things(), boy = isBoy();
+  const profile = useProfile(), T = things(), boy = currentScene() === 'space';
   const BEE = T.bugB, BLOSSOM = T.blossom, CLOUD = T.cloud, DAISY = T.daisy, GOLD = T.gold, LADYBIRD = T.bugA, PETAL = T.petal, STRAWBERRY = T.fruitA;
   return (
-    <div role="img" aria-label={boy ? 'Catch the Comets: you hold a bucket as comets, gems and a gold star fall into it' : 'Catch the Petals: you hold a basket as petals, fruit and a golden heart fall into it'} style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden', background: boy ? '#1A2350' : 'linear-gradient(#BFE3F5 0 40px, #C8E5F5 40px 80px, #D6E8F6 80px 116px, #E6E7F3 116px 146px, #FCE3EE 146px)' }}>
+    <div role="img" aria-label={boy ? 'Sky Catch: you hold a bucket as comets, gems and a gold star fall into it' : 'Sky Catch: you hold a basket as petals, fruit and a golden heart fall into it'} style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden', background: boy ? '#1A2350' : 'linear-gradient(#BFE3F5 0 40px, #C8E5F5 40px 80px, #D6E8F6 80px 116px, #E6E7F3 116px 146px, #FCE3EE 146px)' }}>
       <style>{CSS}</style>
       <Sprite grid={CLOUD} left={276} top={10} />
       <Sprite grid={CLOUD} left={150} top={52} px={2} />

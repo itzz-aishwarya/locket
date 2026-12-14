@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase';
 import { useCloud } from '../../state/cloud';
 import { Header } from '../../ui/wrap/Wrap';
 import { loadScores, myBest } from '../scores';
-import { CREAM, fmtTime, gameName, INK, kartIdsFor, KARTS, type KartId, PINK, PINKL, TRACK_IDS, trackSkin, type TrackId } from './data';
+import { CREAM, fmtTime, gameName, INK, kartIdsFor, KARTS, type KartId, PINK, PINKL, TRACK_IDS, TRACKS, type TrackId } from './data';
 import { type OpenRoom, useOpenRooms } from './live';
 import { scoreIds } from './Race';
 import { G, Hearts, Icon, KartPic, LABEL, NOTE, RAISED, SKY_X, Stars, THUMB_VIEW, useTrackThumb, WALLPAPER } from './ui';
@@ -81,7 +81,7 @@ export function Select({ look, kart, track, onKart, onTrack, onPractice, onHost,
               <div key={r.room} style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 8px 8px 12px', background: PINKL, boxShadow: RAISED }}>
                 <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                   <b style={{ fontSize: '16px', lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.host} is racing</b>
-                  <span style={NOTE}>{trackSkin(r.track).title} · {r.count} of 4</span>
+                  <span style={NOTE}>{TRACKS[r.track].title} · {r.count} of 4</span>
                 </span>
                 <button type="button" class="px-btn pink" onClick={() => onJoin(r)} style={{ height: '44px', padding: '0 18px', fontSize: '16px' }}>Join</button>
               </div>
@@ -101,7 +101,7 @@ export function Select({ look, kart, track, onKart, onTrack, onPractice, onHost,
 
 function TrackCard({ t, on, best, onPick }: { t: TrackId; on: boolean; best: Best; onPick: () => void }) {
   const thumb = useTrackThumb(t, THUMB_VIEW, 3000, SKY_X[t]);
-  const info = trackSkin(t);
+  const info = TRACKS[t];
   return (
     <button type="button" role="radio" aria-checked={on} onClick={onPick} aria-label={`${info.title}, ${info.stars} of 3 stars${best ? `, best ${fmtTime(best.ms)} by ${best.who}` : ''}`}
       style={{ flex: 'none', position: 'relative', height: '60px', display: 'flex', alignItems: 'stretch', padding: 0, border: 0, borderRadius: 0, fontFamily: 'inherit', color: INK, cursor: 'pointer', textAlign: 'left',

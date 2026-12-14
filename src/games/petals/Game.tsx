@@ -10,8 +10,7 @@ import { G, Header } from '../../ui/wrap/Wrap';
 import { myBest, submitScore, thisWeek } from '../scores';
 import { Board } from './Board';
 import { drift, type Event, kinds, type Kind, LIVES, newWorld, size, step, type World } from './engine';
-import { BASKET, colours, INK, paint, PAUSE, SPARKLE, things } from './sprites';
-import { isBoy } from '../../ui/theme';
+import { BASKET, colours, currentScene, INK, paint, PAUSE, type Scene, setScene, SPARKLE, things } from './sprites';
 
 export const GAME_ID = 'petals';
 type Phase = 'start' | 'count' | 'play' | 'paused' | 'over' | 'board';
@@ -34,14 +33,14 @@ const mix = (a: string, b: string, k: number) => {
 };
 
 /** The still scenery: stepped sky bands, two rows of hills drawn in 4-px columns, and the grass with tiny flowers. */
-function scenery(w: number, h: number, dpr: number) {
+function scenery(w: number, h: number, dpr: number, scene: Scene) {
   const c = document.createElement('canvas');
   c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
   const g = c.getContext('2d')!;
   g.scale(dpr, dpr);
   const { groundY } = geometry(h);
   const bands = 9, bh = Math.ceil(groundY / bands / 4) * 4;
-  const boy = isBoy();
+  const boy = scene === 'space';
   for (let i = 0; i < bands; i++) { g.fillStyle = boy ? mix('#121A3E', '#3B4686', i / (bands - 1)) : mix('#BFE3F5', '#FCE3EE', i / (bands - 1)); g.fillRect(0, i * bh, w, bh); }
   if (boy) { const rs = seeded(11); for (let i = 0; i < Math.round(w / 9); i++) { const x = Math.round(rs() * w / 3) * 3, y = Math.round(rs() * (groundY - 80) / 3) * 3; g.fillStyle = i % 3 ? '#FFFFFF' : '#9FC8EE'; g.fillRect(x, y, 3, 3); } }
   const hills = (colour: string, base: number, amp: number, freq: number, off: number) => {
@@ -68,6 +67,8 @@ function scenery(w: number, h: number, dpr: number) {
 
 export function Game({ onExit }: { onExit: () => void }) {
   const profile = useProfile();
+  const [scene, setSceneState] = useState<Scene>(currentScene);
+  const space = scene === 'space';
   const [phase, setPhase] = useState<Phase>('start');
   const [count, setCount] = useState(3);
   const [hud, setHud] = useState({ score: 0, lives: LIVES, mult: 1 });
@@ -99,7 +100,7 @@ export function Game({ onExit }: { onExit: () => void }) {
     if (!w || !h) return;
     const dpr = Math.min(3, window.devicePixelRatio || 1), cv = canvas.current!, bk = back.current!;
     cv.width = bk.width = Math.round(w * dpr); cv.height = bk.height = Math.round(h * dpr);
-    bk.getContext('2d')!.drawImage(scenery(w, h, dpr), 0, 0);
+    bk.getContext('2d')!.drawImage(scenery(w, h, dpr, scene), 0, 0);
     const wd = world.current, gm = geometry(h);
     Object.assign(wd, { w, h, groundY: gm.groundY, catchY: gm.catchY });
     wd.px = Math.min(w - AV_W / 2, Math.max(AV_W / 2, wd.px || w / 2));
@@ -293,7 +294,7 @@ export function Game({ onExit }: { onExit: () => void }) {
   return (
     <Shell>
       <style>{CSS}</style>
-      <Header title={isBoy() ? 'Catch the Comets' : 'Catch the Petals'} sub={`Best this week: ${week ?? 0}`} onBack={onExit} backLabel="Back to Games"
+      <Header title="Sky Catch" sub={`Best this week: ${week ?? 0}`} onBack={onExit} backLabel="Back to Games"
         right={playing ? (
           <button type="button" class="px-icon-btn" aria-label={phase === 'paused' ? 'Carry on' : 'Pause'} disabled={phase === 'count'} onClick={() => go(phase === 'paused' ? 'count' : 'paused')} style={{ width: '44px', height: '44px' }}>
             <PixelIcon grid={PAUSE} colours={{ X: INK }} px={3} />
@@ -334,11 +335,19 @@ export function Game({ onExit }: { onExit: () => void }) {
         {phase === 'start' && (
           <Panel>
             <h2 style={{ margin: 0, fontSize: '24px', lineHeight: '28px', textAlign: 'center' }}>Catch what falls!</h2>
+            <div role="radiogroup" aria-label="Scene" style={{ display: 'flex', gap: '8px' }}>
+              {(['meadow', 'space'] as Scene[]).map((sc) => (
+                <button key={sc} type="button" role="radio" aria-checked={scene === sc} onClick={() => { setScene(sc); setSceneState(sc); play('tap'); }}
+                  style={{ flex: '1 1 0', height: '40px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '15px', fontWeight: 700, color: INK, cursor: 'pointer', background: scene === sc ? 'var(--pink-light)' : 'var(--cream-2)', boxShadow: scene === sc ? 'var(--ring-2), 0 3px 0 0 var(--ink)' : 'var(--ring-2)' }}>
+                  {sc === 'meadow' ? 'Meadow' : 'Space'}
+                </button>
+              ))}
+            </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', alignItems: 'center', columnGap: '12px', rowGap: '8px', fontSize: '15px', lineHeight: '19px', fontWeight: 700 }}>
-              <Icons grids={[things().petal, things().blossom]} /><span>{isBoy() ? 'Comets and star bits · 1' : 'Petals and flowers · 1'}</span>
-              <Icons grids={[things().fruitA]} /><span>{isBoy() ? 'Gems and bolts · 2' : 'Fruit · 2'}</span>
-              <Icons grids={[things().gold]} /><span>{isBoy() ? 'Gold star · 5' : 'Golden heart · 5'}</span>
-              <Icons grids={[things().bugA, things().bugB[0]]} /><span>{isBoy() ? 'Asteroids and UFOs (red ring) cost a life' : 'Bugs (red ring) cost a heart'}</span>
+              <Icons grids={[things().petal, things().blossom]} /><span>{space ? 'Comets and star bits · 1' : 'Petals and flowers · 1'}</span>
+              <Icons grids={[things().fruitA]} /><span>{space ? 'Gems and bolts · 2' : 'Fruit · 2'}</span>
+              <Icons grids={[things().gold]} /><span>{space ? 'Gold star · 5' : 'Golden heart · 5'}</span>
+              <Icons grids={[things().bugA, things().bugB[0]]} /><span>{space ? 'Asteroids and UFOs (red ring) cost a life' : 'Bugs (red ring) cost a heart'}</span>
             </div>
             <span style={NOTE}>Drag to slide, or tap a side. Catch lots in a row for ×2 and ×3.</span>
             <Bests week={week} ever={ever} />

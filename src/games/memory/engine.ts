@@ -1,5 +1,5 @@
 // Memory Locket's rules, shared by Solo and the Duel: the board sizes, dealing a deck, and stars by moves.
-import { pictureIds } from './pictures';
+import { pictureIds, type PictureSet } from './pictures';
 
 export type SizeId = 16 | 20 | 30;
 export const SIZES: Record<SizeId, { cols: number; rows: number; name: string }> = {
@@ -19,9 +19,9 @@ export function shuffle<T>(list: T[]): T[] {
 }
 
 /** A shuffled deck of `size` cards: `faces` first (friends' faces, as 'f:<id>'), then cute pictures to fill the pairs. */
-export function deal(size: SizeId, faces: string[] = []): string[] {
+export function deal(size: SizeId, faces: string[] = [], set: PictureSet = 'cute'): string[] {
   const pairs = size / 2;
-  const chosen = [...shuffle(faces).slice(0, pairs).map((id) => `f:${id}`), ...shuffle(pictureIds())].slice(0, pairs);
+  const chosen = [...shuffle(faces).slice(0, pairs).map((id) => `f:${id}`), ...shuffle(pictureIds(set))].slice(0, pairs);
   return shuffle([...chosen, ...chosen]);
 }
 

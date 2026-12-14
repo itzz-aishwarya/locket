@@ -1,4 +1,3 @@
-import { metaName } from '../registry';
 // Dress-Up Day: a daily styling contest. Everyone in the circle gets the same theme; you style a copy of your look
 // (hair, eyes, outfit; skin stays yours) and enter it, then vote for a favourite among the circle's entries, names hidden
 // until you've voted. Yesterday's most-voted look wins the crown; the Hall of crowns counts each friend's wins.
@@ -15,7 +14,7 @@ import { castVote, crowns, type DressData, type Entry, readLocal, shuffled, subm
 import { Styler } from './Styler';
 import { dayKey, hintHex, type Theme, themeFor, yesterdayKey } from './themes';
 
-export const META = { id: 'dressup', name: 'Dress-Up Day', boyName: 'Outfit Day', tagline: "Style today's theme, the circle votes", boyTagline: "Gear up for today's theme, the circle votes" };
+export const META = { id: 'dressup', name: 'Style Day', tagline: "Style today's theme, the circle votes" };
 export { Poster } from './Poster';
 
 const RAISED = 'var(--ring-4), 0 6px 0 0 var(--ink)';
@@ -119,7 +118,7 @@ function Home({ theme, data, me, look, entered, myVote, nameOf, onExit, onStyle,
   const cloud = useCloud();
   return (
     <>
-      <Header title={metaName(META)} sub={`Today: ${theme.name}`} onBack={onExit} backLabel="Back to Games"
+      <Header title={META.name} sub={`Today: ${theme.name}`} onBack={onExit} backLabel="Back to Games"
         right={<button type="button" class="px-icon-btn" aria-label="Hall of crowns" onClick={onHall} style={{ width: '44px', height: '44px', background: '#FFE6A1' }}><Crown px={3} /></button>} />
       <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '8px 20px 20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
         <YesterdayBanner data={data} nameOf={nameOf} onHall={onHall} />
@@ -212,7 +211,7 @@ function StyleView({ theme, look, base, entered, locked, onLook, onEnter, onBack
   const styled = { ...look, skin: base.skin }; // skin is always your own
   return (
     <>
-      <Header title={locked ? 'Your look today' : 'Style your look'} sub={locked ? 'Locked in: you voted today' : `Theme: ${theme.name}`} onBack={onBack} backLabel="Back to Dress-Up Day" />
+      <Header title={locked ? 'Your look today' : 'Style your look'} sub={locked ? 'Locked in: you voted today' : `Theme: ${theme.name}`} onBack={onBack} backLabel="Back to Style Day" />
       <div ref={box} style={{ flex: '1 1 auto', minHeight: '140px', margin: '4px 20px 0', ...card, overflow: 'hidden' }}>
         {h > 0 && <Stage theme={theme} look={styled} px={px} height={h} label={`Your look for ${theme.name}`}>
           {!locked && <><span role="timer" aria-label={left ? `${left} seconds left, no rush` : 'Time is up'}
@@ -247,7 +246,7 @@ function VoteView({ theme, data, me, day, myVote, entered, nameOf, onVote, onBac
   const voters = data.votes.filter((v) => v.day === day).length;
   return (
     <>
-      <Header title={voted ? 'Today’s looks' : 'Vote'} sub={voted ? `${voters} ${voters === 1 ? 'vote' : 'votes'} so far · ${theme.name}` : 'Tap a heart on your favourite'} onBack={onBack} backLabel="Back to Dress-Up Day" />
+      <Header title={voted ? 'Today’s looks' : 'Vote'} sub={voted ? `${voters} ${voters === 1 ? 'vote' : 'votes'} so far · ${theme.name}` : 'Tap a heart on your favourite'} onBack={onBack} backLabel="Back to Style Day" />
       <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '8px 20px 20px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
         {data.status === 'loading' ? <Loader label="Loading today’s looks…" />
           : data.status !== 'ready' ? <Empty text={data.status === 'missing' ? 'Voting needs a server update (010_dress_up.sql).' : 'Voting needs your circle. You can still style and preview your look.'} />
@@ -310,7 +309,7 @@ function Hall({ data, me, day, nameOf, onBack }: { data: DressData; me: string; 
     .map((p) => ({ ...p, n: hall[p.id] ?? 0 })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   return (
     <>
-      <Header title="Hall of crowns" sub="Days each friend has won" onBack={onBack} backLabel="Back to Dress-Up Day" />
+      <Header title="Hall of crowns" sub="Days each friend has won" onBack={onBack} backLabel="Back to Style Day" />
       <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '8px 20px 20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
         {data.status !== 'ready' && <Empty text={data.status === 'loading' ? 'Loading…' : data.status === 'missing' ? 'The Hall needs a server update (010_dress_up.sql).' : 'The Hall of crowns needs your circle.'} />}
         {data.status === 'ready' && (

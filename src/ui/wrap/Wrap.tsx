@@ -6,13 +6,12 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import { play } from '../../lib/sound';
 import { getCloud, type Member, sendMessage, useCloud } from '../../state/cloud';
-import { isBoy } from '../theme';
 import { useProfile } from '../../state/profile';
 import { type Challenge, dailyBoard, type DailyRow, myChallenges, submitDaily, submitProgress } from '../../wrap/cloud';
 import {
   ALL_LEVELS, best, challengeText, levelsDone, dailyFor, type Dir, isOpen, levelById, load, markChallengeDone, markPosted, move, type Puzzle, record, solved, stars,
   starsFor, today, totalStars, undo, walkPath, wasPosted, worldOf, worldOpen, WORLDS, wrapped,
-  dailyName, gameName, thingName, words, worldName,
+  dailyName, gameName, thingName, wordsFor, worldName,
 } from '../../wrap/engine';
 import type { WrapStart } from '../../wrap/nav';
 import { ICONS, Loader, PixelIcon } from '../icons';
@@ -222,7 +221,7 @@ function Friends({ onPlay, onRace }: { onPlay: (p: Puzzle, m: Mode) => void; onR
 
       <div style={card}>
         <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Live race</h2>
-        <p style={{ ...note, margin: '6px 0 0' }}>2 to 4 of you, the same puzzle at the same time. First to get every {words().thing} home wins.</p>
+        <p style={{ ...note, margin: '6px 0 0' }}>2 to 4 of you, the same puzzle at the same time. First to finish the puzzle wins.</p>
         {open.map((r) => {
           const lv = levelById(r.level);
           return (
@@ -307,7 +306,7 @@ export function Play({ puzzle, mode, onBack, onNext, say, race }: { puzzle: Puzz
     if (newBest && mode.kind !== 'daily') void submitProgress(totalStars(), levelsDone()); // the circle's leaderboard
     if (mode.kind === 'daily') {
       if (newBest) void submitDaily(mode.day, moves);
-      if (getCloud().circle && !wasPosted(mode.day)) { markPosted(mode.day); void sendMessage(`${isBoy() ? '📦' : '🎁'} I ${words().done} today's ${dailyName()} in ${moves} moves! Can you beat it?`, 'group'); }
+      if (getCloud().circle && !wasPosted(mode.day)) { markPosted(mode.day); void sendMessage(`🎁 I wrapped today's Daily gift in ${moves} moves! Can you beat it?`, 'group'); }
     }
     if (mode.kind === 'challenge') markChallengeDone(mode.msg);
     setTimeout(() => { play('win'); setDone({ moves, newBest }); }, 280);
@@ -445,11 +444,11 @@ export function Play({ puzzle, mode, onBack, onNext, say, race }: { puzzle: Puzz
         <div style={{ flex: 'none', display: 'flex', gap: '8px', margin: '4px 20px 0' }}>
           {stat('MOVES', String(s.moves))}
           {mode.kind === 'challenge' ? stat('TO BEAT', String(mode.moves)) : stat('3 STARS AT', String(puzzle.par))}
-          {stat(words().Done.toUpperCase(), `${wrapped(board, s)} / ${total}`)}
+          {stat(wordsFor(world.n).Done.toUpperCase(), `${wrapped(board, s)} / ${total}`)}
         </div>
         </>
       )}
-      <div ref={area} aria-label={`The puzzle: tap where to walk; tap a ${words().thing} next to you or swipe to push it`} role="application"
+      <div ref={area} aria-label={`The puzzle: tap where to walk; tap a ${thingName(world)} next to you or swipe to push it`} role="application"
         onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, swiped: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}
         style={{ flex: '1 1 auto', minHeight: 0, margin: '12px 19px', display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'none' }}>
