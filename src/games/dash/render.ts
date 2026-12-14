@@ -1,6 +1,6 @@
 // Draws a Petal Dash frame at art resolution (1 art px = 1 canvas px; the canvas is scaled up crisp by CSS):
 // three parallax layers, the level's still tiles (pre-rendered once per level), then everything that moves.
-import { type Art, CELL, drawSprite, SKY, SKIN } from './assets';
+import { type Art, CELL, drawSprite, pieces, skinOf, skyOf } from './assets';
 import { BLOCK, bossFrame, FLOAT, GIFT, GIFT_EMPTY, GROUND, HAZARD, HH, HW, itemY, type Level, LIQUID, LIQUID_TOP, ONEWAY, OY, ROWS, type Run, T, VIEW_H } from './engine';
 import { FW, type HeroFrames } from './hero';
 
@@ -57,7 +57,8 @@ export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number,
   let cam = Math.round(r.camX);
   let shY = 0;
   if (r.shake > 0 && !reduced) { cam += Math.round(Math.sin(clock * 90) * 2); shY = Math.round(Math.cos(clock * 77) * 1.5); }
-  if (top > 0) { g.fillStyle = SKY[lv.def.world]; g.fillRect(0, 0, vw, top); }
+  const P = pieces();
+  if (top > 0) { g.fillStyle = skyOf(lv.def.world); g.fillRect(0, 0, vw, top); }
 
   // parallax: sky, far hills, near hills (each 422 × 195, seamless left to right)
   [0.1, 0.3, 0.6].forEach((sp, i) => {
@@ -65,7 +66,7 @@ export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number,
     for (let x = off; x < vw; x += 422) g.drawImage(art.bg, 0, i * 195, 422, 195, x, top, 422, 195);
   });
   // the boss arena tints the sky in the boss's mood
-  const skin = SKIN[lv.def.world];
+  const skin = skinOf(lv.def.world);
   if (r.arenaLock && r.boss && r.boss.state !== 'gone') {
     g.fillStyle = skin.arena;
     g.fillRect(0, top, vw, VIEW_H);
@@ -88,14 +89,14 @@ export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number,
   }
   const vis = (x: number, w: number) => x + w >= cam - 4 && x <= cam + vw + 4;
 
-  lv.checkpoints.forEach((c, i) => { if (vis(c.x, 16)) drawSprite(g, S, 'checkpoint', r.checks[i] ? 1 : 0, c.x - cam, c.y - 32 + oy); });
-  if (r.goalOn && vis(lv.goal.x, 32)) drawSprite(g, S, 'goal', Math.floor(clock / 0.25) % 2, lv.goal.x + 1 - cam, lv.goal.y - 48 + oy);
+  lv.checkpoints.forEach((c, i) => { if (vis(c.x, 16)) drawSprite(g, S, P.checkpoint, r.checks[i] ? 1 : 0, c.x - cam, c.y - 32 + oy); });
+  if (r.goalOn && vis(lv.goal.x, 32)) drawSprite(g, S, P.goal, Math.floor(clock / 0.25) % 2, lv.goal.x + 1 - cam, lv.goal.y - 48 + oy);
 
-  for (const p of r.hearts) if (!p.got && vis(p.x, 12)) drawSprite(g, S, 'heart', Math.floor(clock / 0.1 + p.x / 40) % 4, p.x - cam, p.y + oy + (reduced ? 0 : Math.round(Math.sin(clock * 3 + p.x / 30))));
+  for (const p of r.hearts) if (!p.got && vis(p.x, 12)) drawSprite(g, S, P.heart, Math.floor(clock / 0.1 + p.x / 40) % 4, p.x - cam, p.y + oy + (reduced ? 0 : Math.round(Math.sin(clock * 3 + p.x / 30))));
   for (const p of r.lockets) {
     if (p.got || !vis(p.x, 16)) continue;
     const ph = (clock + p.x / 100) % 1.2, f = ph < 0.96 ? 0 : 1 + Math.floor((ph - 0.96) / 0.08);
-    drawSprite(g, S, 'locket', f, p.x - cam, p.y + oy + (reduced ? 0 : Math.round(Math.sin(clock * 2.4) * 1.5)));
+    drawSprite(g, S, P.locket, f, p.x - cam, p.y + oy + (reduced ? 0 : Math.round(Math.sin(clock * 2.4) * 1.5)));
     if (Math.floor(clock * 3 + p.x) % 4 === 0) drawSprite(g, S, 'sparkle', Math.floor(clock * 14) % 4, p.x + 11 - cam, p.y - 3 + oy);
   }
   for (const it of r.items) {
@@ -103,8 +104,8 @@ export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number,
     const y = Math.round(itemY(it)) + oy, x = it.x - cam;
     g.save();
     g.beginPath(); g.rect(x - 2, -100, T + 4, it.y + oy + 100); g.clip(); // rises out of the block
-    if (it.kind === 'life') drawSprite(g, S, 'heart', Math.floor(clock / 0.12) % 4, x + 2, y + 2);
-    else drawSprite(g, S, it.kind === 'wand' ? 'wand' : 'umbrella', Math.floor(clock / 0.3) % 2, x, y);
+    if (it.kind === 'life') drawSprite(g, S, P.heart, Math.floor(clock / 0.12) % 4, x + 2, y + 2);
+    else drawSprite(g, S, it.kind === 'wand' ? P.wand : P.umbrella, Math.floor(clock / 0.3) % 2, x, y);
     g.restore();
   }
 
@@ -134,7 +135,7 @@ export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number,
     if (f.kind === 'puff') drawSprite(g, S, 'puff', Math.min(2, Math.floor(k * 3)), x, y);
     else if (f.kind === 'sparkle') drawSprite(g, S, 'sparkle', Math.min(3, Math.floor(k * 4)), x, y);
     else if (f.kind === 'dust' || f.kind === 'splash') drawSprite(g, S, 'dust', Math.min(2, Math.floor(k * 3)), x, y);
-    else if (f.kind === 'pop') { g.globalAlpha = Math.min(1, (1 - k) * 3); drawSprite(g, S, 'heart', Math.floor(f.t / 0.06) % 4, x, y); g.globalAlpha = 1; }
+    else if (f.kind === 'pop') { g.globalAlpha = Math.min(1, (1 - k) * 3); drawSprite(g, S, P.heart, Math.floor(f.t / 0.06) % 4, x, y); g.globalAlpha = 1; }
     else if (f.kind === 'petal') { g.fillStyle = f.c ?? '#F7B9CB'; g.globalAlpha = Math.min(1, (1 - k) * 3); g.fillRect(Math.round(x), Math.round(y), 2, 2); g.globalAlpha = 1; }
   }
 }
@@ -153,7 +154,7 @@ function drawHero(g: CanvasRenderingContext2D, r: Run, sc: Scene, cam: number, o
   if (grounded) { g.fillStyle = 'rgba(58,34,48,0.18)'; g.fillRect(x + 10, y + hf.feet + 1, 14, 1); }
   if (h.floating) {
     // the umbrella held up over her head with both hands
-    drawSprite(g, S, 'umbrella_open', 0, x - 1, y - 16);
+    drawSprite(g, S, pieces().umbrella_open, 0, x - 1, y - 16);
     g.fillStyle = '#B5835A'; g.fillRect(x + 17, y + 1, 1, 5);
   }
   g.drawImage(fr, x, y);
@@ -163,7 +164,7 @@ function drawHero(g: CanvasRenderingContext2D, r: Run, sc: Scene, cam: number, o
       g.fillStyle = hf.skin; g.fillRect(hx, y + 2, 3, 3);
       g.fillStyle = hf.skinEdge; g.fillRect(hx, y + 4, 3, 1);
     }
-  } else if (h.power === 'wand') drawSprite(g, S, 'wand', Math.floor(r.clock / 0.3) % 2, x + 24, y + 26);
-  else if (h.power === 'umbrella') drawSprite(g, S, 'umbrella', 0, x - 6, y + 26, true);
+  } else if (h.power === 'wand') drawSprite(g, S, pieces().wand, Math.floor(r.clock / 0.3) % 2, x + 24, y + 26);
+  else if (h.power === 'umbrella') drawSprite(g, S, pieces().umbrella, 0, x - 6, y + 26, true);
 }
 

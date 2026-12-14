@@ -34,261 +34,389 @@
    "frames": 3,
    "note": "Moonlit Garden boss: the sleepy moon, 0-1 idle, 2 hurt"
   },
+  "boss_kraken": {
+   "x": 0,
+   "y": 272,
+   "w": 80,
+   "h": 67,
+   "frames": 3,
+   "note": "Pirate Cove boss: the Kraken, 0-1 idle, 2 hurt"
+  },
   "goal": {
    "x": 241,
-   "y": 204,
+   "y": 272,
    "w": 32,
    "h": 48,
    "frames": 2,
    "note": "ribbon goal flag, 2-frame wave ~250 ms; pole at x 6-8, base on the ground"
   },
-  "boss": {
+  "goal_boy": {
    "x": 0,
-   "y": 272,
+   "y": 340,
+   "w": 32,
+   "h": 48,
+   "frames": 2,
+   "note": "boy goal: checkered flag, 2-frame wave"
+  },
+  "boss": {
+   "x": 65,
+   "y": 340,
    "w": 48,
    "h": 40,
    "frames": 3,
    "note": "storm-cloud boss: 0-1 idle with rain (~300 ms), 2 hurt"
   },
   "checkpoint": {
-   "x": 145,
-   "y": 272,
+   "x": 210,
+   "y": 340,
    "w": 16,
    "h": 32,
    "frames": 2,
    "note": "checkpoint bow: 0 not reached, 1 reached"
   },
+  "checkpoint_boy": {
+   "x": 243,
+   "y": 340,
+   "w": 16,
+   "h": 32,
+   "frames": 2,
+   "note": "boy checkpoint pennant: 0 not reached, 1 reached"
+  },
   "umbrella_open": {
-   "x": 178,
-   "y": 272,
+   "x": 276,
+   "y": 340,
    "w": 36,
    "h": 22,
    "frames": 1,
    "note": "held over the hero while floating; handle bottom (18, 21) sits on top of her hair, hands there"
   },
+  "glider_open": {
+   "x": 0,
+   "y": 389,
+   "w": 36,
+   "h": 22,
+   "frames": 1,
+   "note": "held over the hero while floating (as umbrella_open)"
+  },
   "locket": {
-   "x": 215,
-   "y": 272,
+   "x": 37,
+   "y": 389,
    "w": 16,
    "h": 16,
    "frames": 4,
    "note": "golden locket: hold 0, then 1-2-3 shine every ~1.2 s"
   },
   "locket_empty": {
-   "x": 280,
-   "y": 272,
+   "x": 102,
+   "y": 389,
    "w": 16,
    "h": 16,
    "frames": 1,
    "note": "HUD slot for a locket not found yet"
   },
   "bee": {
-   "x": 0,
-   "y": 313,
+   "x": 119,
+   "y": 389,
    "w": 16,
    "h": 16,
    "frames": 2,
    "note": "grumpy bee, faces left, wings 2 frames ~80 ms"
   },
   "lemon": {
-   "x": 33,
-   "y": 313,
+   "x": 152,
+   "y": 389,
    "w": 16,
    "h": 16,
    "frames": 2,
    "note": "sour lemon, faces left, walk 2 frames ~200 ms"
   },
   "frog": {
-   "x": 66,
-   "y": 313,
+   "x": 185,
+   "y": 389,
    "w": 16,
    "h": 16,
    "frames": 3,
    "note": "puddle frog: 0 sit, 1 crouch, 2 hop"
   },
   "puff": {
-   "x": 115,
-   "y": 313,
+   "x": 234,
+   "y": 389,
    "w": 16,
    "h": 16,
    "frames": 3,
    "note": "stomped enemy turns into a flower puff, 3 frames ~90 ms"
   },
   "wand": {
-   "x": 164,
-   "y": 313,
+   "x": 283,
+   "y": 389,
    "w": 16,
    "h": 16,
    "frames": 2,
    "note": "fairy wand power-up (double jump), 2-frame twinkle"
   },
   "umbrella": {
-   "x": 197,
-   "y": 313,
+   "x": 0,
+   "y": 412,
    "w": 16,
    "h": 16,
    "frames": 2,
    "note": "umbrella power-up (float), 2-frame bob"
   },
   "bolt": {
-   "x": 230,
-   "y": 313,
+   "x": 33,
+   "y": 412,
    "w": 10,
    "h": 16,
    "frames": 1,
    "note": "boss lightning"
   },
   "fly": {
-   "x": 241,
-   "y": 313,
+   "x": 44,
+   "y": 412,
    "w": 16,
    "h": 16,
    "frames": 2,
    "note": "Strawberry Fields flier: housefly, wings 2 frames ~80 ms"
   },
   "caterpillar": {
-   "x": 274,
-   "y": 313,
+   "x": 77,
+   "y": 412,
    "w": 16,
    "h": 16,
    "frames": 2,
    "note": "Strawberry Fields walker: caterpillar, inch 2 frames ~200 ms"
   },
   "grasshopper": {
-   "x": 0,
-   "y": 330,
+   "x": 110,
+   "y": 412,
    "w": 16,
    "h": 16,
    "frames": 3,
    "note": "Strawberry Fields hopper: 0 sit, 1 crouch, 2 hop"
   },
   "berry": {
-   "x": 49,
-   "y": 330,
+   "x": 159,
+   "y": 412,
    "w": 10,
    "h": 16,
    "frames": 1,
    "note": "frog king aimed shot"
   },
   "steam": {
-   "x": 60,
-   "y": 330,
+   "x": 170,
+   "y": 412,
    "w": 16,
    "h": 16,
    "frames": 2,
    "note": "Teacup Town flier: steam puff, 2 frames ~80 ms"
   },
   "teacup": {
-   "x": 93,
-   "y": 330,
+   "x": 203,
+   "y": 412,
    "w": 16,
    "h": 16,
    "frames": 2,
    "note": "Teacup Town walker: runaway teacup, waddle 2 frames ~200 ms"
   },
   "sugar": {
-   "x": 126,
-   "y": 330,
+   "x": 236,
+   "y": 412,
    "w": 16,
    "h": 16,
    "frames": 3,
    "note": "Teacup Town hopper: sugar cube, 0 sit, 1 squash, 2 stretch"
   },
   "sugar_shot": {
-   "x": 175,
-   "y": 330,
+   "x": 285,
+   "y": 412,
    "w": 10,
    "h": 16,
    "frames": 1,
    "note": "teapot aimed shot"
   },
   "bat": {
-   "x": 186,
-   "y": 330,
+   "x": 0,
+   "y": 429,
    "w": 16,
    "h": 16,
    "frames": 2,
    "note": "Moonlit Garden flier: bat, wings 2 frames ~80 ms"
   },
   "snail": {
-   "x": 219,
-   "y": 330,
+   "x": 33,
+   "y": 429,
    "w": 16,
    "h": 16,
    "frames": 2,
    "note": "Moonlit Garden walker: snail, 2 frames ~200 ms"
   },
   "firefly": {
-   "x": 252,
-   "y": 330,
+   "x": 66,
+   "y": 429,
    "w": 16,
    "h": 16,
    "frames": 3,
    "note": "Moonlit Garden hopper: firefly, 0 sit, 1 crouch, 2 hop"
   },
   "moonbeam": {
-   "x": 301,
-   "y": 330,
+   "x": 115,
+   "y": 429,
    "w": 10,
    "h": 16,
    "frames": 1,
    "note": "sleepy moon aimed shot"
   },
-  "heart": {
+  "drone": {
+   "x": 126,
+   "y": 429,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "Sky Base flier: drone, rotors 2 frames ~80 ms"
+  },
+  "robot": {
+   "x": 159,
+   "y": 429,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "Sky Base walker: robot, 2 frames ~200 ms"
+  },
+  "springbot": {
+   "x": 192,
+   "y": 429,
+   "w": 16,
+   "h": 16,
+   "frames": 3,
+   "note": "Sky Base hopper: spring bot, 0 sit, 1 squash, 2 stretch"
+  },
+  "gull": {
+   "x": 241,
+   "y": 429,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "Pirate Cove flier: seagull, wings 2 frames"
+  },
+  "crab": {
+   "x": 274,
+   "y": 429,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "Pirate Cove walker: crab, 2 frames"
+  },
+  "fish": {
    "x": 0,
-   "y": 347,
+   "y": 446,
+   "w": 16,
+   "h": 16,
+   "frames": 3,
+   "note": "Pirate Cove hopper: leaping fish, 0 sit, 1 crouch, 2 hop"
+  },
+  "ink_blob": {
+   "x": 49,
+   "y": 446,
+   "w": 10,
+   "h": 16,
+   "frames": 1,
+   "note": "kraken aimed shot"
+  },
+  "coin": {
+   "x": 60,
+   "y": 446,
+   "w": 16,
+   "h": 16,
+   "frames": 4,
+   "note": "boy collectible: a gold coin (the locket), shine 1-2-3 every ~1.2 s"
+  },
+  "coin_empty": {
+   "x": 125,
+   "y": 446,
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "note": "HUD slot for a coin not found yet"
+  },
+  "jetpack": {
+   "x": 142,
+   "y": 446,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "boy power-up: jetpack (double jump), 2-frame flicker"
+  },
+  "glider": {
+   "x": 175,
+   "y": 446,
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "note": "boy power-up: glider (float), 2-frame bob"
+  },
+  "heart": {
+   "x": 208,
+   "y": 446,
    "w": 12,
    "h": 12,
    "frames": 4,
    "note": "spin, ~100 ms/frame; frame 3 is the back"
   },
+  "star": {
+   "x": 257,
+   "y": 446,
+   "w": 12,
+   "h": 12,
+   "frames": 4,
+   "note": "boy collectible: a spinning star (the heart)"
+  },
   "sparkle": {
-   "x": 49,
-   "y": 347,
+   "x": 0,
+   "y": 463,
    "w": 8,
    "h": 8,
    "frames": 4,
    "note": "sparkle, 4 frames ~70 ms"
   },
   "dust": {
-   "x": 82,
-   "y": 347,
+   "x": 33,
+   "y": 463,
    "w": 8,
    "h": 8,
    "frames": 3,
    "note": "dust puff on landing / turning, 3 frames ~60 ms"
   },
   "raindrop": {
-   "x": 107,
-   "y": 347,
+   "x": 58,
+   "y": 463,
    "w": 6,
    "h": 8,
    "frames": 1,
    "note": "boss projectile"
   },
   "seed": {
-   "x": 114,
-   "y": 347,
+   "x": 65,
+   "y": 463,
    "w": 6,
    "h": 8,
    "frames": 1,
    "note": "frog king rain"
   },
   "teadrop": {
-   "x": 121,
-   "y": 347,
+   "x": 72,
+   "y": 463,
    "w": 6,
    "h": 8,
    "frames": 1,
    "note": "teapot rain"
   },
-  "star": {
-   "x": 128,
-   "y": 347,
+  "ink": {
+   "x": 79,
+   "y": 463,
    "w": 6,
    "h": 8,
    "frames": 1,
-   "note": "sleepy moon rain"
+   "note": "kraken rain"
   }
  }
 }

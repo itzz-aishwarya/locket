@@ -374,6 +374,7 @@ def build():
     S['raindrop'] = (6, 8, [raindrop()], 'boss projectile')
     S['bolt'] = (10, 16, [bolt()], 'boss lightning')
     import dash_foes; dash_foes.add_to(S)   # the other three worlds' creatures and bosses
+    import dash_boy; dash_boy.add_sprites(S)   # the boy theme's creatures, the Kraken, stars, coins, jetpack, glider
     return S
 
 def pack(width=320):

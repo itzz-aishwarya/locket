@@ -21,6 +21,7 @@ from dash_props import gift, gift_empty, strip_cut, float_strip, oneway_strip, b
 from dash_decor import DECOR, tuft, small_flower, signpost, fence, bush
 import dash_sprites as SP
 import dash_bg as BG
+import dash_boy as BOY   # the boy theme's worlds (decision 95)
 
 T = 16
 WORLDS = ['candy', 'berry', 'tea', 'moon']
@@ -84,6 +85,15 @@ if __name__ == '__main__':
     for w in WORLDS:
         tiles[w] = tile_sheet(w)
         tiles[w].save(os.path.join(PUBLIC, f'dash_tiles_{w}.png'))
+    for w in BOY.BOY_WORLDS:
+        tiles[w] = BOY.tile_sheet(w)
+        tiles[w].save(os.path.join(PUBLIC, f'dash_tiles_{w}.png'))
+    bsky = {'sky': '#A6D0F0', 'jungle': '#B9E58A', 'cove': '#D3E7F7', 'forest': '#1A2350'}
+    pv = Image.new('RGBA', (4 * 128 * 3 + 5 * 12, 128 * 3 + 24), hx('#FFFBF6'))
+    for i, w in enumerate(BOY.BOY_WORLDS):
+        cell = Image.new('RGBA', (128 * 3, 128 * 3), hx(bsky[w])); cell.alpha_composite(up(tiles[w], 3))
+        pv.alpha_composite(cell, (12 + i * (128 * 3 + 12), 12))
+    pv.save(os.path.join(MOCKS, 'dash_sheet_tiles_boy.png'))
     json.dump({'tile': 16, 'columns': 8, 'rows': 8, 'worlds': WORLDS, 'names': NAMES, 'layout': LAYOUT},
               open(os.path.join(PUBLIC, 'dash_tiles.json'), 'w', encoding='utf-8'), indent=1)
     # the owner's preview: the 4 sheets side by side at 3x on each world's sky colour
@@ -98,7 +108,7 @@ if __name__ == '__main__':
     print('tiles ok')
 
     # ---------- parallax backgrounds ----------
-    for w in WORLDS:
+    for w in WORLDS + BOY.BOY_WORLDS:
         BG.stacked(w).save(os.path.join(PUBLIC, f'dash_bg_{w}.png'))
     json.dump({'layer': [BG.W, BG.H], 'order': ['sky', 'far', 'near'], 'speed': [0.1, 0.3, 0.6],
                'note': 'each dash_bg_<world>.png holds the 3 layers stacked top to bottom; sky is opaque, far / near are '

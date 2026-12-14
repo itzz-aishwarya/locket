@@ -8,6 +8,7 @@
 //   decor: t tuft  o flower  d small  T tall  D big  S signpost  F fence  u bush
 // Chunks are bottom-aligned (missing top rows are empty) and padded on the right (ground and liquid rows continue).
 import type { World } from './assets';
+import { isBoy } from '../../ui/theme';
 import type { LevelDef } from './engine';
 
 function chunk(s: string): string[] {
@@ -505,6 +506,16 @@ function build(pieces: Piece[]): string[] {
 }
 
 const BOSS_NAMES: Record<World, string> = { candy: 'Cranky Cloud', berry: 'Grumpy Frog King', tea: 'Steamy Teapot', moon: 'Sleepy Moon' };
+const BOSS_NAMES_BOY: Record<World, string> = { candy: 'Thunder Cloud', berry: 'Grumpy Frog King', tea: 'The Kraken', moon: 'Sleepy Moon' };
+const BOY_LEVEL_NAMES: Record<string, string> = {
+  'candy-1': 'Launch Pad', 'candy-2': 'Robot Row', 'candy-3': 'Plasma Pools', 'candy-4': 'Thunder Cloud',
+  'berry-1': 'Vine Valley', 'berry-2': 'Swamp Hops', 'berry-3': 'Fly Trap', 'berry-4': 'Grumpy Frog King',
+  'tea-1': 'Shipwreck Shore', 'tea-2': 'Rope Bridge Run', 'tea-3': 'Urchin Rocks', 'tea-4': 'The Kraken',
+  'moon-1': 'Moonlit Trail', 'moon-2': 'Firefly Hollow', 'moon-3': 'Starlit Climb', 'moon-4': 'Sleepy Moon',
+};
+/** The level's and its boss's names in this phone's theme (decision 95); the level itself is the same. */
+export const levelName = (l: LevelDef) => (isBoy() ? BOY_LEVEL_NAMES[l.id] ?? l.name : l.name);
+export const bossName = (l: LevelDef) => (isBoy() ? BOSS_NAMES_BOY[l.world] : BOSS_NAMES[l.world]);
 
 function level(world: World, n: number, name: string, pieces: Piece[], par?: number): LevelDef {
   const map = build(pieces);
