@@ -346,6 +346,9 @@ def gingham():
 OUT["Gingham"], _sk = gingham(); OLOOSE["Gingham"] = hem_loose(_sk) | {(x, 41) for x in range(6, 27, 2)}
 
 
+# a second wave of girl styles (decision 98): art/avatar_more.py runs with this file's helpers and masks
+exec(open(os.path.join(HERE, 'avatar_more.py'), encoding='utf-8').read())
+
 # ---------------- boys (decision 92): the same body, short hair styles and boyish outfits ----------------
 # A short fringe that shows more forehead, with a jagged edge and short sides.
 boy_bangs = {7: 17, 8: 16, 9: 11, 10: 10, 11: 11, 12: 10, 13: 11, 14: 10, 15: 11, 16: 10, 17: 11, 18: 10, 19: 11, 20: 10, 21: 11, 22: 16, 23: 17, 24: 17}
