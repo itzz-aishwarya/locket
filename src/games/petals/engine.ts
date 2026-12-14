@@ -1,19 +1,24 @@
 // Catch the Petals: the rules, kept free of the screen so they read on their own. Positions are CSS px in the play area;
 // the screen calls step() every frame and turns the events it returns into sounds and HUD updates.
-import { APPLE, BEE, BLOSSOM, DAISY, GOLD, type Grid, LADYBIRD, PETAL, STRAWBERRY } from './sprites';
+import { type Grid, things } from './sprites';
 
 export type Kind = 'petal' | 'blossom' | 'daisy' | 'strawberry' | 'apple' | 'gold' | 'ladybird' | 'bee';
 type Spec = { grid: Grid; pts: number; bug?: boolean; speed: number; sway: number };
-export const KINDS: Record<Kind, Spec> = {
-  petal: { grid: PETAL, pts: 1, speed: 70, sway: 34 },
-  blossom: { grid: BLOSSOM, pts: 1, speed: 85, sway: 16 },
-  daisy: { grid: DAISY, pts: 1, speed: 85, sway: 16 },
-  strawberry: { grid: STRAWBERRY, pts: 2, speed: 105, sway: 0 },
-  apple: { grid: APPLE, pts: 2, speed: 110, sway: 0 },
-  gold: { grid: GOLD, pts: 5, speed: 100, sway: 10 },
-  ladybird: { grid: LADYBIRD, pts: 0, bug: true, speed: 90, sway: 0 },
-  bee: { grid: BEE[0], pts: 0, bug: true, speed: 80, sway: 70 },
+/** What falls: each kind's art (in this phone's theme), points, speed and sway. */
+export const kinds = (): Record<Kind, Spec> => {
+  const t = things();
+  return {
+    petal: { grid: t.petal, pts: 1, speed: 70, sway: 34 },
+    blossom: { grid: t.blossom, pts: 1, speed: 85, sway: 16 },
+    daisy: { grid: t.daisy, pts: 1, speed: 85, sway: 16 },
+    strawberry: { grid: t.fruitA, pts: 2, speed: 105, sway: 0 },
+    apple: { grid: t.fruitB, pts: 2, speed: 110, sway: 0 },
+    gold: { grid: t.gold, pts: 5, speed: 100, sway: 10 },
+    ladybird: { grid: t.bugA, pts: 0, bug: true, speed: 90, sway: 0 },
+    bee: { grid: t.bugB[0], pts: 0, bug: true, speed: 80, sway: 70 },
+  };
 };
+export const KINDS = kinds();
 /** CSS px per art px for falling things (the avatar is drawn at 2×, the items a touch bigger so they read on a phone). */
 export const Z = 3;
 export const size = (k: Kind) => ({ w: KINDS[k].grid[0].length * Z, h: KINDS[k].grid.length * Z });

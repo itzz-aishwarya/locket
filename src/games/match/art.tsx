@@ -1,6 +1,7 @@
 // Pastel Match's sweets: 12 × 12 pixel grids drawn as crisp SVG (one character per colour, '.' is empty). Six kinds,
 // each its own shape and colour, plus the rainbow sweet; a striped sweet is its kind with white bands and side arrows.
 import type { Special } from './engine';
+import { isBoy } from '../../ui/theme';
 
 const INK = 'var(--ink)';
 type Art = { name: string; grid: string[]; colours: Record<string, string> };
@@ -37,6 +38,25 @@ export const SWEETS: Art[] = [
     colours: { X: INK, A: '#FFB38A', L: '#FFE6D6', D: '#EE8C62', Y: '#FFE27A' },
   },
 ];
+/** The boy theme's gems (decision 96): the same six kinds, as stones. */
+export const GEMS: Art[] = [
+  { name: 'ruby', grid: ['............', '...XXXXXX...', '..XLLAAAAX..', '.XLLAAAAAAX.', 'XLAAAAAAAADX', 'XAAAAAAAAADX', '.XAAAAAAADX.', '..XAAAAADX..', '...XAAADX...', '....XADX....', '.....XX.....', '............'],
+    colours: { X: INK, A: '#E8536A', L: '#FF9BAE', D: '#A82E44' } },
+  { name: 'sapphire', grid: ['.....XX.....', '....XLLX....', '...XLLAAX...', '..XLLAAAAX..', '.XLAAAAAAAX.', 'XAAAAAAAAADX', '.XAAAAAAADX.', '..XAAAAADX..', '...XAAADX...', '....XADX....', '.....XX.....', '............'],
+    colours: { X: INK, A: '#5E9AD6', L: '#9FC8EE', D: '#2F6BB8' } },
+  { name: 'emerald', grid: ['............', '.XXXXXXXXXX.', 'XLLLAAAAAADX', 'XLLAAAAAAADX', 'XLAAXXXXAADX', 'XAAAXLLXAADX', 'XAAAXAAXAADX', 'XAAAXXXXAADX', 'XAAAAAAAADDX', 'XDAAAAAADDDX', '.XXXXXXXXXX.', '............'],
+    colours: { X: INK, A: '#7CC26B', L: '#B9E58A', D: '#4E9A4E' } },
+  { name: 'topaz', grid: ['.....XX.....', '....XLLX....', '....XLAX....', '...XLAAAX...', '...XLAAAX...', '..XLAAAAAX..', '..XAAAAADX..', '.XAAAAAADDX.', '.XAAAAADDDX.', 'XAAAAAADDDDX', 'XXXXXXXXXXXX', '............'],
+    colours: { X: INK, A: '#FFD86A', L: '#FFF6CF', D: '#E7B443' } },
+  { name: 'amethyst', grid: ['....XXXX....', '..XXLLAAXX..', '.XLLAAAAAAX.', '.XLAAAAAAAX.', 'XLAAAAAAAADX', 'XAAAAAAAAADX', 'XAAAAAAAADDX', '.XAAAAAADDX.', '.XAAAAAADDX.', '..XXAADDXX..', '....XXXX....', '............'],
+    colours: { X: INK, A: '#A58BC8', L: '#C9B6E3', D: '#7E6BB0' } },
+  { name: 'meteor', grid: ['............', '...XXXXXX...', '..XLLAAAAX..', '.XLAAABAAAX.', 'XAAABBAAAADX', 'XAAAAAAABADX', 'XAABAAAABBDX', 'XAAAAAAAADDX', '.XAABAADDDX.', '..XADDDDDX..', '...XXXXXX...', '............'],
+    colours: { X: INK, A: '#A9B8CC', L: '#D8E3EE', D: '#7F8FB0', B: '#55658A' } },
+];
+export const BOULDER: Art = { name: 'boulder', grid: ['............', '....XXXX....', '..XXAAAAXX..', '.XAAABAAAAX.', 'XAAAAAAABADX', 'XABAAAAAAADX', 'XAAAABAAADDX', 'XAAAAAAADDDX', '.XAABAADDDX.', '..XXADDDXX..', '....XXXX....', '............'],
+  colours: { X: INK, A: '#A9B8CC', D: '#7F8FB0', B: '#55658A' } };
+/** This phone's set: sweets, or gems in the boy theme. */
+export const sweets = () => (isBoy() ? GEMS : SWEETS);
 export const RAINBOW_ART: Art = {
   name: 'rainbow sweet',
   grid: ['....XXXX....', '..XXPPPPXX..', '.XPWPPPPPPX.', '.XYYYYYYYYX.', 'XYYYYYYYYYYX', 'XMMMMMMMMMMX', 'XMMMMMMMMMMX', 'XBBBBBBBBBBX', '.XBBBBBBBBX.', '.XVVVVVVVVX.', '..XXVVVVXX..', '....XXXX....'],
@@ -52,7 +72,8 @@ const striped = (grid: string[]) => grid.map((row, y) => (STRIPE_ROWS.has(y) ? r
 
 /** One sweet at `size` px (a multiple of 12 keeps it crisp). */
 export function Sweet({ k, sp = 'none', size = 48 }: { k: number; sp?: Special; size?: number }) {
-  const art = sp === 'rainbow' || k < 0 ? RAINBOW_ART : SWEETS[k] ?? SWEETS[0]; // a spent rainbow keeps its kind (-1)
+  const set = sweets();
+  const art = sp === 'rainbow' || k < 0 ? RAINBOW_ART : set[k] ?? set[0]; // a spent rainbow keeps its kind (-1)
   const grid = sp === 'stripe' && k >= 0 ? striped(art.grid) : art.grid;
   const colours = sp === 'stripe' ? { ...art.colours, S: '#FFFFFF' } : art.colours;
   return (
@@ -69,3 +90,12 @@ export const Sparkle = ({ size = 12, colour = '#FFFFFF' }: { size?: number; colo
     <path fill={colour} d="M1 0h1v1H1zM0 1h3v1H0zM1 2h1v1H1z" />
   </svg>
 );
+
+/** The unmatchable piece that falls through (drop levels): a boulder in the boy theme, cherries otherwise (play.tsx). */
+export function Boulder({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" style={{ display: 'block' }}>
+      {Object.entries(BOULDER.colours).map(([ch, fill]) => <path key={ch} fill={fill} d={pathOf(BOULDER.grid, ch)} />)}
+    </svg>
+  );
+}

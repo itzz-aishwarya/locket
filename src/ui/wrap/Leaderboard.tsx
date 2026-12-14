@@ -1,3 +1,4 @@
+import { isBoy } from '../theme';
 // Wrap It Up!'s leaderboard (decision 77): the circle by total stars (and levels finished), or by Daily gifts won this
 // week (fewest moves each day wins it).
 import { useEffect, useState } from 'preact/hooks';
@@ -29,7 +30,7 @@ export function Leaderboard({ onBack }: { onBack: () => void }) {
     <>
       <Header title="Leaderboard" sub="Your circle" onBack={onBack} backLabel="Back to the game" />
       <div role="tablist" aria-label="Leaderboard" style={{ flex: 'none', display: 'flex', gap: '8px', margin: '8px 20px 16px' }}>
-        {([['stars', 'Stars'], ['daily', 'Daily gifts']] as const).map(([k, t]) => (
+        {([['stars', 'Stars'], ['daily', isBoy() ? 'Daily crates' : 'Daily gifts']] as const).map(([k, t]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} style={{ flex: '1 1 0', height: '44px', border: 0, borderRadius: 0, fontFamily: 'inherit', fontSize: '17px', fontWeight: 700, color: 'var(--ink)', background: tab === k ? 'var(--pink)' : 'var(--cream)', boxShadow: 'var(--ring-4)', cursor: 'pointer' }}>{t}</button>
         ))}
       </div>

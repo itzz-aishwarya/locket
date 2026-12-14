@@ -7,7 +7,7 @@ import { useCloud } from '../../state/cloud';
 import { type Coop, coopText, joinCoop } from '../../wrap/coop';
 import { InvitePicker } from '../InvitePicker';
 import { ReactionBar, ReactionBubble, useReaction } from '../Reactions';
-import { ALL_LEVELS, type Dir, duoStart, isOpen, levelById, load, replay, starsFor, walkPath, worldOf, WORLD1 } from '../../wrap/engine';
+import { ALL_LEVELS, type Dir, duoStart, isOpen, levelById, load, replay, starsFor, walkPath, worldOf, WORLD1 , words } from '../../wrap/engine';
 import { Loader, PixelIcon } from '../icons';
 import { Board, boardSize, CELL, PAD } from './Board';
 import { LevelPicker } from './Race';
@@ -176,7 +176,7 @@ export function CoopScreen({ room, level, host, onExit, say }: { room: string; l
         <span style={{ display: 'flex', gap: '6px' }}>{st.players.map((p) => <span key={p.id} style={{ position: 'relative', display: 'flex' }}><Face id={p.id} size={30} /><CoopReaction react={st.react} id={p.id} /></span>)}</span>
         <span style={{ flex: '1 1 auto' }}><ReactionBar compact onReact={(k) => { play('tap'); api.current?.react(k); }} /></span>
       </div>
-      <div ref={area} role="application" aria-label="The puzzle, together: tap where to walk; tap a gift next to you or swipe to push it"
+      <div ref={area} role="application" aria-label={`The puzzle, together: tap where to walk; tap a ${words().thing} next to you or swipe to push it`}
         onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, swiped: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}
         style={{ flex: '1 1 auto', minHeight: 0, margin: '12px 19px', display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'none' }}>

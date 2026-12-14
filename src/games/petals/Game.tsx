@@ -9,8 +9,9 @@ import { PixelIcon } from '../../ui/icons';
 import { G, Header } from '../../ui/wrap/Wrap';
 import { myBest, submitScore, thisWeek } from '../scores';
 import { Board } from './Board';
-import { drift, type Event, KINDS, type Kind, LIVES, newWorld, size, step, type World } from './engine';
-import { BASKET, BEE, CLOUD, colours, GOLD, HEART, HEART_EMPTY, INK, LADYBIRD, paint, PAUSE, PETAL, SPARKLE, STRAWBERRY, BLOSSOM } from './sprites';
+import { drift, type Event, kinds, type Kind, LIVES, newWorld, size, step, type World } from './engine';
+import { BASKET, colours, INK, paint, PAUSE, SPARKLE, things } from './sprites';
+import { isBoy } from '../../ui/theme';
 
 export const GAME_ID = 'petals';
 type Phase = 'start' | 'count' | 'play' | 'paused' | 'over' | 'board';
@@ -40,7 +41,9 @@ function scenery(w: number, h: number, dpr: number) {
   g.scale(dpr, dpr);
   const { groundY } = geometry(h);
   const bands = 9, bh = Math.ceil(groundY / bands / 4) * 4;
-  for (let i = 0; i < bands; i++) { g.fillStyle = mix('#BFE3F5', '#FCE3EE', i / (bands - 1)); g.fillRect(0, i * bh, w, bh); }
+  const boy = isBoy();
+  for (let i = 0; i < bands; i++) { g.fillStyle = boy ? mix('#121A3E', '#3B4686', i / (bands - 1)) : mix('#BFE3F5', '#FCE3EE', i / (bands - 1)); g.fillRect(0, i * bh, w, bh); }
+  if (boy) { const rs = seeded(11); for (let i = 0; i < Math.round(w / 9); i++) { const x = Math.round(rs() * w / 3) * 3, y = Math.round(rs() * (groundY - 80) / 3) * 3; g.fillStyle = i % 3 ? '#FFFFFF' : '#9FC8EE'; g.fillRect(x, y, 3, 3); } }
   const hills = (colour: string, base: number, amp: number, freq: number, off: number) => {
     g.fillStyle = colour;
     for (let x = 0; x < w; x += 4) {
@@ -48,10 +51,11 @@ function scenery(w: number, h: number, dpr: number) {
       g.fillRect(x, top, 4, groundY - top + 4);
     }
   };
-  hills('#DCEFCB', groundY - 70, 46, 0.009, 0.6);
-  hills('#C6E6AE', groundY - 30, 34, 0.014, 2.1);
-  g.fillStyle = '#A9D58F'; g.fillRect(0, groundY, w, h - groundY);
-  g.fillStyle = '#95C97B'; g.fillRect(0, groundY, w, 4);
+  hills(boy ? '#55658A' : '#DCEFCB', groundY - 70, 46, 0.009, 0.6);
+  hills(boy ? '#3F4C70' : '#C6E6AE', groundY - 30, 34, 0.014, 2.1);
+  g.fillStyle = boy ? '#A9B8CC' : '#A9D58F'; g.fillRect(0, groundY, w, h - groundY);
+  g.fillStyle = boy ? '#7F8FB0' : '#95C97B'; g.fillRect(0, groundY, w, 4);
+  if (boy) { const rc = seeded(5); for (let i = 0; i < Math.round(w / 40); i++) { const x = Math.round(rc() * (w - 12) / 3) * 3, y = Math.round((groundY + 8 + rc() * (h - groundY - 16)) / 3) * 3; g.fillStyle = '#7F8FB0'; g.fillRect(x, y, 12, 6); g.fillStyle = '#D8E3EE'; g.fillRect(x + 3, y - 3, 6, 3); } return c; }
   const r = seeded(7);
   for (let i = 0; i < Math.round(w / 26); i++) { // little flowers in the grass and on the near hill
     const x = Math.round((r() * (w - 6)) / 3) * 3, y = Math.round((groundY - 18 + r() * (h - groundY + 6)) / 3) * 3;
@@ -104,8 +108,9 @@ export function Game({ onExit }: { onExit: () => void }) {
 
   // the frame loop: input → rules → drawing; stopped on unmount
   useEffect(() => {
-    const sprites = Object.fromEntries((Object.keys(KINDS) as Kind[]).map((k) => [k, paint(KINDS[k].grid)])) as Record<Kind, HTMLCanvasElement>;
-    const bee1 = paint(BEE[1]), cloud = paint(CLOUD), spark = paint(SPARKLE);
+    const K = kinds(), th = things();
+    const sprites = Object.fromEntries((Object.keys(K) as Kind[]).map((k) => [k, paint(K[k].grid)])) as Record<Kind, HTMLCanvasElement>;
+    const bee1 = paint(th.bugB[1]), cloud = paint(th.cloud), spark = paint(SPARKLE);
     const still = reduced();
     let raf = 0, last = performance.now(), clock = 0;
 
@@ -126,7 +131,7 @@ export function Game({ onExit }: { onExit: () => void }) {
         const { w, h } = size(it.kind);
         const img = it.kind === 'bee' && Math.floor(clock * 10) % 2 ? bee1 : sprites[it.kind];
         const x = Math.round(it.x - w / 2), y = Math.round(it.y - h / 2);
-        if (KINDS[it.kind].bug) { // a flashing red ring, so a bug never looks like a treat
+        if (kinds()[it.kind].bug) { // a flashing red ring, so a bug never looks like a treat
           g.strokeStyle = Math.floor(clock * 6) % 2 ? '#E0495E' : '#FF8FA0';
           g.lineWidth = 3;
           g.beginPath(); g.arc(it.x, it.y, Math.max(w, h) / 2 + 6, 0, Math.PI * 2); g.stroke();
@@ -196,7 +201,7 @@ export function Game({ onExit }: { onExit: () => void }) {
 
     const react = (evs: Event[], wd: World) => {
       for (const ev of evs) {
-        if (ev.e === 'catch') play(ev.kind === 'gold' ? 'gift' : KINDS[ev.kind].pts > 1 ? 'coins' : 'step');
+        if (ev.e === 'catch') play(ev.kind === 'gold' ? 'gift' : kinds()[ev.kind].pts > 1 ? 'coins' : 'step');
         else if (ev.e === 'bug') play('bump');
         else if (ev.e === 'combo') { play('wrap'); setCombo((c) => c + 1); }
         else if (ev.e === 'over') onOver.current();
@@ -288,7 +293,7 @@ export function Game({ onExit }: { onExit: () => void }) {
   return (
     <Shell>
       <style>{CSS}</style>
-      <Header title="Catch the Petals" sub={`Best this week: ${week ?? 0}`} onBack={onExit} backLabel="Back to Games"
+      <Header title={isBoy() ? 'Catch the Comets' : 'Catch the Petals'} sub={`Best this week: ${week ?? 0}`} onBack={onExit} backLabel="Back to Games"
         right={playing ? (
           <button type="button" class="px-icon-btn" aria-label={phase === 'paused' ? 'Carry on' : 'Pause'} disabled={phase === 'count'} onClick={() => go(phase === 'paused' ? 'count' : 'paused')} style={{ width: '44px', height: '44px' }}>
             <PixelIcon grid={PAUSE} colours={{ X: INK }} px={3} />
@@ -307,13 +312,13 @@ export function Game({ onExit }: { onExit: () => void }) {
         </span>
         <canvas ref={canvas} aria-hidden="true" style={CANVAS} />
         <span ref={basket} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, display: 'flex', willChange: 'transform', transform: 'translate(-200px, 0)' }}>
-          <PixelIcon grid={BASKET} colours={colours(BASKET)} px={2} />
+          <PixelIcon grid={things().basket} colours={colours(things().basket)} px={2} />
         </span>
 
         {(playing || phase === 'over') && (
           <div style={{ position: 'absolute', left: '10px', right: '10px', top: '10px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', pointerEvents: 'none' }}>
             <span role="img" aria-label={`${hud.lives} of ${LIVES} hearts left`} style={{ display: 'flex', gap: '6px', padding: '6px 8px', background: 'rgba(255,251,246,.85)', boxShadow: 'var(--ring-2)' }}>
-              {Array.from({ length: LIVES }, (_, i) => <span key={`${i}-${hud.lives}`} class={i === hud.lives ? 'pt-lost' : undefined}><PixelIcon grid={i < hud.lives ? HEART : HEART_EMPTY} colours={colours(i < hud.lives ? HEART : HEART_EMPTY)} px={3} /></span>)}
+              {Array.from({ length: LIVES }, (_, i) => <span key={`${i}-${hud.lives}`} class={i === hud.lives ? 'pt-lost' : undefined}><PixelIcon grid={i < hud.lives ? things().life : things().lifeEmpty} colours={colours(i < hud.lives ? things().life : things().lifeEmpty)} px={3} /></span>)}
             </span>
             {hud.mult > 1 && <b key={combo} class="pt-pop" style={{ marginTop: '4px', padding: '2px 8px 4px', fontSize: '18px', lineHeight: '22px', background: '#FFD86A', boxShadow: 'var(--ring-2)' }}>×{hud.mult}</b>}
             <span aria-live="polite" style={{ minWidth: '64px', padding: '2px 10px 4px', textAlign: 'right', fontSize: '26px', lineHeight: '30px', fontWeight: 700, background: 'rgba(255,251,246,.85)', boxShadow: 'var(--ring-2)' }}>{hud.score}</span>
@@ -330,10 +335,10 @@ export function Game({ onExit }: { onExit: () => void }) {
           <Panel>
             <h2 style={{ margin: 0, fontSize: '24px', lineHeight: '28px', textAlign: 'center' }}>Catch what falls!</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', alignItems: 'center', columnGap: '12px', rowGap: '8px', fontSize: '15px', lineHeight: '19px', fontWeight: 700 }}>
-              <Icons grids={[PETAL, BLOSSOM]} /><span>Petals and flowers · 1</span>
-              <Icons grids={[STRAWBERRY]} /><span>Fruit · 2</span>
-              <Icons grids={[GOLD]} /><span>Golden heart · 5</span>
-              <Icons grids={[LADYBIRD, BEE[0]]} /><span>Bugs (red ring) cost a heart</span>
+              <Icons grids={[things().petal, things().blossom]} /><span>{isBoy() ? 'Comets and star bits · 1' : 'Petals and flowers · 1'}</span>
+              <Icons grids={[things().fruitA]} /><span>{isBoy() ? 'Gems and bolts · 2' : 'Fruit · 2'}</span>
+              <Icons grids={[things().gold]} /><span>{isBoy() ? 'Gold star · 5' : 'Golden heart · 5'}</span>
+              <Icons grids={[things().bugA, things().bugB[0]]} /><span>{isBoy() ? 'Asteroids and UFOs (red ring) cost a life' : 'Bugs (red ring) cost a heart'}</span>
             </div>
             <span style={NOTE}>Drag to slide, or tap a side. Catch lots in a row for ×2 and ×3.</span>
             <Bests week={week} ever={ever} />

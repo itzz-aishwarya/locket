@@ -1,3 +1,4 @@
+import { gameName } from './pictures';
 // The circle's Memory Locket board: everyone's fewest moves on each board size.
 import { useEffect, useState } from 'preact/hooks';
 import { supabase } from '../../lib/supabase';
@@ -29,7 +30,7 @@ export function Leaderboard({ start = 16, onClose }: { start?: SizeId; onClose: 
   return (
     <>
       <div class="lk-dim" style={{ top: 'calc(-1 * var(--top-shift, 0px))' }} onClick={onClose} />
-      <div class="lk-sheet" role="dialog" aria-label="Memory Locket leaderboard">
+      <div class="lk-sheet" role="dialog" aria-label={`${gameName()} leaderboard`}>
         <h2 style={{ margin: 0, fontSize: '22px', lineHeight: '26px' }}>Circle leaderboard</h2>
         <span style={note}>Fewest moves to find every pair.</span>
         <div role="tablist" aria-label="Board size" style={{ display: 'flex', gap: '8px', padding: '4px' }}>

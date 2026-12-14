@@ -6,11 +6,13 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import { play } from '../../lib/sound';
 import { getCloud, type Member, sendMessage, useCloud } from '../../state/cloud';
+import { isBoy } from '../theme';
 import { useProfile } from '../../state/profile';
 import { type Challenge, dailyBoard, type DailyRow, myChallenges, submitDaily, submitProgress } from '../../wrap/cloud';
 import {
   ALL_LEVELS, best, challengeText, levelsDone, dailyFor, type Dir, isOpen, levelById, load, markChallengeDone, markPosted, move, type Puzzle, record, solved, stars,
   starsFor, today, totalStars, undo, walkPath, wasPosted, worldOf, worldOpen, WORLDS, wrapped,
+  dailyName, gameName, thingName, words, worldName,
 } from '../../wrap/engine';
 import type { WrapStart } from '../../wrap/nav';
 import { ICONS, Loader, PixelIcon } from '../icons';
@@ -22,7 +24,7 @@ import { coopText } from '../../wrap/coop';
 import { inviteText, newRoom, useOpenRaces } from '../../wrap/race';
 import { InvitePicker } from '../InvitePicker';
 
-export const NAME = 'Wrap It Up!';
+export const NAME = 'Wrap It Up!'; // the girls' name; gameName() gives this phone's
 const INK = 'var(--ink)';
 const R2 = 'var(--ring-2)';
 const RAISED = 'var(--ring-4), 0 6px 0 0 var(--ink)';
@@ -103,7 +105,7 @@ function Home({ tab, onTab, onExit, onPlay, onRace, onBoard }: { tab: 'solo' | '
   const total = totalStars();
   return (
     <>
-      <Header title={NAME} sub={`${total} of ${ALL_LEVELS.length * 3} stars`} onBack={onExit} backLabel="Back to Games"
+      <Header title={gameName()} sub={`${total} of ${ALL_LEVELS.length * 3} stars`} onBack={onExit} backLabel="Back to Games"
         right={
           <span style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '16px', fontWeight: 700 }}><Star />{total}</span>
@@ -137,7 +139,7 @@ function Solo({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
         if (!worldOpen(w)) return (
           <div key={w.n} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: w.colour, boxShadow: R2 }}>
             <PixelIcon {...ICONS.lock} px={3} />
-            <b style={{ flex: '1 1 auto', fontSize: '16px', lineHeight: '20px' }}>World {w.n} · {w.name}</b>
+            <b style={{ flex: '1 1 auto', fontSize: '16px', lineHeight: '20px' }}>World {w.n} · {worldName(w)}</b>
             <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>Finish World {w.n - 1}</span>
           </div>
         );
@@ -145,7 +147,7 @@ function Solo({ onPlay }: { onPlay: (p: Puzzle, m: Mode) => void }) {
         return (
           <div key={w.n} style={{ ...card, background: `linear-gradient(${w.colour} 0 52px, var(--cream) 52px)` }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '16px' }}>
-              <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>World {w.n} · {w.name}</h2>
+              <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>World {w.n} · {worldName(w)}</h2>
               <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink-2)' }}>{done} / {w.levels.length}</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 56px)', justifyContent: 'space-between', rowGap: '16px' }}>
@@ -195,7 +197,7 @@ function Friends({ onPlay, onRace }: { onPlay: (p: Puzzle, m: Mode) => void; onR
             <Board board={thumb.board} state={thumb.state} scale={k} />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
-            <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Daily gift</h2>
+            <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>{dailyName()}</h2>
             <span style={note}>One new puzzle a day, the same for the whole circle. Fewest moves wins. New one at midnight.</span>
             <button type="button" class="px-btn pink" onClick={() => onPlay(daily, { kind: 'daily', day })} style={{ height: '40px', padding: '0 14px', fontSize: '16px', alignSelf: 'flex-start' }}>{mine ? `Play again · best ${mine}` : 'Play today'}</button>
           </div>
@@ -220,7 +222,7 @@ function Friends({ onPlay, onRace }: { onPlay: (p: Puzzle, m: Mode) => void; onR
 
       <div style={card}>
         <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Live race</h2>
-        <p style={{ ...note, margin: '6px 0 0' }}>2 to 4 of you, the same puzzle at the same time. First to wrap every gift wins.</p>
+        <p style={{ ...note, margin: '6px 0 0' }}>2 to 4 of you, the same puzzle at the same time. First to get every {words().thing} home wins.</p>
         {open.map((r) => {
           const lv = levelById(r.level);
           return (
@@ -305,7 +307,7 @@ export function Play({ puzzle, mode, onBack, onNext, say, race }: { puzzle: Puzz
     if (newBest && mode.kind !== 'daily') void submitProgress(totalStars(), levelsDone()); // the circle's leaderboard
     if (mode.kind === 'daily') {
       if (newBest) void submitDaily(mode.day, moves);
-      if (getCloud().circle && !wasPosted(mode.day)) { markPosted(mode.day); void sendMessage(`🎁 I wrapped today's Daily gift in ${moves} moves! Can you beat it?`, 'group'); }
+      if (getCloud().circle && !wasPosted(mode.day)) { markPosted(mode.day); void sendMessage(`${isBoy() ? '📦' : '🎁'} I ${words().done} today's ${dailyName()} in ${moves} moves! Can you beat it?`, 'group'); }
     }
     if (mode.kind === 'challenge') markChallengeDone(mode.msg);
     setTimeout(() => { play('win'); setDone({ moves, newBest }); }, 280);
@@ -419,8 +421,8 @@ export function Play({ puzzle, mode, onBack, onNext, say, race }: { puzzle: Puzz
   const idx = ALL_LEVELS.findIndex((l) => l.id === puzzle.id);
   const after = idx >= 0 ? ALL_LEVELS[idx + 1] : undefined;
   const next = after && isOpen(after) ? after : undefined; // the next level, or the first of the next world once it opens
-  const title = mode.kind === 'daily' ? 'Daily gift' : `${puzzle.id} · ${puzzle.name}`;
-  const sub = mode.kind === 'daily' ? 'Same puzzle for the whole circle today' : mode.kind === 'challenge' ? `${mode.from}'s challenge` : `World ${world.n} · ${world.name}`;
+  const title = mode.kind === 'daily' ? dailyName() : `${puzzle.id} · ${puzzle.name}`;
+  const sub = mode.kind === 'daily' ? 'Same puzzle for the whole circle today' : mode.kind === 'challenge' ? `${mode.from}'s challenge` : `World ${world.n} · ${worldName(world)}`;
   const stat = (k: string, v: string) => (
     <div style={{ flex: '1 1 0', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '6px 0', background: 'var(--cream)', boxShadow: R2 }}>
       <span style={{ fontSize: '12px', lineHeight: '14px', fontWeight: 700, color: 'var(--ink-2)' }}>{k}</span>
@@ -443,11 +445,11 @@ export function Play({ puzzle, mode, onBack, onNext, say, race }: { puzzle: Puzz
         <div style={{ flex: 'none', display: 'flex', gap: '8px', margin: '4px 20px 0' }}>
           {stat('MOVES', String(s.moves))}
           {mode.kind === 'challenge' ? stat('TO BEAT', String(mode.moves)) : stat('3 STARS AT', String(puzzle.par))}
-          {stat('WRAPPED', `${wrapped(board, s)} / ${total}`)}
+          {stat(words().Done.toUpperCase(), `${wrapped(board, s)} / ${total}`)}
         </div>
         </>
       )}
-      <div ref={area} aria-label="The puzzle: tap where to walk; tap a gift next to you or swipe to push it" role="application"
+      <div ref={area} aria-label={`The puzzle: tap where to walk; tap a ${words().thing} next to you or swipe to push it`} role="application"
         onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, swiped: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}
         style={{ flex: '1 1 auto', minHeight: 0, margin: '12px 19px', display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'none' }}>
@@ -470,7 +472,7 @@ export function Play({ puzzle, mode, onBack, onNext, say, race }: { puzzle: Puzz
           </div>
         ) : (
           <p style={{ ...note, flex: '1 1 auto', margin: 0, alignSelf: 'center', textAlign: 'center' }}>
-            Tap where to walk · tap a {world.thing} next to you, or swipe, to push it
+            Tap where to walk · tap a {thingName(world)} next to you, or swipe, to push it
           </p>
         )}
         <div style={{ width: '76px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>

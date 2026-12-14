@@ -1,3 +1,4 @@
+import { isBoy } from '../../ui/theme';
 // Memory Locket's card pictures: 12 × 12 pixel grids, one character per pixel ('.' is empty), coloured by PAL.
 export const PAL: Record<string, string> = {
   X: '#5A3A57', // ink outline
@@ -14,6 +15,8 @@ export const PAL: Record<string, string> = {
   N: '#B57A55', // brown
   n: '#E9B87A', // biscuit
   c: '#FFF3E2', // cream
+  // the boy theme's extra colours (decision 96)
+  S: '#93A4BB', s: '#55658A', T: '#2EE6D6', U: '#5E9AD6', u: '#2F6BB8', A: '#A9B8CC', F: '#FFB36B', f: '#F08A4B', V: '#A58BC8', K: '#2F3B5C',
 };
 
 export const PICTURES: Record<string, string[]> = {
@@ -243,6 +246,28 @@ export const PICTURES: Record<string, string[]> = {
   ],
 };
 export const PICTURE_IDS = Object.keys(PICTURES);
+
+/** The boy theme's pictures (Memory Vault, decision 96): the same game, cooler cards. */
+export const PICTURES_BOY: Record<string, string[]> = {
+  rocket: ['.....XX.....', '....XWWX....', '....XWWX....', '...XWWWWX...', '...XWUUWX...', '...XWUUWX...', '...XWWWWX...', '..XRXWWXRX..', '.XRRXWWXRRX.', 'XRRRXXXXRRRX', '.XXXXFFXXXX.', '.....XX.....'],
+  robot: ['.....XX.....', '....XSSX....', '..XXXXXXXX..', '.XSSSSSSSSX.', '.XSXTXXTXSX.', '.XSSSSSSSSX.', '.XSXTTTTXSX.', '..XXXXXXXX..', '.XsXSSSSXsX.', '.XsXSSSSXsX.', '...XXXXXX...', '..XXX..XXX..'],
+  dino: ['.......XXXX.', '......XGGGGX', '......XGXGGX', '......XGGGGX', '.XX...XGGXX.', 'XGGX.XGGGX..', 'XGGGXGGGGX..', '.XGGGGGGGX..', '..XGGGGGGX..', '...XGGXGGX..', '...XGX.XGX..', '...XX..XX...'],
+  planet: ['............', '....XXXX....', '..XXFFFFXX..', '.XFfFFFFFFX.', 'XXXXXXXXXXXX', 'XSSSSSSSSSSX', 'XXXXXXXXXXXX', '.XFFFFfFFFX.', '..XXFFFFXX..', '....XXXX....', '............', '............'],
+  ufo: ['............', '....XXXX....', '...XTTTTX...', '..XTWTTTTX..', '.XXXXXXXXXX.', 'XSSSSSSSSSSX', 'XSYSSYSSYSSX', '.XXXXXXXXXX.', '...X.X.X....', '..X..X..X...', '............', '............'],
+  shark: ['............', '.....XX.....', '....XUUX....', 'XX.XUUUUX...', 'XUXUUUUUUXXX', 'XUUUUWUUUUUX', 'XUUXWWWWWWWX', '.XUUXXXXXXX.', '..XUUX......', '...XX.......', '............', '............'],
+  skull: ['............', '...XXXXXX...', '..XWWWWWWX..', '.XWWWWWWWWX.', 'XWXXWWWWXXWX', 'XWXXWWWWXXWX', 'XWWWWXXWWWWX', '.XWWWWWWWWX.', '..XXWWWWXX..', '...XWXWXW...', '...XXXXXX...', '............'],
+  gem: ['............', '..XXXXXXXX..', '.XTWTTTTTTX.', 'XTTTTTTTTTTX', 'XXXXXXXXXXXX', '.XUUUUUUUUX.', '.XUUUUUUUUX.', '..XUUUUUUX..', '...XUUUUX...', '....XUUX....', '.....XX.....', '............'],
+  bolt: ['.......XX...', '......XYYX..', '.....XYYX...', '....XYYX....', '...XYYYYXXX.', '..XYYYYYYYX.', '..XXXXXYYX..', '......XYX...', '.....XYX....', '....XYX.....', '...XYX......', '...XX.......'],
+  gamepad: ['............', '............', '.XXXXXXXXXX.', 'XSSSSSSSSSSX', 'XSXSSSSSRSSX', 'XXXXSSSSSSYX', 'XSXSSSSSBSSX', 'XSSSSSSSSSSX', 'XSSSXXXXSSSX', '.XXXX..XXXX.', '............', '............'],
+  car: ['............', '............', '....XXXX....', '...XRRRRX...', '..XRXWWXRX..', '.XRRRRRRRRX.', 'XRRRRRRRRRRX', 'XRRRRRRRRRRX', 'XXXXXXXXXXXX', '.XKKXXXXKKX.', '.XKKX..XKKX.', '..XX....XX..'],
+  trophy: ['............', '.XXXXXXXXXX.', 'XYXYYYYYYXYX', 'XYXYWYYYYXYX', 'XXXYYYYYYXXX', '..XYYYYYYX..', '...XYYYYX...', '....XYYX....', '.....XX.....', '....XYYX....', '..XXXXXXXX..', '..XYYYYYYX..'],
+};
+/** The card back's padlock (the boy theme's locket). */
+export const PADLOCK = ['....XXXX....', '...XSSSSX...', '..XSXXXXSX..', '..XSX..XSX..', '.XXXXXXXXXX.', '.XYYYYYYYYX.', '.XYYYXXYYYX.', '.XYYYXXYYYX.', '.XYYYYXYYYX.', '.XYYYYYYYYX.', '..XXXXXXXX..', '............'];
+export const pictures = () => (isBoy() ? PICTURES_BOY : PICTURES);
+export const pictureIds = () => Object.keys(pictures());
+export const backIcon = () => (isBoy() ? PADLOCK : LOCKET);
+export const gameName = () => (isBoy() ? 'Memory Vault' : 'Memory Locket');
 
 /** The card back's locket: a little gold heart on its chain loop. */
 export const LOCKET = [
