@@ -8,10 +8,11 @@ import * as match from './match';
 import * as memory from './memory';
 import * as petals from './petals';
 import * as rally from './rally';
+import * as snake from './snake';
 
 export type Meta = { id: string; name: string; tagline: string };
 export type MiniGame = { META: Meta; Poster: FunctionComponent; Game: FunctionComponent<{ onExit: () => void }> };
 export const metaName = (m: Meta) => m.name;
 export const metaTagline = (m: Meta) => m.tagline;
-export const MINI_GAMES: MiniGame[] = [dash, rally, doodle, dressup, match, petals, memory];
+export const MINI_GAMES: MiniGame[] = [dash, rally, doodle, snake, dressup, match, petals, memory];
 export const miniGame = (id: string) => MINI_GAMES.find((g) => g.META.id === id) ?? null;
