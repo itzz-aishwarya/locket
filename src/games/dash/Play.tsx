@@ -1,6 +1,7 @@
 // Playing a level: the canvas (stepped at a fixed 120 Hz, drawn every frame), the HUD as pixel chips, the touch
-// controls (hold ◀ / ▶ with one thumb while tapping JUMP with the other; arrows / A-D + Space / W / Up on a keyboard),
-// and the pause, level-clear and out-of-hearts panels.
+// controls (hold ◀ / ▶ with one thumb while tapping JUMP with the other, SHOOT beside it with the Star Shot power; arrows /
+// A-D + Space / W / Up and X / F / Shift on a keyboard), the castle finish (tap to skip it), and the pause, level-clear
+// and out-of-hearts panels.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { DEFAULT_LOOK } from '../../avatar/catalog';
 import { play, type Sfx } from '../../lib/sound';
@@ -8,24 +9,25 @@ import { useProfile } from '../../state/profile';
 import { loadArt, type World, WORLDS, piecesOf, skyOf, wordsOf } from './assets';
 import { clampCam, DT, type Ev, HW, type Input, LIVES, newRun, parseLevel, type Power, type Run, starsFor, step } from './engine';
 import type { Layout } from './Game';
-import { buildHero } from './hero';
+import { buildHero, buildMate } from './hero';
 import { LEVELS, bossName, levelName } from './levels';
 import { bankHearts, fmtTime, recordClear, type Result, type Save } from './progress';
 import { draw, prerender, type Scene } from './render';
 import { Btn, BUTTER, Chip, CREAM, ICON, INK, PINK, PINK_D, Px, raised, ring, Sprite } from './ui';
 
 type Phase = 'play' | 'paused' | 'clear' | 'over';
-type Zone = 'l' | 'r' | 'j';
+type Zone = 'l' | 'r' | 'j' | 's';
 type Hud = { hearts: number; lockets: boolean[]; time: number; lives: number; power: Power; boss: { name: string; hp: number; max: number } | null };
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const SFX: Partial<Record<Ev, Sfx>> = { jump: 'step', djump: 'step', heart: 'coins', locket: 'gift', stomp: 'shoo', hurt: 'bump', die: 'bump', bump: 'push', gift: 'push', power: 'unlock', clear: 'win', checkpoint: 'plant', life: 'harvest', bossHit: 'shoo', bossDown: 'harvest', arena: 'message' };
+const SFX: Partial<Record<Ev, Sfx>> = { jump: 'step', djump: 'step', heart: 'coins', locket: 'gift', stomp: 'shoo', hurt: 'bump', die: 'bump', bump: 'push', gift: 'push', power: 'unlock', clear: 'win', checkpoint: 'plant', life: 'harvest', bossHit: 'shoo', bossDown: 'harvest', arena: 'message', shoot: 'tap', door: 'push', meet: 'gift' };
 
 export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layout; idx: number; save: Save; onSave: (s: Save) => void; onPlay: (idx: number) => void; onMap: () => void; onExit: () => void }) {
   const def = LEVELS[idx];
   const lv = useMemo(() => parseLevel(def), [def]);
   const profile = useProfile();
   const hero = useMemo(() => buildHero(profile?.look ?? DEFAULT_LOOK), [profile?.look]);
+  const mate = useMemo(() => buildMate(profile?.look ?? DEFAULT_LOOK), [profile?.look]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const run = useRef<Run>(newRun(lv));
   const scene = useRef<Scene | null>(null);
@@ -38,14 +40,15 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
   const [hud, setHud] = useState<Hud>({ hearts: 0, lockets: lv.lockets.map(() => false), time: 0, lives: LIVES, power: 'none', boss: null });
   const [result, setResult] = useState<Result | null>(null);
   const [lostLife, setLostLife] = useState(0);
-  const keys = useRef({ left: false, right: false, jump: false });
+  const keys = useRef({ left: false, right: false, jump: false, fire: false });
+  const finished = useRef(false);
   const touches = useRef(new Map<number, Zone>());
   const pressed = useRef(false);
-  const [held, setHeld] = useState({ l: false, r: false, j: false });
+  const [held, setHeld] = useState({ l: false, r: false, j: false, s: false });
   const banked = useRef(false);
 
   // the hero follows the player's look
-  useEffect(() => { if (scene.current) scene.current.hero = hero; }, [hero]);
+  useEffect(() => { if (scene.current) { scene.current.hero = hero; scene.current.mate = mate; } }, [hero, mate]);
 
   // canvas size = the view in art px; the run's camera knows how wide the view is
   useEffect(() => {
@@ -65,16 +68,16 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
     r.viewW = Lr.current.vw;
     r.camX = clampCam(r, r.hero.x + HW / 2 - r.viewW / 2);
     const still = reduced();
-    loadArt(def.world).then((art) => { if (alive) scene.current = { lv, still: prerender(lv, art), art, hero }; }).catch(() => { /* offline: the sky colour shows */ });
+    loadArt(def.world).then((art) => { if (alive) scene.current = { lv, still: prerender(lv, art), art, hero, mate }; }).catch(() => { /* offline: the sky colour shows */ });
 
     const input = (): Input => {
       if (phaseRef.current !== 'play') { pressed.current = false; return { left: false, right: false, jump: false, jumpPressed: false }; }
       const k = keys.current;
-      let left = k.left, right = k.right, jump = k.jump;
-      touches.current.forEach((z) => { if (z === 'l') left = true; else if (z === 'r') right = true; else jump = true; });
+      let left = k.left, right = k.right, jump = k.jump, fire = k.fire;
+      touches.current.forEach((z) => { if (z === 'l') left = true; else if (z === 'r') right = true; else if (z === 's') fire = true; else jump = true; });
       const jp = pressed.current;
       pressed.current = false;
-      return { left, right, jump: jump || jp, jumpPressed: jp };
+      return { left, right, jump: jump || jp, jumpPressed: jp, fire };
     };
 
     const tick = (now: number) => {
@@ -95,7 +98,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
           if (e === 'heart') { if (now - lastCoin > 70) { play('coins'); lastCoin = now; } }
           else if (SFX[e]) play(SFX[e]!);
           if (e === 'hurt' || e === 'die') setLostLife((n) => n + 1);
-          if (e === 'clear') setTimeout(() => alive && finish(), 1500);
+          if (e === 'home' && alive) finish();
           if (e === 'over') setTimeout(() => { if (alive) { bank(); setPhase('over'); } }, 400);
           if (e === 'bossHit' || e === 'bossDown') setTimeout(() => play('bump'), 80);
         }
@@ -120,6 +123,8 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
   }, []);
 
   const finish = () => {
+    if (finished.current) return;
+    finished.current = true;
     const r = run.current;
     const { save: s2, res } = recordClear(saveRef.current, { id: def.id, stars: starsFor(r), lockets: r.lockets.map((l) => l.got), time: r.time, hearts: r.heartsGot });
     onSave(s2);
@@ -134,7 +139,8 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (key === 'ArrowLeft' || key === 'a') k.left = on;
       else if (key === 'ArrowRight' || key === 'd') k.right = on;
-      else if (key === ' ' || key === 'ArrowUp' || key === 'w' || key === 'z') { if (on && !k.jump && !e.repeat) pressed.current = true; k.jump = on; }
+      else if (key === ' ' || key === 'ArrowUp' || key === 'w' || key === 'z') { if (on && !k.jump && !e.repeat) pressed.current = true; k.jump = on; if (on && run.current.cleared > 0) finish(); }
+      else if (key === 'x' || key === 'f' || key === 'Shift' || key === 'Enter') { k.fire = on; if (on && run.current.cleared > 0) finish(); }
       else return false;
       return true;
     };
@@ -144,7 +150,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
     };
     const up = (e: KeyboardEvent) => { if (set(e, false)) updateHeld(); };
     const vis = () => { if (document.hidden && phaseRef.current === 'play') setPhase('paused'); };
-    const blur = () => { k.left = k.right = k.jump = false; touches.current.clear(); updateHeld(); };
+    const blur = () => { k.left = k.right = k.jump = k.fire = false; touches.current.clear(); updateHeld(); };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('blur', blur);
@@ -154,20 +160,23 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
 
   const updateHeld = () => {
     const k = keys.current, z = [...touches.current.values()];
-    const n = { l: k.left || z.includes('l'), r: k.right || z.includes('r'), j: k.jump || z.includes('j') };
-    setHeld((o) => (o.l === n.l && o.r === n.r && o.j === n.j ? o : n));
+    const n = { l: k.left || z.includes('l'), r: k.right || z.includes('r'), j: k.jump || z.includes('j'), s: k.fire || z.includes('s') };
+    setHeld((o) => (o.l === n.l && o.r === n.r && o.j === n.j && o.s === n.s ? o : n));
   };
 
-  // touch: the left half steers (◀ / ▶ by where your thumb is), the right half jumps; several fingers at once
+  // touch: the left half steers (◀ / ▶ by where your thumb is), the right half jumps; with the Star Shot power, the
+  // bottom of the right half just left of JUMP shoots. Several fingers at once.
   const zoneOf = (e: PointerEvent): Zone => {
-    const { rot, s, vw, pad } = Lr.current;
+    const { rot, s, vw, vh, pad, winW } = Lr.current;
     const ax = (rot ? e.clientY : e.clientX) / s; // the landscape box's x in art px (turned: the screen's y)
-    if (ax > vw * 0.5) return 'j';
+    const ay = (rot ? winW - e.clientX : e.clientY) / s;
+    if (ax > vw * 0.5) return run.current.hero.power === 'shot' && ax < vw - pad.r - 41 && ay > vh - pad.b - 54 ? 's' : 'j';
     return ax < pad.l + 33 ? 'l' : 'r';
   };
   const onDown = (e: PointerEvent) => {
     if (phaseRef.current !== 'play') return;
     e.preventDefault();
+    if (run.current.cleared > 0) { finish(); return; } // tap to skip the castle
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     const z = zoneOf(e);
     touches.current.set(e.pointerId, z);
@@ -213,7 +222,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
         {/* top right: life-hearts (and the power you hold), pause */}
         <div style={{ position: 'absolute', right: `${pad.r}px`, top: `${pad.t}px`, display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
           <Chip label={`${hud.lives} ${W.lives}`} style={{ gap: '2px' }}>
-            {hud.power !== 'none' && <Sprite name={P[hud.power]} style={{ margin: '-2px 1px -2px -2px' }} />}
+            {hud.power === 'shot' ? <Px grid={ICON.star} style={{ margin: '0 1px 0 -1px' }} /> : hud.power !== 'none' && <Sprite name={P[hud.power]} style={{ margin: '-2px 1px -2px -2px' }} />}
             {Array.from({ length: Math.max(LIVES, hud.lives) }, (_, i) => (
               <span key={`${i}-${i < hud.lives}-${lostLife}`} class={i === hud.lives ? 'db-shake' : undefined}><Px grid={ICON.heart} colours={{ Y: i < hud.lives ? '#FFD86A' : 'var(--shade-3)', H: i < hud.lives ? 'var(--pink-hot)' : 'var(--shade-3)', W: i < hud.lives ? '#FFC2D6' : 'var(--shade-3)' }} /></span>
             ))}
@@ -232,6 +241,11 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
         <Pad x={vw - pad.r - 38} y={vh - pad.b - 34} w={38} h={34} pink on={held.j}>
           <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}><Px grid={ICON.up} /><span class="db-t" style={{ fontSize: '8px', lineHeight: '8px', fontWeight: 600 }}>Jump</span></span>
         </Pad>
+        {hud.power === 'shot' && (
+          <Pad x={vw - pad.r - 38 - 38} y={vh - pad.b - 30} w={32} h={30} on={held.s} gold>
+            <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}><Px grid={ICON.star} /><span class="db-t" style={{ fontSize: '7px', lineHeight: '7px', fontWeight: 600 }}>Shoot</span></span>
+          </Pad>
+        )}
 
         {phase === 'paused' && (
           <Panel title="Paused">
@@ -258,11 +272,11 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
   );
 }
 
-const Pad = ({ x, y, w = 28, h = 28, pink, on, children }: { x: number; y: number; w?: number; h?: number; pink?: boolean; on: boolean; children: preact.ComponentChildren }) => (
+const Pad = ({ x, y, w = 28, h = 28, pink, gold, on, children }: { x: number; y: number; w?: number; h?: number; pink?: boolean; gold?: boolean; on: boolean; children: preact.ComponentChildren }) => (
   <div aria-hidden="true" style={{
     position: 'absolute', left: `${x}px`, top: `${y + (on ? 2 : 0)}px`, width: `${w}px`, height: `${h}px`, display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: pink ? (on ? PINK_D : PINK) : on ? 'var(--shade)' : CREAM, opacity: 0.92,
-    boxShadow: `0 -2px 0 0 ${INK}, 0 2px 0 0 ${INK}, -2px 0 0 0 ${INK}, 2px 0 0 0 ${INK}${on ? '' : `, 0 5px 0 0 ${INK}`}, inset 0 -3px 0 0 ${pink ? PINK_D : 'var(--shade-2)'}`,
+    background: gold ? (on ? '#E7B443' : BUTTER) : pink ? (on ? PINK_D : PINK) : on ? 'var(--shade)' : CREAM, opacity: 0.92,
+    boxShadow: `0 -2px 0 0 ${INK}, 0 2px 0 0 ${INK}, -2px 0 0 0 ${INK}, 2px 0 0 0 ${INK}${on ? '' : `, 0 5px 0 0 ${INK}`}, inset 0 -3px 0 0 ${gold ? '#E7B443' : pink ? PINK_D : 'var(--shade-2)'}`,
   }}>{children}</div>
 );
 

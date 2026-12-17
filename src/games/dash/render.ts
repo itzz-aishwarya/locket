@@ -1,7 +1,8 @@
 // Draws a Petal Dash frame at art resolution (1 art px = 1 canvas px; the canvas is scaled up crisp by CSS):
 // three parallax layers, the level's still tiles (pre-rendered once per level), then everything that moves.
 import { type Art, CELL, drawSprite, piecesOf, skinOf, skyOf } from './assets';
-import { BLOCK, bossFrame, FLOAT, GIFT, GIFT_EMPTY, GROUND, HAZARD, HH, HW, itemY, type Level, LIQUID, LIQUID_TOP, ONEWAY, OY, ROWS, type Run, T, VIEW_H } from './engine';
+import { castleArt, CASTLE_H, CASTLE_W, drawFlag, drawPole, loveArt, shotArt, starItem } from './castle';
+import { BLOCK, bossFrame, FLOAT, GIFT, GIFT_EMPTY, GROUND, HAZARD, heroInside, HH, HW, itemY, type Level, LIQUID, LIQUID_TOP, mateOut, ONEWAY, OY, POLE_TOP, ROWS, type Run, T, VIEW_H } from './engine';
 import { FW, type HeroFrames } from './hero';
 
 const tile = (g: CanvasRenderingContext2D, sheet: CanvasImageSource, [c, r]: [number, number], x: number, y: number, w = T, h = T) =>
@@ -48,7 +49,7 @@ export function prerender(lv: Level, art: Art): HTMLCanvasElement {
   return c;
 }
 
-export type Scene = { lv: Level; still: HTMLCanvasElement; art: Art; hero: HeroFrames | null };
+export type Scene = { lv: Level; still: HTMLCanvasElement; art: Art; hero: HeroFrames | null; mate?: HeroFrames | null };
 
 export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number, vh: number, reduced: boolean) {
   const { art, lv } = sc, clock = r.clock, S = art.sprites;
@@ -90,7 +91,16 @@ export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number,
   const vis = (x: number, w: number) => x + w >= cam - 4 && x <= cam + vw + 4;
 
   lv.checkpoints.forEach((c, i) => { if (vis(c.x, 16)) drawSprite(g, S, P.checkpoint, r.checks[i] ? 1 : 0, c.x - cam, c.y - 32 + oy); });
-  if (r.goalOn && vis(lv.goal.x, 32)) drawSprite(g, S, P.goal, Math.floor(clock / 0.25) % 2, lv.goal.x + 1 - cam, lv.goal.y - 48 + oy);
+  // the finish (decision 103): the castle, then the tall pole with its flag (slid down with you when you grab it)
+  if (r.goalOn) {
+    const w = r.win, lit = !!w && w.stage !== 'slide' && w.stage !== 'hop' && w.stage !== 'walk';
+    if (vis(lv.castle.x, CASTLE_W)) g.drawImage(castleArt(lv.def.world, lit), lv.castle.x - cam, lv.castle.y - CASTLE_H + oy);
+    if (vis(lv.goal.x - 24, 40)) {
+      const px = lv.goal.x + 6 - cam;
+      drawPole(g, px, POLE_TOP + oy, lv.goal.y + oy);
+      drawFlag(g, lv.def.world, px, Math.round(w ? w.flagY : POLE_TOP + 4) + oy, Math.floor(clock / 0.3) % 2);
+    }
+  }
 
   for (const p of r.hearts) if (!p.got && vis(p.x, 12)) drawSprite(g, S, P.heart, Math.floor(clock / 0.1 + p.x / 40) % 4, p.x - cam, p.y + oy + (reduced ? 0 : Math.round(Math.sin(clock * 3 + p.x / 30))));
   for (const p of r.lockets) {
@@ -105,6 +115,7 @@ export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number,
     g.save();
     g.beginPath(); g.rect(x - 2, -100, T + 4, it.y + oy + 100); g.clip(); // rises out of the block
     if (it.kind === 'life') drawSprite(g, S, P.heart, Math.floor(clock / 0.12) % 4, x + 2, y + 2);
+    else if (it.kind === 'star') g.drawImage(starItem(), x + 1, y + 1);
     else drawSprite(g, S, it.kind === 'wand' ? P.wand : P.umbrella, Math.floor(clock / 0.3) % 2, x, y);
     g.restore();
   }
@@ -127,8 +138,10 @@ export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number,
     }
   }
   for (const s of r.shots) if (s.alive) drawSprite(g, S, s.kind === 'bolt' ? skin.bolt : skin.drop, 0, s.x - cam, s.y + oy);
+  for (const s of r.stars) if (s.alive) g.drawImage(shotArt(lv.def.world, Math.floor(clock / 0.08) % 2), Math.round(s.x) - cam, Math.round(s.y) + oy);
 
   drawHero(g, r, sc, cam, oy);
+  drawMate(g, r, sc, cam, oy);
 
   for (const f of r.fx) {
     const k = f.t / f.life, x = f.x - cam, y = f.y + oy;
@@ -136,13 +149,14 @@ export function draw(g: CanvasRenderingContext2D, r: Run, sc: Scene, vw: number,
     else if (f.kind === 'sparkle') drawSprite(g, S, 'sparkle', Math.min(3, Math.floor(k * 4)), x, y);
     else if (f.kind === 'dust' || f.kind === 'splash') drawSprite(g, S, 'dust', Math.min(2, Math.floor(k * 3)), x, y);
     else if (f.kind === 'pop') { g.globalAlpha = Math.min(1, (1 - k) * 3); drawSprite(g, S, P.heart, Math.floor(f.t / 0.06) % 4, x, y); g.globalAlpha = 1; }
+    else if (f.kind === 'love') { const im = loveArt(), sz = k < 0.15 ? 1 + k / 0.15 : 2; g.globalAlpha = Math.min(1, (1 - k) * 4); g.drawImage(im, Math.round(x + 9 - (im.width * sz) / 2), Math.round(y), Math.round(im.width * sz), Math.round(im.height * sz)); g.globalAlpha = 1; }
     else if (f.kind === 'petal') { g.fillStyle = f.c ?? '#F7B9CB'; g.globalAlpha = Math.min(1, (1 - k) * 3); g.fillRect(Math.round(x), Math.round(y), 2, 2); g.globalAlpha = 1; }
   }
 }
 
 function drawHero(g: CanvasRenderingContext2D, r: Run, sc: Scene, cam: number, oy: number) {
   const h = r.hero, hf = sc.hero, S = sc.art.sprites;
-  if (!hf || h.dead > 0 || r.over > 0) return;
+  if (!hf || h.dead > 0 || r.over > 0 || heroInside(r)) return;
   if (h.inv > 0 && Math.floor(h.inv * 14) % 2 === 0) return; // flashing while you can't be hurt
   let fr: HTMLCanvasElement;
   const grounded = h.onGround || r.cleared > 0 && h.vy === 0;
@@ -166,5 +180,17 @@ function drawHero(g: CanvasRenderingContext2D, r: Run, sc: Scene, cam: number, o
     }
   } else if (h.power === 'wand') drawSprite(g, S, piecesOf(r.lv.def.world).wand, Math.floor(r.clock / 0.3) % 2, x + 24, y + 26);
   else if (h.power === 'umbrella') drawSprite(g, S, piecesOf(r.lv.def.world).umbrella, 0, x - 6, y + 26, true);
+  else if (h.power === 'shot') g.drawImage(shotArt(r.lv.def.world, Math.floor(r.clock / 0.25) % 2), x + 25, y + 27);
+}
+
+/** Your prince or princess, once they've come out of the castle to meet you. */
+function drawMate(g: CanvasRenderingContext2D, r: Run, sc: Scene, cam: number, oy: number) {
+  const mf = sc.mate, w = r.win;
+  if (!mf || !w || !mateOut(r)) return;
+  const m = w.mate, ground = r.lv.goal.y;
+  const fr = Math.abs(m.vx) > 8 ? mf.run[Math.floor(m.run / 9) % 4] : r.clock % 2.7 < 0.12 ? mf.blink : mf.idle[Math.floor(r.clock * 1.6 + 0.5) % 2];
+  const x = Math.round(m.x + HW / 2 - FW / 2) - cam, y = Math.round(ground - mf.feet - 1) + oy;
+  g.fillStyle = 'rgba(58,34,48,0.18)'; g.fillRect(x + 10, y + mf.feet + 1, 14, 1);
+  g.drawImage(fr, x, y);
 }
 
