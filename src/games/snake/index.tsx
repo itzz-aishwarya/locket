@@ -1,5 +1,5 @@
 // Snake Royale (decision 100): 2–4 snakes on one board, petals and gold stars to eat, last one slithering wins. Solo
-// against three bots any time; live with the circle in a room the host's phone runs (live.ts).
+// against two bots any time; live with the circle in a room the host's phone runs (live.ts).
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { play } from '../../lib/sound';
 import { supabase } from '../../lib/supabase';
@@ -23,12 +23,12 @@ export function Poster() {
   useEffect(() => {
     const g = cv.current?.getContext('2d'); if (!g) return;
     const w = newWorld([{ id: 'a', bot: true }, { id: 'b', bot: true }, { id: 'c', bot: true }, { id: 'd', bot: true }], 41);
-    for (let i = 0; i < 70; i++) step(w);
+    for (let i = 0; i < 60; i++) step(w);
     g.save(); g.scale(0.75, 0.75); drawFrame(g, frameOf(w), 0); g.restore();
   }, []);
   return (
-    <div role="img" aria-label="Snake Royale: four snakes winding round a board of petals" style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden', background: '#DCEFCB' }}>
-      <canvas ref={cv} width={264} height={312} style={{ position: 'absolute', left: '60px', top: '-40px', width: '264px', height: '312px', imageRendering: 'pixelated', boxShadow: 'var(--ring-4)' }} />
+    <div role="img" aria-label="Snake Royale: four snakes winding round a board of petals" style={{ position: 'relative', width: '350px', height: '200px', overflow: 'hidden', background: '#C6E6AE' }}>
+      <canvas ref={cv} width={264} height={330} style={{ position: 'absolute', left: '62px', top: '-70px', width: '264px', height: '330px', imageRendering: 'pixelated', border: '5px solid #C99A62', boxShadow: 'var(--ring-4), inset 0 0 0 2px #E3BE8E' }} />
     </div>
   );
 }
@@ -67,7 +67,7 @@ function Menu({ onExit, onSolo, onRoom, onBoard, say }: { onExit: () => void; on
       <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', padding: '4px 20px 16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={card}>
           <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Solo</h2>
-          <p style={{ ...note, margin: '6px 0 12px' }}>You against three bots. Eat petals to grow, dodge the walls and every tail. Points go to the circle's board.</p>
+          <p style={{ ...note, margin: '6px 0 12px' }}>You against two bots. Eat blossoms to grow, dodge the fence and every tail. Points go to the circle's board.</p>
           <div style={{ display: 'flex', gap: '10px' }}>
             <button type="button" class="px-btn pink" onClick={() => { play('tap'); onSolo(); }} style={{ flex: '1 1 0', height: '52px', fontSize: '20px' }}>Play</button>
             <button type="button" class="px-btn" onClick={onBoard} style={{ height: '52px', padding: '0 16px', fontSize: '16px' }}>Board</button>
