@@ -1,4 +1,4 @@
-// Snake Royale's screens: solo (you against two bots, the sim on this phone) and the live room (waiting room,
+// Snake Royale's screens: solo (just you, growing as long as you can, the sim on this phone) and the live room (waiting room,
 // countdown, the round from the host's frames, the standings). Both draw the same Arena.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Look } from '../../avatar/catalog';
@@ -12,8 +12,8 @@ import { Header } from '../../ui/wrap/Wrap';
 import { Face, note, R2, RAISED } from '../memory/bits';
 import { submitScore } from '../scores';
 import { Arena, Pad, SEAT_COLOURS } from './Arena';
-import { type Dir, newWorld, standings, steer, step, tickMs, type World } from './engine';
-import { BOT_NAMES, botId, frameOf, inviteText, isBotId, joinRoom, MAX_PLAYERS, type Room } from './live';
+import { type Dir, newWorld, steer, step, tickMs, type World } from './engine';
+import { BOT_NAMES, frameOf, inviteText, isBotId, joinRoom, MAX_PLAYERS, type Room } from './live';
 
 export const SCORE_ID = 'snake';
 const card = { background: 'var(--cream)', boxShadow: RAISED, padding: '14px', boxSizing: 'border-box' } as const;
@@ -29,14 +29,14 @@ export function Solo({ onBack, onBoard }: { onBack: () => void; onBoard: () => v
   const profile = useProfile(), cloud = useCloud();
   const me = cloud.me ?? 'me';
   const world = useRef<World | null>(null);
-  const [frame, setFrame] = useState(() => frameOf(newWorld([{ id: me, bot: false }, { id: botId(0), bot: true }, { id: botId(1), bot: true }], Date.now() % 100000 + 3)));
+  const [frame, setFrame] = useState(() => frameOf(newWorld([{ id: me, bot: false }], Date.now() % 100000 + 3)));
   const [phase, setPhase] = useState<'ready' | 'count' | 'play' | 'over'>('ready');
   const [count, setCount] = useState(3);
   const [best, setBest] = useState(0);
   const timer = useRef(0);
   const faces = useMemo(() => new Map<string, Look | undefined>([[me, profile?.look]]), [profile?.look]);
   const start = () => {
-    const w = newWorld([{ id: me, bot: false }, { id: botId(0), bot: true }, { id: botId(1), bot: true }], Date.now() % 100000 + 3);
+    const w = newWorld([{ id: me, bot: false }], Date.now() % 100000 + 3);
     world.current = w; setFrame(frameOf(w)); setPhase('count'); setCount(3); play('tap');
     let n = 3;
     const cd = () => { n--; if (n > 0) { setCount(n); play('tap'); timer.current = setTimeout(cd, 800) as unknown as number; } else { setPhase('play'); play('plant'); tick(); } };
@@ -48,38 +48,35 @@ export function Solo({ onBack, onBoard }: { onBack: () => void; onBoard: () => v
     for (const e of w.events) { if (e.e === 'eat' && e.id === me) play(e.gold ? 'gift' : 'coins'); if (e.e === 'die' && e.id === me) play('bump'); }
     setFrame(frameOf(w));
     const mine = w.snakes.find((s) => s.id === me)!;
-    if (w.over || !mine.alive) { setPhase('over'); play(standings(w)[0].id === me ? 'win' : 'harvest'); submitScore(SCORE_ID, 'all', mine.score); setBest((b) => Math.max(b, mine.score)); return; }
+    if (w.over || !mine.alive) { setPhase('over'); play(mine.score > best ? 'win' : 'harvest'); submitScore(SCORE_ID, 'all', mine.score); setBest((b) => Math.max(b, mine.score)); return; }
     timer.current = setTimeout(tick, tickMs(w.tick)) as unknown as number;
   };
   useEffect(() => () => clearTimeout(timer.current), []);
   const onSteer = (d: Dir) => { if (world.current && phase === 'play') steer(world.current, me, d); };
   useKeys(onSteer);
   const mine = frame.snakes.find((s) => s.id === me)!;
-  const alive = frame.snakes.filter((s) => s.alive).length;
   return (
     <>
-      <Header title="Snake Royale" sub={phase === 'play' ? `${alive} slithering · ${mine.score} points` : 'You against two bots'} onBack={onBack} />
+      <Header title="Snake Royale" sub={phase === 'play' ? `${mine.cells.length} long · ${mine.score} points` : 'Just you and the meadow'} onBack={onBack} />
       <div style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '0 0 8px' }}>
         <div style={{ position: 'relative' }}>
           <Arena frame={frame} faces={faces} me={me} onSteer={onSteer} />
           {phase === 'count' && <span class="on-scene-title lk-pop-in" key={count} style={{ position: 'absolute', left: 0, right: 0, top: '40%', textAlign: 'center', fontSize: '64px', lineHeight: '70px', fontWeight: 700 }}>{count}</span>}
           {phase === 'ready' && (
             <div style={{ ...card, position: 'absolute', left: '24px', right: '24px', top: '120px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <b style={{ fontSize: '20px', lineHeight: '24px', textAlign: 'center' }}>Last snake slithering wins</b>
-              <span style={note}>Tap the side of the board you want to go, swipe, or use the arrows. Blossoms grow you one, gold stars three. Walls and snakes — yours too — end your run. A point a tick, 10 a petal, 30 a star.</span>
+              <b style={{ fontSize: '20px', lineHeight: '24px', textAlign: 'center' }}>Grow as long as you can</b>
+              <span style={note}>Tap the side of the board you want to go, swipe, or use the arrows. Blossoms grow you one, gold stars three. The fence and your own tail end your run. A point a tick, 10 a blossom, 30 a star.</span>
               <button type="button" class="px-btn pink" onClick={start} style={{ height: '48px', fontSize: '18px' }}>Play</button>
               <button type="button" class="px-btn" onClick={onBoard} style={{ height: '44px', fontSize: '16px' }}>Leaderboard</button>
             </div>
           )}
           {phase === 'over' && (
-            <div style={{ ...card, position: 'absolute', left: '24px', right: '24px', top: '100px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <b style={{ fontSize: '20px', lineHeight: '24px', textAlign: 'center' }}>{standings(world.current!)[0].id === me ? 'You win!' : mine.alive ? 'Round over' : 'Out!'}</b>
-              {standings(world.current!).map((s, i) => (
-                <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 8px', background: s.id === me ? 'var(--pink-light)' : 'var(--cream-2)', boxShadow: R2 }}>
-                  <span style={{ width: '14px', height: '14px', background: SEAT_COLOURS[s.seat][0], boxShadow: 'var(--ring-2)' }} />
-                  <b style={{ flex: '1 1 auto' }}>{i + 1}. {s.id === me ? 'You' : BOT_NAMES[Number(s.id.slice(4))]}</b><span style={{ fontWeight: 700 }}>{s.score}</span>
-                </div>
-              ))}
+            <div style={{ ...card, position: 'absolute', left: '24px', right: '24px', top: '120px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <b style={{ fontSize: '20px', lineHeight: '24px', textAlign: 'center' }}>{mine.score >= best && mine.score > 0 ? 'New best!' : 'Out!'}</b>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 8px', background: 'var(--pink-light)', boxShadow: R2 }}>
+                <span style={{ width: '14px', height: '14px', background: SEAT_COLOURS[0][0], boxShadow: 'var(--ring-2)' }} />
+                <b style={{ flex: '1 1 auto' }}>{mine.cells.length} long</b><span style={{ fontWeight: 700 }}>{mine.score} points</span>
+              </div>
               {best > 0 && <span style={{ ...note, textAlign: 'center' }}>Best this sitting: {best}</span>}
               <button type="button" class="px-btn pink" onClick={start} style={{ height: '48px', fontSize: '18px' }}>Play again</button>
             </div>
