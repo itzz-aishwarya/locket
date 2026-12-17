@@ -1,4 +1,4 @@
-// Snake Royale's screens: solo (you against three bots, the sim on this phone) and the live room (waiting room,
+// Snake Royale's screens: solo (you against two bots, the sim on this phone) and the live room (waiting room,
 // countdown, the round from the host's frames, the standings). Both draw the same Arena.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Look } from '../../avatar/catalog';
@@ -29,14 +29,14 @@ export function Solo({ onBack, onBoard }: { onBack: () => void; onBoard: () => v
   const profile = useProfile(), cloud = useCloud();
   const me = cloud.me ?? 'me';
   const world = useRef<World | null>(null);
-  const [frame, setFrame] = useState(() => frameOf(newWorld([{ id: me, bot: false }, { id: botId(0), bot: true }, { id: botId(1), bot: true }, { id: botId(2), bot: true }], Date.now() % 100000 + 3)));
+  const [frame, setFrame] = useState(() => frameOf(newWorld([{ id: me, bot: false }, { id: botId(0), bot: true }, { id: botId(1), bot: true }], Date.now() % 100000 + 3)));
   const [phase, setPhase] = useState<'ready' | 'count' | 'play' | 'over'>('ready');
   const [count, setCount] = useState(3);
   const [best, setBest] = useState(0);
   const timer = useRef(0);
   const faces = useMemo(() => new Map<string, Look | undefined>([[me, profile?.look]]), [profile?.look]);
   const start = () => {
-    const w = newWorld([{ id: me, bot: false }, { id: botId(0), bot: true }, { id: botId(1), bot: true }, { id: botId(2), bot: true }], Date.now() % 100000 + 3);
+    const w = newWorld([{ id: me, bot: false }, { id: botId(0), bot: true }, { id: botId(1), bot: true }], Date.now() % 100000 + 3);
     world.current = w; setFrame(frameOf(w)); setPhase('count'); setCount(3); play('tap');
     let n = 3;
     const cd = () => { n--; if (n > 0) { setCount(n); play('tap'); timer.current = setTimeout(cd, 800) as unknown as number; } else { setPhase('play'); play('plant'); tick(); } };
@@ -58,7 +58,7 @@ export function Solo({ onBack, onBoard }: { onBack: () => void; onBoard: () => v
   const alive = frame.snakes.filter((s) => s.alive).length;
   return (
     <>
-      <Header title="Snake Royale" sub={phase === 'play' ? `${alive} slithering · ${mine.score} points` : 'You against three bots'} onBack={onBack} />
+      <Header title="Snake Royale" sub={phase === 'play' ? `${alive} slithering · ${mine.score} points` : 'You against two bots'} onBack={onBack} />
       <div style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '0 0 8px' }}>
         <div style={{ position: 'relative' }}>
           <Arena frame={frame} faces={faces} onSteer={onSteer} />
