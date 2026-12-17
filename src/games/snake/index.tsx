@@ -1,5 +1,5 @@
 // Snake Royale (decision 100): 2–4 snakes on one board, petals and gold stars to eat, last one slithering wins. Solo
-// against two bots any time; live with the circle in a room the host's phone runs (live.ts).
+// on your own any time; live with the circle in a room the host's phone runs (live.ts).
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { play } from '../../lib/sound';
 import { supabase } from '../../lib/supabase';
@@ -67,7 +67,7 @@ function Menu({ onExit, onSolo, onRoom, onBoard, say }: { onExit: () => void; on
       <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', padding: '4px 20px 16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={card}>
           <h2 style={{ margin: 0, fontSize: '20px', lineHeight: '24px' }}>Solo</h2>
-          <p style={{ ...note, margin: '6px 0 12px' }}>You against two bots. Eat blossoms to grow, dodge the fence and every tail. Points go to the circle's board.</p>
+          <p style={{ ...note, margin: '6px 0 12px' }}>Just you: eat blossoms to grow as long as you can, dodge the fence and your own tail. Points go to the circle's board.</p>
           <div style={{ display: 'flex', gap: '10px' }}>
             <button type="button" class="px-btn pink" onClick={() => { play('tap'); onSolo(); }} style={{ flex: '1 1 0', height: '52px', fontSize: '20px' }}>Play</button>
             <button type="button" class="px-btn" onClick={onBoard} style={{ height: '52px', padding: '0 16px', fontSize: '16px' }}>Board</button>
