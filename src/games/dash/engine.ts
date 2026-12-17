@@ -12,7 +12,7 @@ export const OY = VIEW_H - ROWS * T; // the level's top row starts 3 px below th
 // ---------- tiles ----------
 export const E = 0, GROUND = 1, FLOAT = 2, ONEWAY = 3, BLOCK = 4, GIFT = 5, GIFT_EMPTY = 6, HAZARD = 7, LIQUID_TOP = 8, LIQUID = 9;
 const SOLID = new Set([GROUND, FLOAT, BLOCK, GIFT, GIFT_EMPTY]);
-export type GiftKind = 'heart' | 'wand' | 'umbrella' | 'life';
+export type GiftKind = 'heart' | 'wand' | 'umbrella' | 'life' | 'star';
 export type DecorKind = 'tuft' | 'flower' | 'decor' | 'tall' | 'big' | 'signpost' | 'fence' | 'bush';
 export type EnemyKind = 'bee' | 'lemon' | 'frog';
 
@@ -28,12 +28,13 @@ export type Level = {
   enemies: { kind: EnemyKind; x: number; y: number }[];
   checkpoints: { x: number; y: number }[]; // the cell's bottom-left
   goal: { x: number; y: number }; // the cell's bottom-left (the flag's pole is at x + 8)
+  castle: { x: number; y: number }; // the castle's bottom-left (H in the map; by default a few tiles past the pole)
   start: { x: number; y: number }; // feet position
   arena: number | null; // boss levels: the arena's left edge (px)
 };
 
 const DECOR_CH: Record<string, DecorKind> = { t: 'tuft', o: 'flower', d: 'decor', T: 'tall', D: 'big', S: 'signpost', F: 'fence', u: 'bush' };
-const GIFT_CH: Record<string, GiftKind> = { '?': 'heart', W: 'wand', U: 'umbrella', '+': 'life' };
+const GIFT_CH: Record<string, GiftKind> = { '?': 'heart', W: 'wand', U: 'umbrella', '+': 'life', '*': 'star' };
 const ENEMY_CH: Record<string, EnemyKind> = { b: 'bee', l: 'lemon', f: 'frog' };
 
 export function parseLevel(def: LevelDef): Level {
@@ -41,7 +42,7 @@ export function parseLevel(def: LevelDef): Level {
   if (rows.length !== ROWS) throw new Error(`${def.id}: ${rows.length} rows`);
   const cols = Math.max(...rows.map((r) => r.length));
   const tiles = new Uint8Array(cols * ROWS);
-  const lv: Level = { def, cols, tiles, gifts: new Map(), decor: [], hearts: [], lockets: [], enemies: [], checkpoints: [], goal: { x: (cols - 4) * T, y: 9 * T }, start: { x: 2 * T, y: 9 * T }, arena: null };
+  const lv: Level = { def, cols, tiles, gifts: new Map(), decor: [], hearts: [], lockets: [], enemies: [], checkpoints: [], goal: { x: (cols - 4) * T, y: 9 * T }, castle: { x: -1, y: 9 * T }, start: { x: 2 * T, y: 9 * T }, arena: null };
   const ch = (c: number, r: number) => (r >= 0 && r < ROWS ? rows[r][c] ?? '.' : '.');
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < cols; c++) {
@@ -60,9 +61,11 @@ export function parseLevel(def: LevelDef): Level {
       else if (k === 'G') lv.goal = { x, y: y + T };
       else if (k === 'P') lv.start = { x: x + 1, y: y + T };
       else if (k === 'K') lv.arena = x;
+      else if (k === 'H') lv.castle = { x, y: y + T };
       else if (DECOR_CH[k]) lv.decor.push({ kind: DECOR_CH[k], col: c, row: r, v: (c * 7 + r * 3) % 12 });
     }
   }
+  if (lv.castle.x < 0) lv.castle = { x: lv.goal.x + 7 * T, y: lv.goal.y };
   return lv;
 }
 
@@ -82,24 +85,31 @@ const JUMP = 410, DJUMP = 350, G_UP = 950, G_DOWN = 1450, G_CUT = 2700, TERMINAL
 const COYOTE = 0.2, BUFFER = 0.15, INV = 1.8, STOMP = 250, STOMP_HI = 370;
 export const LIFE_MAX = 6, LIVES = 5, HEARTS_PER_LIFE = 25;
 
-export type Input = { left: boolean; right: boolean; jump: boolean; jumpPressed: boolean };
-export type Power = 'none' | 'wand' | 'umbrella';
+export type Input = { left: boolean; right: boolean; jump: boolean; jumpPressed: boolean; fire?: boolean };
+/** The flagpole reaches up to here (world y): leap onto it anywhere along its height (decision 103). */
+export const POLE_TOP = T;
+export type Power = 'none' | 'wand' | 'umbrella' | 'shot';
 export type Hero = {
   x: number; y: number; vx: number; vy: number; face: 1 | -1;
   onGround: boolean; coyote: number; buffer: number; jumping: boolean; extra: number;
-  power: Power; inv: number; floating: boolean; dead: number; run: number; landT: number; wasGround: boolean;
+  power: Power; inv: number; floating: boolean; dead: number; run: number; landT: number; wasGround: boolean; cool: number;
 };
 export type Enemy = { kind: EnemyKind; x: number; y: number; vx: number; vy: number; x0: number; y0: number; t: number; dir: 1 | -1; alive: boolean; onGround: boolean; state: number; timer: number; awake: boolean };
 export type Pickup = { x: number; y: number; got: boolean };
 export type PowerItem = { kind: GiftKind; x: number; y: number; t: number; got: boolean; fy: number; vy: number; rest: boolean }; // fy/vy: where it is as it pops and falls
-export type Fx = { kind: 'puff' | 'sparkle' | 'dust' | 'pop' | 'splash' | 'petal'; x: number; y: number; vx: number; vy: number; t: number; life: number; c?: string };
+export type Fx = { kind: 'puff' | 'sparkle' | 'dust' | 'pop' | 'splash' | 'petal' | 'love'; x: number; y: number; vx: number; vy: number; t: number; life: number; c?: string };
 export type Shot = { kind: 'drop' | 'bolt'; x: number; y: number; vy: number; alive: boolean };
+/** Your own shots with the Star Shot power: little stars that bounce along the ground (decision 103). */
+export type Star = { x: number; y: number; vx: number; vy: number; t: number; alive: boolean };
+/** The finish (decision 103): slide down the pole with the flag, walk into the castle, come back out with your prince or princess. */
+export type WinStage = 'slide' | 'hop' | 'walk' | 'inside' | 'out' | 'meet' | 'done';
+export type Win = { stage: WinStage; t: number; flagY: number; grab: number; bursts: number; burstT: number; mate: { x: number; vx: number; run: number } };
 export type Boss = { x: number; y: number; hp: number; max: number; name: string; state: 'wait' | 'enter' | 'hover' | 'dip' | 'rise' | 'hurt' | 'down' | 'gone'; st: number; t: number; inv: number; dropT: number; boltT: number; vx: number };
-export type Ev = 'jump' | 'djump' | 'heart' | 'locket' | 'stomp' | 'hurt' | 'die' | 'bump' | 'gift' | 'power' | 'checkpoint' | 'clear' | 'over' | 'life' | 'bossHit' | 'bossDown' | 'arena' | 'land';
+export type Ev = 'jump' | 'djump' | 'heart' | 'locket' | 'stomp' | 'hurt' | 'die' | 'bump' | 'gift' | 'power' | 'checkpoint' | 'clear' | 'over' | 'life' | 'bossHit' | 'bossDown' | 'arena' | 'land' | 'shoot' | 'door' | 'meet' | 'home';
 
 export type Run = {
   lv: Level; tiles: Uint8Array; gifts: Map<number, GiftKind>; bumped: Map<number, number>;
-  hero: Hero; enemies: Enemy[]; hearts: Pickup[]; lockets: Pickup[]; items: PowerItem[]; fx: Fx[]; shots: Shot[]; boss: Boss | null;
+  hero: Hero; enemies: Enemy[]; hearts: Pickup[]; lockets: Pickup[]; items: PowerItem[]; fx: Fx[]; shots: Shot[]; stars: Star[]; boss: Boss | null; win: Win | null;
   lives: number; heartsGot: number; heartsTotal: number; time: number; clock: number;
   check: { x: number; y: number }; checks: boolean[];
   camX: number; look: number; viewW: number; arenaLock: boolean; goalOn: boolean;
@@ -114,7 +124,7 @@ export function newRun(lv: Level): Run {
     enemies: lv.enemies.map((e) => ({ kind: e.kind, x: e.x + 2, y: e.y + 4, vx: 0, vy: 0, x0: e.x + 2, y0: e.y + 4, t: (e.x % 97) / 10, dir: -1, alive: true, onGround: false, state: 0, timer: 1 + (e.x % 50) / 50, awake: false })),
     hearts: lv.hearts.map((h) => ({ ...h, got: false })),
     lockets: lv.lockets.map((h) => ({ ...h, got: false })),
-    items: [], fx: [], shots: [],
+    items: [], fx: [], shots: [], stars: [], win: null,
     boss: lv.def.boss ? { x: 0, y: -80, hp: lv.def.boss.hp, max: lv.def.boss.hp, name: lv.def.boss.name, state: 'wait', st: 0, t: 0, inv: 0, dropT: 1, boltT: 2.5, vx: 0 } : null,
     lives: LIVES, heartsGot: 0, heartsTotal: lv.hearts.length + giftHearts, time: 0, clock: 0,
     check: { ...lv.start }, checks: lv.checkpoints.map(() => false),
@@ -125,7 +135,7 @@ export function newRun(lv: Level): Run {
   return r;
 }
 
-const newHero = (x: number, y: number): Hero => ({ x, y: y - HH, vx: 0, vy: 0, face: 1, onGround: false, coyote: 0, buffer: 0, jumping: false, extra: 0, power: 'none', inv: 0, floating: false, dead: 0, run: 0, landT: 0, wasGround: true });
+const newHero = (x: number, y: number): Hero => ({ x, y: y - HH, vx: 0, vy: 0, face: 1, onGround: false, coyote: 0, buffer: 0, jumping: false, extra: 0, power: 'none', inv: 0, floating: false, dead: 0, run: 0, landT: 0, wasGround: true, cool: 0 });
 
 const approach = (v: number, to: number, d: number) => (v < to ? Math.min(to, v + d) : Math.max(to, v - d));
 const rnd = (r: Run) => ((r.seed = (r.seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -263,9 +273,7 @@ export function step(r: Run, inp: Input, dt = DT) {
   if (r.over > 0) { r.over += dt; tickFx(r, dt); return; }
   if (r.cleared > 0) {
     r.cleared += dt;
-    // a happy little hop by the flag
-    moveHero(r, { left: false, right: false, jump: r.cleared % 0.9 < 0.3, jumpPressed: Math.abs((r.cleared % 0.9) - 0.02) < dt * 0.6 }, dt);
-    if (rnd(r) < 0.15) r.fx.push({ kind: 'sparkle', x: h.x - 16 + rnd(r) * 46, y: h.y - 10 + rnd(r) * 40, vx: 0, vy: -10, t: 0, life: 0.3 });
+    tickWin(r, dt);
     tickFx(r, dt);
     camera(r, dt);
     return;
@@ -293,6 +301,8 @@ export function step(r: Run, inp: Input, dt = DT) {
   // a puff of dust when turning on the spot
   if (h.onGround && Math.abs(h.vx) > 60 && Math.sign(h.vx) !== h.face && rnd(r) < 0.2) r.fx.push({ kind: 'dust', x: h.x + HW / 2 - 4, y: h.y + HH - 8, vx: 0, vy: -6, t: 0, life: 0.18 });
   // the wand leaves a sparkle trail
+  if (h.cool > 0) h.cool -= dt;
+  if (h.power === 'shot' && inp.fire && h.cool <= 0 && r.stars.filter((s) => s.alive).length < 2) shoot(r);
   if (h.power === 'wand' && !h.onGround && rnd(r) < 0.35) r.fx.push({ kind: 'sparkle', x: h.x + HW / 2 - 4 - h.face * 8 + (rnd(r) - 0.5) * 10, y: h.y + 14 + rnd(r) * 20, vx: 0, vy: 8, t: 0, life: 0.28 });
   for (let i = 0; i < res.bumped.length; i += 2) bump(r, res.bumped[i], res.bumped[i + 1]);
   if (res.died) { die(r); return; }
@@ -303,13 +313,12 @@ export function step(r: Run, inp: Input, dt = DT) {
   hitEnemies(r, prevBottom, inp);
   tickBoss(r, dt, prevBottom, inp);
   tickShots(r, dt);
+  tickStars(r, dt);
   checkpoints(r);
+  // the flagpole: its whole column counts, from the ground up past the top, so you can leap onto it anywhere
   if (r.goalOn) {
     const gx = r.lv.goal.x + 6;
-    if (overlap(h.x, h.y, HW, HH, gx, r.lv.goal.y - 48, 4, 48)) {
-      r.cleared = dt; h.vx = 0; r.events.push('clear');
-      for (let i = 0; i < 12; i++) r.fx.push({ kind: 'petal', x: gx, y: r.lv.goal.y - 40, vx: (rnd(r) - 0.5) * 120, vy: -60 - rnd(r) * 80, t: 0, life: 1.2, c: ['#F7B9CB', '#FFFFFF', '#FFE6A1', '#C3E8D2'][i % 4] });
-    }
+    if (overlap(h.x, h.y, HW, HH, gx, -400, 4, r.lv.goal.y + 400)) grabPole(r);
   }
   tickFx(r, dt);
   camera(r, dt);
@@ -320,6 +329,7 @@ function respawn(r: Run) {
   Object.assign(h, newHero(r.check.x, r.check.y));
   h.inv = INV;
   r.shots.length = 0;
+  r.stars.length = 0;
   r.camX = clampCam(r, h.x + HW / 2 - r.viewW / 2);
 }
 
@@ -412,7 +422,7 @@ function tickItems(r: Run, dt: number) {
     if (it.t > 0.2 && overlap(h.x, h.y, HW, HH, it.x + 2, y + 2, 12, 12)) {
       it.got = true;
       if (it.kind === 'life') { if (r.lives < LIFE_MAX) r.lives++; r.events.push('life'); }
-      else { h.power = it.kind === 'wand' ? 'wand' : 'umbrella'; if (h.power === 'wand') h.extra = 1; }
+      else { h.power = it.kind === 'wand' ? 'wand' : it.kind === 'star' ? 'shot' : 'umbrella'; if (h.power === 'wand') h.extra = 1; }
       r.events.push('power');
       for (let k = 0; k < 8; k++) r.fx.push({ kind: 'sparkle', x: it.x + 4, y: y + 4, vx: Math.cos(k * 0.8) * 60, vy: Math.sin(k * 0.8) * 60, t: 0, life: 0.45 });
     }
@@ -574,14 +584,18 @@ function tickBoss(r: Run, dt: number, prevBottom = 0, inp?: Input) {
   if (h.vy > 0 && prevBottom <= by + 10) {
     h.vy = -(inp.jump ? 400 : 320); h.jumping = inp.jump; h.y = by - HH;
     h.extra = h.power === 'wand' ? 1 : 0;
-    if (b.inv > 0) return;
-    b.hp--; b.inv = 1.2; r.shake = 0.3;
-    r.events.push('bossHit');
-    for (let k = 0; k < 5; k++) r.fx.push({ kind: 'sparkle', x: h.x + HW / 2, y: by, vx: (k - 2) * 40, vy: -40, t: 0, life: 0.4 });
-    r.shots.forEach((s) => { s.alive = false; });
-    if (b.hp <= 0) { b.state = 'down'; b.st = 0; r.events.push('bossDown'); }
-    else { b.state = 'hurt'; b.st = 0; }
+    damageBoss(r, h.x + HW / 2, by);
   } else if (b.inv <= 0) hurt(r, bx + BOSS_BOX.w / 2);
+}
+function damageBoss(r: Run, x: number, y: number) {
+  const b = r.boss;
+  if (!b || b.inv > 0) return;
+  b.hp--; b.inv = 1.2; r.shake = 0.3;
+  r.events.push('bossHit');
+  for (let k = 0; k < 5; k++) r.fx.push({ kind: 'sparkle', x, y, vx: (k - 2) * 40, vy: -40, t: 0, life: 0.4 });
+  r.shots.forEach((s) => { s.alive = false; });
+  if (b.hp <= 0) { b.state = 'down'; b.st = 0; r.events.push('bossDown'); }
+  else { b.state = 'hurt'; b.st = 0; }
 }
 export const bossFrame = (b: Boss) => (b.state === 'hurt' || b.state === 'down' || b.inv > 0.6 ? 2 : Math.floor(b.t / 0.3) % 2);
 
@@ -642,3 +656,137 @@ function camera(r: Run, dt: number) {
 
 /** Stars for a finished level: finishing, all three lockets, and beating the par time. */
 export const starsFor = (r: Run) => 1 + (r.lockets.length > 0 && r.lockets.every((l) => l.got) ? 1 : 0) + (r.time <= r.lv.def.par ? 1 : 0);
+
+// ---------- Star Shot (decision 103): tap SHOOT to throw a star that bounces along the ground ----------
+export const STAR_W = 7, STAR_H = 7;
+const STAR_VX = 230, STAR_G = 800, STAR_BOUNCE = 210, STAR_LIFE = 1.5;
+function shoot(r: Run) {
+  const h = r.hero;
+  h.cool = 0.28;
+  const x = h.face > 0 ? h.x + HW - 2 : h.x - STAR_W + 2;
+  r.stars.push({ x, y: h.y + 20, vx: STAR_VX * h.face, vy: h.onGround ? 0 : Math.min(0, h.vy * 0.2), t: 0, alive: true });
+  r.events.push('shoot');
+  r.fx.push({ kind: 'sparkle', x: x - 1, y: h.y + 17, vx: 0, vy: 0, t: 0, life: 0.15 });
+}
+function starSolid(r: Run, x: number, y: number) {
+  return SOLID.has(tileAt(r.lv, r.tiles, Math.floor(x / T), Math.floor(y / T)));
+}
+function tickStars(r: Run, dt: number) {
+  for (const s of r.stars) {
+    if (!s.alive) continue;
+    s.t += dt;
+    s.vy = Math.min(TERMINAL, s.vy + STAR_G * dt);
+    const nx = s.x + s.vx * dt;
+    const front = s.vx > 0 ? nx + STAR_W : nx;
+    if (starSolid(r, front, s.y + STAR_H / 2) || s.t > STAR_LIFE || nx < r.camX - 40 || nx > r.camX + r.viewW + 40) {
+      s.alive = false;
+      r.fx.push({ kind: 'puff', x: s.x - 4, y: s.y - 4, vx: 0, vy: 0, t: 0, life: 0.2 });
+      continue;
+    }
+    s.x = nx;
+    const ny = s.y + s.vy * dt;
+    if (s.vy > 0) {
+      const row = Math.floor((ny + STAR_H) / T);
+      const k = tileAt(r.lv, r.tiles, Math.floor((s.x + STAR_W / 2) / T), row);
+      if (standable(k) && s.y + STAR_H <= row * T + 4) { s.y = row * T - STAR_H; s.vy = -STAR_BOUNCE; }
+      else if (k === LIQUID_TOP || k === LIQUID) { s.alive = false; r.fx.push({ kind: 'splash', x: s.x - 4, y: s.y, vx: 0, vy: 0, t: 0, life: 0.25 }); continue; }
+      else s.y = ny;
+    } else if (starSolid(r, s.x + STAR_W / 2, ny)) s.vy = 0; else s.y = ny;
+    if (s.y > ROWS * T + 10) { s.alive = false; continue; }
+    for (const e of r.enemies) {
+      if (!e.alive || !overlap(s.x, s.y, STAR_W, STAR_H, e.x, e.y, ENEMY_W, ENEMY_H)) continue;
+      s.alive = false; defeat(r, e); break;
+    }
+    const b = r.boss;
+    if (s.alive && b && b.state !== 'wait' && b.state !== 'gone' && b.state !== 'down' && b.state !== 'enter'
+      && overlap(s.x, s.y, STAR_W, STAR_H, b.x + BOSS_BOX.x, b.y + BOSS_BOX.y, BOSS_BOX.w, BOSS_BOX.h)) {
+      s.alive = false;
+      damageBoss(r, s.x, s.y);
+    }
+  }
+  if (r.stars.length > 8) r.stars = r.stars.filter((s) => s.alive);
+}
+
+// ---------- the finish (decision 103): the tall pole, the slide, the castle, your prince or princess ----------
+export const CASTLE_W = 80, CASTLE_H = 96;
+export const castleDoor = (lv: Level) => lv.castle.x + CASTLE_W / 2;
+const CONFETTI = ['#F7B9CB', '#FFFFFF', '#FFE6A1', '#C3E8D2', '#C7E3F7', '#DCCBF2'];
+function burst(r: Run, x: number, y: number, n: number, speed = 90) {
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    r.fx.push({ kind: 'petal', x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed - 30, t: 0, life: 1.1, c: CONFETTI[i % CONFETTI.length] });
+  }
+  r.fx.push({ kind: 'sparkle', x: x - 4, y: y - 4, vx: 0, vy: 0, t: 0, life: 0.35 });
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.3; r.fx.push({ kind: 'sparkle', x: x - 4, y: y - 4, vx: Math.cos(a) * speed * 0.7, vy: Math.sin(a) * speed * 0.7, t: 0, life: 0.6 }); }
+}
+function grabPole(r: Run) {
+  const h = r.hero, ground = r.lv.goal.y, low = ground - HH;
+  const y = Math.max(POLE_TOP, Math.min(low, h.y));
+  const grab = Math.max(0, Math.min(1, (low - y) / (low - POLE_TOP)));
+  r.cleared = DT; r.events.push('clear');
+  h.y = y; h.vx = 0; h.vy = 0; h.face = 1; h.floating = false; h.onGround = false; h.inv = 0;
+  r.stars.forEach((s) => { s.alive = false; });
+  r.win = { stage: 'slide', t: 0, flagY: POLE_TOP + 4, grab, bursts: 1 + Math.round(grab * 4), burstT: 0.2, mate: { x: castleDoor(r.lv) - HW / 2, vx: 0, run: 0 } };
+  burst(r, r.lv.goal.x + 8, y + 10, 10, 60);
+}
+/** True while your hero is out of sight inside the castle. */
+export const heroInside = (r: Run) => r.win?.stage === 'inside';
+/** True once your prince or princess has come out to meet you. */
+export const mateOut = (r: Run) => !!r.win && (r.win.stage === 'out' || r.win.stage === 'meet' || r.win.stage === 'done');
+
+function tickWin(r: Run, dt: number) {
+  const w = r.win, h = r.hero, lv = r.lv;
+  if (!w) return;
+  w.t += dt;
+  const ground = lv.goal.y, door = castleDoor(lv), poleX = lv.goal.x + 8;
+  // fireworks over the castle: more of them the higher you grabbed the pole
+  if (w.bursts > 0 && (w.burstT -= dt) <= 0) {
+    w.bursts--; w.burstT = 0.38;
+    burst(r, lv.castle.x + 10 + rnd(r) * (CASTLE_W - 20), lv.castle.y - CASTLE_H - 4 - rnd(r) * 26, 14);
+  }
+  const walk = (o: { x: number; vx: number; run: number }, to: number, speed: number) => {
+    const d = to - o.x;
+    if (Math.abs(d) <= speed * dt) { o.x = to; o.vx = 0; return true; }
+    o.vx = Math.sign(d) * speed; o.x += o.vx * dt; o.run += speed * dt;
+    return false;
+  };
+  switch (w.stage) {
+    case 'slide': {
+      h.x = poleX - 2 - HW; h.vx = 0; h.vy = 1; h.onGround = false;
+      h.y = Math.min(ground - HH, h.y + 150 * dt);
+      w.flagY = Math.min(ground - 16, w.flagY + 150 * dt);
+      if (h.y >= ground - HH && w.flagY >= ground - 16) { w.stage = 'hop'; w.t = 0; h.onGround = true; h.vy = 0; }
+      break;
+    }
+    case 'hop':
+      if (w.t > 0.25) { h.x = poleX + 3; w.stage = 'walk'; w.t = 0; }
+      break;
+    case 'walk': {
+      h.onGround = true; h.face = 1;
+      const o = { x: h.x, vx: h.vx, run: h.run };
+      const there = walk(o, door - HW / 2, 78);
+      h.x = o.x; h.vx = o.vx; h.run = o.run;
+      if (there) { w.stage = 'inside'; w.t = 0; r.events.push('door'); }
+      break;
+    }
+    case 'inside':
+      if (w.t > 0.7) { w.stage = 'out'; w.t = 0; h.x = door - HW / 2; w.mate.x = door - HW / 2; }
+      break;
+    case 'out': {
+      // out you come together: you a step to the left, your prince or princess just beside you
+      const o = { x: h.x, vx: h.vx, run: h.run };
+      const a = walk(o, door - HW / 2 - 30, 55);
+      h.x = o.x; h.vx = o.vx; h.run = o.run; h.face = -1;
+      const b = w.t < 0.25 ? false : walk(w.mate, door - HW / 2 - 2, 55);
+      if (a && b) {
+        w.stage = 'meet'; w.t = 0; h.face = 1; r.events.push('meet');
+        r.fx.push({ kind: 'love', x: door - HW / 2 - 23, y: ground - HH - 30, vx: 0, vy: -12, t: 0, life: 1.7 });
+        burst(r, door - HW / 2 - 9, ground - HH - 14, 12, 70);
+      }
+      break;
+    }
+    case 'meet':
+      if (w.t > 1.6) { w.stage = 'done'; r.events.push('home'); }
+      break;
+  }
+}

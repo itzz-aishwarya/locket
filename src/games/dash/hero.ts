@@ -71,3 +71,26 @@ export function buildHero(look: Look): HeroFrames {
     feet: feetRow(idle[0]), skin: still.c.s2, skinEdge: still.c.s4,
   };
 }
+
+// ---------- your prince or princess (decision 103): a girl's hero is met by a prince, a boy's by a princess ----------
+const PRINCE: Look = { body: 'boy', skin: { color: 4 }, hair: { style: 2, color: 1 }, eyes: { style: 1, color: 0 }, outfit: { style: 5, color: 13 } };
+const PRINCESS: Look = { body: 'girl', skin: { color: 2 }, hair: { style: 0, color: 4 }, eyes: { style: 5, color: 4 }, outfit: { style: 4, color: 0 } };
+const CROWN = ['.K...K...K.', 'KYK.KYK.KYK', 'KYYKYYYKYYK', 'KYRYYWYYRYK', 'KYYYYYYYYYK', 'KKKKKKKKKKK'];
+const CROWN_PAL: Record<string, string> = { K: '#5A3A57', Y: '#FFD86A', R: '#E8536A', W: '#FFFFFF' };
+
+/** A gold crown sat on the top of the head in every frame (found by the highest painted row near the middle). */
+function crown(f: HTMLCanvasElement) {
+  const g = f.getContext('2d')!, d = g.getImageData(0, 0, f.width, f.height).data;
+  let top = 0;
+  find: for (let y = 0; y < f.height; y++) for (let x = 12; x < 22; x++) if (d[(y * f.width + x) * 4 + 3] > 0) { top = y; break find; }
+  const ox = 12, oy = Math.max(0, top - 3);
+  CROWN.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') { g.fillStyle = CROWN_PAL[c]; g.fillRect(ox + x, oy + y, 1, 1); } }));
+  return f;
+}
+
+/** Who comes out of the castle to meet you: a prince for a girl, a princess for a boy, crowned. */
+export function buildMate(you: Look): HeroFrames {
+  const f = buildHero(you.body === 'boy' ? PRINCESS : PRINCE);
+  [...f.idle, f.blink, ...f.run, f.jump, f.fall].forEach(crown);
+  return f;
+}
