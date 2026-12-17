@@ -98,23 +98,36 @@ export function drawFrame(g: CanvasRenderingContext2D, f: Frame | null, t: numbe
   }
 }
 
-export function Arena({ frame, faces, onSteer }: { frame: Frame | null; faces: Map<string, Look | undefined>; onSteer: (d: Dir) => void }) {
+export function Arena({ frame, faces, me, onSteer }: { frame: Frame | null; faces: Map<string, Look | undefined>; me?: string; onSteer: (d: Dir) => void }) {
   const cv = useRef<HTMLCanvasElement>(null);
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const start = useRef<{ x: number; y: number; swiped: boolean } | null>(null);
+  const latest = useRef(frame); latest.current = frame;
   useEffect(() => { const g = cv.current?.getContext('2d'); if (g) drawFrame(g, frame, performance.now()); }, [frame]);
-  const onDown = (e: PointerEvent) => { start.current = { x: e.clientX, y: e.clientY }; };
+  const onDown = (e: PointerEvent) => { start.current = { x: e.clientX, y: e.clientY, swiped: false }; };
   const onMove = (e: PointerEvent) => {
     const s = start.current;
     if (!s) return;
     const dx = e.clientX - s.x, dy = e.clientY - s.y;
     if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
     onSteer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u');
-    start.current = { x: e.clientX, y: e.clientY };
+    start.current = { x: e.clientX, y: e.clientY, swiped: true };
+  };
+  // a plain tap steers towards the tapped spot: tap to the left of your snake's head to go left, above it to go up…
+  const onUp = (e: PointerEvent) => {
+    const s = start.current; start.current = null;
+    if (!s || s.swiped) return;
+    const mine = latest.current?.snakes.find((q) => q.id === me);
+    const box = cv.current?.getBoundingClientRect();
+    if (!mine || !box) return;
+    const [hx, hy] = xy(mine.cells[0]);
+    const dx = e.clientX - box.left - (hx + 0.5) * CELL, dy = e.clientY - box.top - (hy + 0.5) * CELL;
+    if (Math.abs(dx) < CELL / 2 && Math.abs(dy) < CELL / 2) return;
+    onSteer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u');
   };
   return (
     <div style={{ position: 'relative', width: `${W}px`, height: `${H}px`, border: '6px solid #C99A62', boxShadow: 'var(--ring-4), inset 0 0 0 3px #E3BE8E, 0 8px 0 0 var(--ink)', touchAction: 'none', userSelect: 'none' }}
-      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => { start.current = null; }} onPointerCancel={() => { start.current = null; }}>
-      <canvas ref={cv} width={W} height={H} aria-label="The meadow: swipe to steer" style={{ display: 'block', width: `${W}px`, height: `${H}px`, imageRendering: 'pixelated' }} />
+      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { start.current = null; }}>
+      <canvas ref={cv} width={W} height={H} aria-label="The meadow: swipe, or tap the side you want to go" style={{ display: 'block', width: `${W}px`, height: `${H}px`, imageRendering: 'pixelated' }} />
       {frame?.snakes.filter((s) => s.alive && !s.bot).map((s) => {
         const [x, y] = xy(s.cells[0]);
         return <span key={s.id} aria-hidden="true" style={{ position: 'absolute', left: `${x * CELL - 2}px`, top: `${y * CELL - 22}px`, pointerEvents: 'none', display: 'flex' }}><Face look={faces.get(s.id)} size={26} /></span>;
@@ -123,15 +136,28 @@ export function Arena({ frame, faces, onSteer }: { frame: Frame | null; faces: M
   );
 }
 
-/** The d-pad under the arena, for thumbs that prefer buttons. */
+/** The d-pad under the arena, for thumbs that prefer buttons: big keys with pixel arrows (text arrows turn into emoji on phones). */
 export function Pad({ onSteer }: { onSteer: (d: Dir) => void }) {
-  const btn = (d: Dir, label: string, x: number, y: number, glyph: string) => (
+  const S = 56, G = 4;
+  const tri = (d: Dir) => { // a pixel-stepped triangle, 5 rows deep
+    const rows = [1, 3, 5, 7, 9];
+    return rows.map((_, i) => {
+      const k = d === 'd' || d === 'r' ? rows.length - 1 - i : i; // flip for down/right
+      const span = rows[k] * 2;
+      return d === 'u' || d === 'd'
+        ? <span key={i} style={{ display: 'block', width: `${span}px`, height: '2px', background: 'var(--ink)', margin: '0 auto' }} />
+        : <span key={i} style={{ display: 'inline-block', width: '2px', height: `${span}px`, background: 'var(--ink)', verticalAlign: 'middle' }} />;
+    });
+  };
+  const btn = (d: Dir, label: string, x: number, y: number) => (
     <button type="button" aria-label={label} onPointerDown={(e) => { e.preventDefault(); onSteer(d); }}
-      style={{ position: 'absolute', left: `${x}px`, top: `${y}px`, width: '44px', height: '44px', padding: 0, border: 0, borderRadius: 0, background: 'var(--cream)', boxShadow: 'var(--ring-2), 0 4px 0 0 var(--ink)', fontFamily: 'inherit', fontSize: '20px', fontWeight: 700, color: 'var(--ink)', touchAction: 'none' }}>{glyph}</button>
+      style={{ position: 'absolute', left: `${x}px`, top: `${y}px`, width: `${S}px`, height: `${S}px`, padding: 0, border: 0, borderRadius: 0, background: 'var(--cream)', boxShadow: 'var(--ring-2), 0 4px 0 0 var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'none', lineHeight: 0 }}>
+      <span style={{ display: 'flex', flexDirection: d === 'u' || d === 'd' ? 'column' : 'row', alignItems: 'center', justifyContent: 'center', gap: 0 }}>{tri(d)}</span>
+    </button>
   );
   return (
-    <div style={{ position: 'relative', width: '140px', height: '96px' }}>
-      {btn('u', 'Up', 48, 0, '▲')}{btn('l', 'Left', 0, 48, '◀')}{btn('r', 'Right', 96, 48, '▶')}{btn('d', 'Down', 48, 48, '▼')}
+    <div style={{ position: 'relative', width: `${S * 3 + G * 2}px`, height: `${S * 2 + G + 4}px` }} aria-label="Steering arrows">
+      {btn('u', 'Up', S + G, 0)}{btn('l', 'Left', 0, S + G)}{btn('d', 'Down', S + G, S + G)}{btn('r', 'Right', (S + G) * 2, S + G)}
     </div>
   );
 }

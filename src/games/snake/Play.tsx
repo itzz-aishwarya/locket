@@ -61,12 +61,12 @@ export function Solo({ onBack, onBoard }: { onBack: () => void; onBoard: () => v
       <Header title="Snake Royale" sub={phase === 'play' ? `${alive} slithering · ${mine.score} points` : 'You against two bots'} onBack={onBack} />
       <div style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '0 0 8px' }}>
         <div style={{ position: 'relative' }}>
-          <Arena frame={frame} faces={faces} onSteer={onSteer} />
+          <Arena frame={frame} faces={faces} me={me} onSteer={onSteer} />
           {phase === 'count' && <span class="on-scene-title lk-pop-in" key={count} style={{ position: 'absolute', left: 0, right: 0, top: '40%', textAlign: 'center', fontSize: '64px', lineHeight: '70px', fontWeight: 700 }}>{count}</span>}
           {phase === 'ready' && (
             <div style={{ ...card, position: 'absolute', left: '24px', right: '24px', top: '120px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <b style={{ fontSize: '20px', lineHeight: '24px', textAlign: 'center' }}>Last snake slithering wins</b>
-              <span style={note}>Swipe (or use the arrows) to steer. Petals grow you one, gold stars three. Walls and snakes — yours too — end your run. A point a tick, 10 a petal, 30 a star.</span>
+              <span style={note}>Tap the side of the board you want to go, swipe, or use the arrows. Blossoms grow you one, gold stars three. Walls and snakes — yours too — end your run. A point a tick, 10 a petal, 30 a star.</span>
               <button type="button" class="px-btn pink" onClick={start} style={{ height: '48px', fontSize: '18px' }}>Play</button>
               <button type="button" class="px-btn" onClick={onBoard} style={{ height: '44px', fontSize: '16px' }}>Leaderboard</button>
             </div>
@@ -180,13 +180,11 @@ export function RoomView({ room, st, acts, onExit, say }: { room: string; st: Ro
         right={<span style={{ display: 'flex', gap: '4px' }}>{st.players.map((p) => <span key={p.id} style={{ position: 'relative', display: 'flex', opacity: st.frame?.snakes.find((s) => s.id === p.id)?.alive === false ? 0.4 : 1 }}>{isBotId(p.id) ? <span style={{ width: '22px', height: '22px', background: SEAT_COLOURS[p.seat][0], boxShadow: 'var(--ring-2)' }} /> : <Face look={faces.get(p.id)} size={22} />}<ReactionBubble r={useReaction(st.react, p.id)} left={12} top={-14} /></span>)}</span>} />
       <div style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '0 0 8px' }}>
         <div style={{ position: 'relative' }}>
-          <Arena frame={st.frame} faces={faces} onSteer={(d) => acts.steer(d)} />
+          <Arena frame={st.frame} faces={faces} me={me} onSteer={(d) => acts.steer(d)} />
           {st.phase === 'countdown' && <span class="on-scene-title lk-pop-in" key={left} style={{ position: 'absolute', left: 0, right: 0, top: '40%', textAlign: 'center', fontSize: '64px', lineHeight: '70px', fontWeight: 700 }}>{left || 'GO'}</span>}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <Pad onSteer={(d) => acts.steer(d)} />
-          <ReactionBar compact onReact={(k) => { play('tap'); acts.react(k); }} />
-        </div>
+        <Pad onSteer={(d) => acts.steer(d)} />
+        <ReactionBar compact onReact={(k) => { play('tap'); acts.react(k); }} />
       </div>
     </>
   );
