@@ -10,7 +10,7 @@ import { loadScores, type ScoreRow } from '../scores';
 import { asset, piecesOf, wordsOf, worldName } from './assets';
 import type { Layout } from './Game';
 import { LEVELS, levelName } from './levels';
-import { current, fmtTime, GAME_ID, type Save, totalLockets, totalStars, unlocked } from './progress';
+import { BOARD, current, fmtTime, GAME_ID, type Save, totalLockets, totalStars, unlocked } from './progress';
 import { Btn, BUTTER, Chip, CREAM, ICON, INK, PINK, PINK_D, PINK_L, Px, raised, ring, Sprite } from './ui';
 import { themeHex } from '../../ui/theme';
 
@@ -109,7 +109,7 @@ function Board({ save, vh, onClose }: { save: Save; vh: number; onClose: () => v
   useEffect(() => {
     if (!cloud.circle) return;
     let gone = false;
-    loadScores(GAME_ID, 'all').then((r) => { if (!gone) setRows(r); }).catch(() => { if (!gone) setRows('offline'); });
+    loadScores(GAME_ID, BOARD).then((r) => { if (!gone) setRows(r); }).catch(() => { if (!gone) setRows('offline'); });
     return () => { gone = true; };
   }, [cloud.circle]);
   const mine = totalStars(save);
