@@ -16,6 +16,7 @@ export type Cloud = {
   circle?: string;
   owner?: boolean;
   invite?: string; // the circle's invite code (shown to the owner)
+  joinError?: string; // why opening an invite link didn't get this phone into the circle (shown until it works)
   members: Member[];
   latest: Record<string, number>; // per chat ('group' or a friend's id): when someone else last wrote
   unread: Record<string, number>; // per chat: how many messages from others I haven't read
@@ -88,9 +89,15 @@ export async function enterCircle(prof: Profile) {
     : await supabase.rpc('create_circle', { p_name: prof.name, p_look: prof.look });
   if (res.error) {
     if (/invite needed/.test(res.error.message)) set({ status: 'needs-invite', error: undefined });
-    else set({ status: 'error', error: /invite not found/.test(res.error.message) ? 'That invite link doesn’t work. Ask for a new one.' : /full/.test(res.error.message) ? 'The circle is full (6 people).' : res.error.message });
+    else {
+      const why = /invite not found/.test(res.error.message) ? 'That invite link doesn’t work any more. Ask for a new one.'
+        : /full/.test(res.error.message) ? 'The circle is full: it holds 6 people. Ask the friend who invited you to make room, then try again.'
+        : `Couldn’t join the circle: ${res.error.message}`;
+      set({ status: 'error', error: why, joinError: code ? why : undefined });
+    }
     return;
   }
+  set({ joinError: undefined });
   inviteUsed();
   const { data: row } = await supabase.from('members').select('circle_id').eq('user_id', cloud.me).single();
   await loadCircle(row!.circle_id);
@@ -101,6 +108,12 @@ export async function enterCircle(prof: Profile) {
 export async function ensureCircle() {
   const prof = getProfile();
   if (prof && cloud.me && !cloud.circle) await enterCircle(prof);
+}
+
+/** Tries the invite again (after the circle has made room, say). */
+export async function retryJoin() {
+  if (!cloud.me) { await connect(); return; }
+  await ensureCircle();
 }
 
 async function loadCircle(circleId: string) {

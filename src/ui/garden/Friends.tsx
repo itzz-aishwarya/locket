@@ -3,8 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../avatar/Avatar';
 import {
   type ChatMessage, claimTransfer, isOnline, loadReads, type Reads, seenBy, setViewing, watchReads, type Cloud, inviteLink, refreshMembers, loadChat, markChatSeen, type Member, photoUrl, type Reaction, sendMessage, type Standing, standings,
-  type Thread, toggleReaction, uploadPhoto, useCloud, watchChat,
-} from '../../state/cloud';
+  type Thread, toggleReaction, uploadPhoto, useCloud, watchChat, retryJoin } from '../../state/cloud';
 import { useProfile } from '../../state/profile';
 import { Coin, Digits } from '../Digits';
 import { ChallengeCard, isGameCard } from '../wrap/ChallengeCard';
@@ -406,6 +405,26 @@ export function NeedsInvite({ onClose, onCode }: { onClose: () => void; onCode: 
         <div style={{ display: 'flex', gap: '12px', marginTop: '8px', paddingBottom: '8px' }}>
           <button type="button" class="px-btn" style={{ width: '170px', height: '44px', fontSize: '16px' }} onClick={onCode}>I have a code</button>
           <button type="button" class="px-btn pink" style={{ width: '120px', height: '44px', fontSize: '16px' }} onClick={onClose}>OK</button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** Opening an invite link didn't work (the circle is full, the link is old…): say why, and let them try again. */
+export function JoinFailed({ why, onClose }: { why: string; onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const retry = async () => { setBusy(true); await retryJoin(); setBusy(false); };
+  return (
+    <>
+      <div class="lk-dim" onClick={onClose} />
+      <div class="lk-pop-in px-panel" role="alertdialog" aria-modal="true" aria-labelledby="joinfail-title" style={{ position: 'absolute', left: '20px', top: '220px', width: '350px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '16px 20px 20px' }}>
+        <img src={asset('icon_locket.png')} alt="" style={{ width: '40px', height: '40px', imageRendering: 'pixelated' }} />
+        <h2 id="joinfail-title" style={{ margin: 0, fontSize: '20px', lineHeight: '24px', fontWeight: 700 }}>Couldn’t join the circle</h2>
+        <p style={{ margin: 0, fontSize: '16px', lineHeight: '20px', fontWeight: 500, color: 'var(--ink-2)', textAlign: 'center' }}>{why}</p>
+        <div style={{ display: 'flex', gap: '12px', marginTop: '8px', paddingBottom: '8px' }}>
+          <button type="button" class="px-btn pink" disabled={busy} style={{ width: '150px', height: '44px', fontSize: '16px' }} onClick={retry}>{busy ? 'Trying…' : 'Try again'}</button>
+          <button type="button" class="px-btn" style={{ width: '120px', height: '44px', fontSize: '16px' }} onClick={onClose}>Later</button>
         </div>
       </div>
     </>
