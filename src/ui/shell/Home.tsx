@@ -7,7 +7,7 @@ import { Avatar } from '../../avatar/Avatar';
 import { anyUnread, isOnline, refreshMembers, type Thread, unreadTotal, useCloud } from '../../state/cloud';
 import { OnlineDot } from '../OnlineDot';
 import { useProfile } from '../../state/profile';
-import { Chat, CodeDialog, InviteDialog, NeedsInvite } from '../garden/Friends';
+import { Chat, CodeDialog, InviteDialog, JoinFailed, NeedsInvite } from '../garden/Friends';
 import { ICONS, Pen, PixelIcon } from '../icons';
 import { ChatList } from './ChatList';
 import { GardenPoster } from './GardenPoster';
@@ -30,6 +30,7 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, onMini, openThrea
   const [panel, setPanel] = useState<'invite' | 'code' | null>(null);
   const [toast, setToast] = useState('');
   const [inviteNoteSeen, setInviteNoteSeen] = useState(false);
+  const [joinNoteSeen, setJoinNoteSeen] = useState('');
   const [, rerender] = useState(0);
   useEffect(() => { void refreshMembers(); }, []);
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(''), 2600); };
@@ -192,6 +193,7 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, onMini, openThrea
       {tab === 'heartbeat' && viewing && <PolaroidView post={viewing} onClose={() => setPolaroid(null)} onChanged={board.reload} onReact={(k) => board.react(viewing, k)} toast={say} />}
       {panel === 'invite' && <InviteDialog onClose={() => setPanel(null)} toast={say} />}
       {panel === 'code' && <CodeDialog onClose={() => setPanel(null)} onDone={() => { setPanel(null); say(`Welcome back, ${profile?.name ?? 'friend'}!`); }} />}
+      {cloud.joinError && joinNoteSeen !== cloud.joinError && !panel && <JoinFailed why={cloud.joinError} onClose={() => setJoinNoteSeen(cloud.joinError ?? '')} />}
       {cloud.status === 'needs-invite' && !inviteNoteSeen && !panel && <NeedsInvite onClose={() => setInviteNoteSeen(true)} onCode={() => { setInviteNoteSeen(true); setPanel('code'); }} />}
       {toast && <div class="px-toast lk-pop-in" role="status">{toast}</div>}
     </div>
