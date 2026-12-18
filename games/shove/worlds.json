@@ -674,5 +674,704 @@
     "name": "Full moon"
    }
   ]
+ },
+ {
+  "name": "Cargo Bay",
+  "levels": [
+   {
+    "rows": [
+     "#######",
+     "#  .  #",
+     "# @$  #",
+     "# $####",
+     "# .# ##",
+     "# $ . #",
+     "#######"
+    ],
+    "par": 24,
+    "pushes": 6,
+    "solution": "duurrdlullddrulurddlddrr",
+    "name": "First shift"
+   },
+   {
+    "rows": [
+     "#######",
+     "##..$@#",
+     "#   # #",
+     "## #  #",
+     "# $ $ #",
+     "# .   #",
+     "#######"
+    ],
+    "par": 20,
+    "pushes": 7,
+    "solution": "lrddldldluuuddrrrdll",
+    "name": "Forklift lane"
+   },
+   {
+    "rows": [
+     "########",
+     "#. #  @#",
+     "#  .  $#",
+     "# $#  .#",
+     "#      #",
+     "#$#### #",
+     "#      #",
+     "########"
+    ],
+    "par": 21,
+    "pushes": 7,
+    "solution": "dlddrddllllluuudrulur",
+    "name": "Stack two"
+   },
+   {
+    "rows": [
+     "########",
+     "###  . #",
+     "#   .$##",
+     "# $  @ #",
+     "#  . ###",
+     "##   $ #",
+     "##     #",
+     "########"
+    ],
+    "par": 21,
+    "pushes": 7,
+    "solution": "udldddrrulldluluulurr",
+    "name": "Loading dock"
+   },
+   {
+    "rows": [
+     "########",
+     "#  . # #",
+     "#  $## #",
+     "#  @ $ #",
+     "#  #.# #",
+     "#   $# #",
+     "# .    #",
+     "########"
+    ],
+    "par": 21,
+    "pushes": 8,
+    "solution": "ldddrrudrruuulllulddd",
+    "name": "Conveyor"
+   },
+   {
+    "rows": [
+     "########",
+     "# .#####",
+     "#  #   #",
+     "#  $ $.#",
+     "#  #  $#",
+     "#  #  @#",
+     "##    .#",
+     "########"
+    ],
+    "par": 21,
+    "pushes": 8,
+    "solution": "ullulrurdddldrllluuuu",
+    "name": "Pallet puzzle"
+   },
+   {
+    "rows": [
+     "########",
+     "#. #  ##",
+     "#  #   #",
+     "#  $ #.#",
+     "#  $  @#",
+     "###   $#",
+     "#   # .#",
+     "########"
+    ],
+    "par": 20,
+    "pushes": 9,
+    "solution": "dullulldluuddrrrrdru",
+    "name": "Night shift"
+   },
+   {
+    "rows": [
+     "########",
+     "# .    #",
+     "#   $$##",
+     "#  .#  #",
+     "#      #",
+     "# .$@###",
+     "###    #",
+     "########"
+    ],
+    "par": 23,
+    "pushes": 9,
+    "solution": "uluuurrdllrrdrdlldluluu",
+    "name": "Tight corner"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "#   $ @#",
+     "### $ $#",
+     "##  # .#",
+     "##  ##.#",
+     "##   . #",
+     "########"
+    ],
+    "par": 24,
+    "pushes": 12,
+    "solution": "dduullulddrrurdlllddldrr",
+    "name": "Big order"
+   },
+   {
+    "rows": [
+     "########",
+     "# .  ###",
+     "##   $ #",
+     "##. ## #",
+     "#   #  #",
+     "# #$   #",
+     "# @$. ##",
+     "########"
+    ],
+    "par": 30,
+    "pushes": 12,
+    "solution": "rurruruullluldrddllddrruuuurul",
+    "name": "Ship it"
+   }
+  ]
+ },
+ {
+  "name": "Pirate Hold",
+  "levels": [
+   {
+    "rows": [
+     "########",
+     "#  #.  #",
+     "#  $   #",
+     "# ###  #",
+     "# . #  #",
+     "# $  $ #",
+     "# @.   #",
+     "########"
+    ],
+    "par": 26,
+    "pushes": 8,
+    "solution": "uluuurrrurrddlurulddddrdll",
+    "name": "Below deck"
+   },
+   {
+    "rows": [
+     "########",
+     "# #@.  #",
+     "# #$.$ #",
+     "# #.   #",
+     "#      #",
+     "# $#   #",
+     "#      #",
+     "########"
+    ],
+    "par": 26,
+    "pushes": 8,
+    "solution": "drddddllulurrlddrruuururul",
+    "name": "Barrel roll"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "##  $. #",
+     "###@#$ #",
+     "#  $# .#",
+     "#  .#  #",
+     "#   ####",
+     "########"
+    ],
+    "par": 33,
+    "pushes": 8,
+    "solution": "duuurrdlrrddluruulldrullldrrurrdd",
+    "name": "Gunpowder"
+   },
+   {
+    "rows": [
+     "########",
+     "#    $.#",
+     "#   ## #",
+     "# ##   #",
+     "# ##.$@#",
+     "# # # ##",
+     "# $.#  #",
+     "########"
+    ],
+    "par": 26,
+    "pushes": 9,
+    "solution": "luruullldllurrrrlldllddddr",
+    "name": "Treasure map"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "#  $   #",
+     "# ###$.#",
+     "# # #  #",
+     "#.#  ###",
+     "#   @$.#",
+     "########"
+    ],
+    "par": 39,
+    "pushes": 9,
+    "solution": "rlllluuuuurrrdrrddluruulldrurdllllulddd",
+    "name": "Rum cellar"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "# $  $ #",
+     "### ## #",
+     "# #@##.#",
+     "#  $ # #",
+     "# .. # #",
+     "########"
+    ],
+    "par": 28,
+    "pushes": 10,
+    "solution": "drdluuuuulldrurdddduuurrurdd",
+    "name": "Captain's cabin"
+   },
+   {
+    "rows": [
+     "########",
+     "#     ##",
+     "##$    #",
+     "#   #$ #",
+     "#   #  #",
+     "##@$..##",
+     "#  ##.##",
+     "########"
+    ],
+    "par": 33,
+    "pushes": 10,
+    "solution": "uururrddduuuulllddldrdrrlluurdldr",
+    "name": "Rope locker"
+   },
+   {
+    "rows": [
+     "########",
+     "#  .   #",
+     "#    $ #",
+     "#   ####",
+     "# $#####",
+     "##   ###",
+     "# .@$. #",
+     "########"
+    ],
+    "par": 26,
+    "pushes": 12,
+    "solution": "rulluuururrrdllldlluurdddd",
+    "name": "Kraken watch"
+   },
+   {
+    "rows": [
+     "########",
+     "##.    #",
+     "#    $ #",
+     "#   ## #",
+     "#  #  ##",
+     "# $#  ##",
+     "#  @$..#",
+     "########"
+    ],
+    "par": 31,
+    "pushes": 12,
+    "solution": "rrllluluuururrrrdllldludddldrrr",
+    "name": "Mutiny"
+   },
+   {
+    "rows": [
+     "########",
+     "##..#  #",
+     "#   # .#",
+     "#      #",
+     "#  $  $#",
+     "# $@   #",
+     "## #   #",
+     "########"
+    ],
+    "par": 26,
+    "pushes": 15,
+    "solution": "uuuddlldrrrdruudruullldluu",
+    "name": "Buried gold"
+   }
+  ]
+ },
+ {
+  "name": "Jungle Camp",
+  "levels": [
+   {
+    "rows": [
+     "########",
+     "#.#    #",
+     "#$ $#$ #",
+     "#@  .  #",
+     "# .  # #",
+     "#    $ #",
+     "# .    #",
+     "#  ### #",
+     "########"
+    ],
+    "par": 33,
+    "pushes": 10,
+    "solution": "udrrrrruullldduurrdrdlrddlluldrdl",
+    "name": "Base camp"
+   },
+   {
+    "rows": [
+     "########",
+     "# $  . #",
+     "# ###$ #",
+     "# #    #",
+     "#@$  . #",
+     "#    . #",
+     "# $  ###",
+     "#  .   #",
+     "########"
+    ],
+    "par": 32,
+    "pushes": 11,
+    "solution": "rddldruuurrurduruulddldllluuurrr",
+    "name": "Vine trail"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "# # $  #",
+     "#  ##$ #",
+     "#.  .  #",
+     "## #####",
+     "#  $ .##",
+     "#  @$. #",
+     "########"
+    ],
+    "par": 39,
+    "pushes": 12,
+    "solution": "rllurrlluurrrruuldrdlllluluurrdrurddrdl",
+    "name": "River crossing"
+   },
+   {
+    "rows": [
+     "########",
+     "#   #  #",
+     "# $   ##",
+     "#    ###",
+     "#  $ # #",
+     "#  #...#",
+     "#    $$#",
+     "## #.@ #",
+     "########"
+    ],
+    "par": 32,
+    "pushes": 13,
+    "solution": "udrulluuuululdddrurdddllulurrurd",
+    "name": "Supply drop"
+   },
+   {
+    "rows": [
+     "########",
+     "#  . $ #",
+     "#  @$..#",
+     "#  # # #",
+     "# $#.  #",
+     "#      #",
+     "# $#   #",
+     "#  ### #",
+     "########"
+    ],
+    "par": 42,
+    "pushes": 13,
+    "solution": "rddrruuulldrldddlllddrulurrluulurrrddrddlu",
+    "name": "Mud path"
+   },
+   {
+    "rows": [
+     "########",
+     "#.     #",
+     "#   @$.#",
+     "#$# $ .#",
+     "# #   .#",
+     "# # #  #",
+     "# #$#  #",
+     "#      #",
+     "########"
+    ],
+    "par": 35,
+    "pushes": 14,
+    "solution": "urdldrddddlluuuudrrdddlllluuuuurrrr",
+    "name": "Ancient ruins"
+   },
+   {
+    "rows": [
+     "########",
+     "#   .  #",
+     "# .$@$.#",
+     "# #   .#",
+     "# ## ###",
+     "#   $  #",
+     "# #$ ###",
+     "#      #",
+     "########"
+    ],
+    "par": 43,
+    "pushes": 14,
+    "solution": "ulldldddddrruruuuururdlllullddddrrdruuulurr",
+    "name": "Canopy"
+   },
+   {
+    "rows": [
+     "########",
+     "#   ## #",
+     "# #$ . #",
+     "#  $  ##",
+     "# $   ##",
+     "# ###  #",
+     "#..@$. #",
+     "########"
+    ],
+    "par": 43,
+    "pushes": 14,
+    "solution": "lluuurrdluluurrddrdrddllrruuullllddurrrurdd",
+    "name": "Tiger tracks"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "#  $   #",
+     "####   #",
+     "#. $ # #",
+     "#.#  # #",
+     "# .$@$.#",
+     "#      #",
+     "########"
+    ],
+    "par": 37,
+    "pushes": 15,
+    "solution": "lldludrrrrrulllurullrruuulldrrrurdddd",
+    "name": "Lost temple"
+   },
+   {
+    "rows": [
+     "########",
+     "# $  . #",
+     "#    $ #",
+     "#.# ####",
+     "#  @$. #",
+     "#      #",
+     "# $    #",
+     "#    . #",
+     "########"
+    ],
+    "par": 36,
+    "pushes": 17,
+    "solution": "uuurrrdlluldllurrrdlddrdlldluudddrrr",
+    "name": "Jungle king"
+   }
+  ]
+ },
+ {
+  "name": "Robot Factory",
+  "levels": [
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "#   $ .#",
+     "#  # #.#",
+     "#. # #$#",
+     "# . ##@#",
+     "##$$   #",
+     "##     #",
+     "########"
+    ],
+    "par": 39,
+    "pushes": 12,
+    "solution": "udddlllluuuuluurrdrrlllulddrddddrruldlu",
+    "name": "Assembly line"
+   },
+   {
+    "rows": [
+     "########",
+     "#   .  #",
+     "# .   .#",
+     "#   $#$#",
+     "# ##. @#",
+     "#  # ###",
+     "#  #$$ #",
+     "#      #",
+     "########"
+    ],
+    "par": 41,
+    "pushes": 12,
+    "solution": "udlluluurrdlldllddddrrruuuuudddddrruldluu",
+    "name": "Gear room"
+   },
+   {
+    "rows": [
+     "########",
+     "##  # .#",
+     "#  #  .#",
+     "#. #   #",
+     "#. # $ #",
+     "#$$ #  #",
+     "#@# $  #",
+     "#      #",
+     "########"
+    ],
+    "par": 38,
+    "pushes": 14,
+    "solution": "uudddrruulrddlluurrdrrdruuuuudddluulur",
+    "name": "Battery bay"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "#    $ #",
+     "#.     #",
+     "#.# $ ##",
+     "#.##  ##",
+     "#$$ #  #",
+     "#@ .   #",
+     "########"
+    ],
+    "par": 39,
+    "pushes": 15,
+    "solution": "uuddrruldludrrrruulurullluurrrdddddrdll",
+    "name": "Spare parts"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "# $  $##",
+     "# $ #  #",
+     "# . # .#",
+     "#  #  .#",
+     "# .   $#",
+     "#     @#",
+     "########"
+    ],
+    "par": 43,
+    "pushes": 15,
+    "solution": "uudlllluuluurddduuuurrdluldduurrrddddldrdru",
+    "name": "Welding"
+   },
+   {
+    "rows": [
+     "########",
+     "#  #   #",
+     "# .#  .#",
+     "# . #  #",
+     "# $    #",
+     "# @. $ #",
+     "# # $$##",
+     "###    #",
+     "########"
+    ],
+    "par": 40,
+    "pushes": 16,
+    "solution": "uudrrrrdlllddrudruuldlurulullddrurrrdruu",
+    "name": "Control room"
+   },
+   {
+    "rows": [
+     "########",
+     "#   #  #",
+     "#   #$ #",
+     "#   #  #",
+     "# @.#$ #",
+     "# $ #  #",
+     "#.. $  #",
+     "#   .  #",
+     "########"
+    ],
+    "par": 44,
+    "pushes": 16,
+    "solution": "drddrruuruuldddldlulrrruuuruulddddrddlrulllu",
+    "name": "Scrap heap"
+   },
+   {
+    "rows": [
+     "########",
+     "# ##.  #",
+     "# #  $ #",
+     "# $ .###",
+     "# ##   #",
+     "#    $ #",
+     "# .$@  #",
+     "#.     #",
+     "########"
+    ],
+    "par": 42,
+    "pushes": 17,
+    "solution": "uuuuurrdluldddrddrdllllrruuuuuddddlulluurr",
+    "name": "Test lab"
+   },
+   {
+    "rows": [
+     "########",
+     "# .##  #",
+     "# @  . #",
+     "#.$  $ #",
+     "# .##  #",
+     "###    #",
+     "# $  $##",
+     "#     ##",
+     "########"
+    ],
+    "par": 48,
+    "pushes": 20,
+    "solution": "durrrrdlddlddruuuurulllrrdddddllllurrrdruuuulllu",
+    "name": "Overclock"
+   },
+   {
+    "rows": [
+     "########",
+     "#      #",
+     "#    $$#",
+     "#    # #",
+     "# $  # #",
+     "## ##. #",
+     "#    $ #",
+     "#  ..@.#",
+     "########"
+    ],
+    "par": 51,
+    "pushes": 22,
+    "solution": "ullluuluurddddldrruluuuuurrrrddddduuuullluldddddldr",
+    "name": "Final boss"
+   }
+  ]
+ },
+ {
+  "name": "Space Dock",
+  "levels": [
+   {
+    "rows": [
+     "########",
+     "#     ##",
+     "#$.$@.##",
+     "# #   ##",
+     "#.#. # #",
+     "#  #   #",
+     "#  #$$ #",
+     "#    ###",
+     "########"
+    ],
+    "par": 56,
+    "pushes": 20,
+    "solution": "uldullddddrddrruurrdluluurullduullddddrddluuddrrruuuulur",
+    "name": "Airlock"
+   }
+  ]
  }
 ]
