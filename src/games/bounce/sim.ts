@@ -15,7 +15,7 @@ export interface Point { x: number; y: number }
 export interface Hazard { min: Point; max: Point; velocity: Point; offset: Point }
 export interface LevelDefinition { id: number; width: number; height: number; totalRings: number; spawn: Point & { diameter: 12 | 16 }; exit: Point; tiles: number[][]; hazards: Hazard[] }
 export interface InputFrame { left: boolean; right: boolean; jump: boolean }
-export type SoundCue = 'pickup' | 'pop' | 'up';
+export type SoundCue = 'pickup' | 'pop' | 'up' | 'boing';
 export type Mode = 'playing' | 'paused' | 'complete' | 'gameover' | 'won';
 export const TICK_MS = 40;
 
@@ -40,6 +40,7 @@ export class Ball {
   slide = false;
   slideCounter = 0;
   popTicks = 0;
+  squash = 0; // Locket: ticks left of the landing squash (drawing only)
   world: GameState;
   static readonly SLOPE_COLLISION = [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
@@ -745,6 +746,7 @@ export class Ball {
     return bool;
   }
   update(): void {
+    if (this.squash > 0) this.squash--;
     // (the original kept the x it started the tick at here; unused)
     let j = 0;
     let k = 0;
@@ -838,6 +840,8 @@ export class Ball {
           }
         }
         if (b > 0 || (bool1 && b < 0)) {
+          // Locket (decision 107): a squash to draw on a real landing (the rebound itself stays the original's)
+          if (Math.abs(this.vy) > 30) { this.squash = 4; this.world.events.push('boing' as SoundCue); }
           this.vy = Math.trunc((this.vy * -1) / 2);
           this.grounded = true;
           if (this.rubber && (this.input & 0x8) != 0) {
@@ -988,7 +992,7 @@ export class GameState {
         this.events.push(cue);
       },
     });
-    this.sounds = { pickup: sound('pickup'), pop: sound('pop'), up: sound('up') };
+    this.sounds = { pickup: sound('pickup'), pop: sound('pop'), up: sound('up'), boing: sound('boing') };
     this.ball = new Ball(
       level.spawn.x * 12 + 6,
       level.spawn.y * 12 + 6,

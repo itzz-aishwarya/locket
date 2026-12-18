@@ -69,7 +69,7 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
           acc -= TICK_MS;
           prev = { bx: st.ball.x, by: st.ball.y, hz: st.hazards.map((h) => ({ x: h.min.x * 12 + h.offset.x, y: h.min.y * 12 + h.offset.y })) };
           const was = { x: st.ball.x, y: st.ball.y };
-          for (const cue of step(st, input())) play(cue === 'up' ? 'coins' : cue === 'pop' ? 'bump' : 'unlock');
+          for (const cue of step(st, input())) play(cue === 'up' ? 'coins' : cue === 'pop' ? 'bump' : cue === 'boing' ? 'step' : 'unlock');
           // a respawn or a size change jumps the ball: don't ease across it
           if (Math.abs(st.ball.x - was.x) > 30 || Math.abs(st.ball.y - was.y) > 30) prev = { ...prev, bx: st.ball.x, by: st.ball.y };
           const mode = st.mode as Mode;
