@@ -122,10 +122,25 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, onMini, openThrea
           {topBar('Games')}
           <div style={{ position: 'absolute', left: 0, top: '104px', width: '390px', bottom: '84px', overflowY: 'auto', scrollbarWidth: 'none', padding: '8px 20px 28px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <span style={{ flex: 'none', fontSize: '14px', lineHeight: '18px', fontWeight: 600, color: 'var(--ink-2)' }}>Play together in your hideout</span>
+            {MINI_GAMES.filter((g) => g.META.isNew).map(({ META, Poster }) => (
+              <div key={META.id} style={{ flex: 'none', display: 'flex', flexDirection: 'column', background: 'var(--cream)', boxShadow: 'var(--ring-4), var(--block-8)' }}>
+                <div style={{ position: 'relative', borderBottom: `4px solid ${INK}`, lineHeight: 0, overflow: 'hidden' }}>
+                  <Poster />
+                  <span class="on-scene-title" style={{ position: 'absolute', left: '14px', top: '8px', fontSize: '28px', lineHeight: '32px', fontWeight: 700 }}>{metaName(META)}</span>
+                  {META.isNew && <span style={{ position: 'absolute', right: '10px', top: '10px', padding: '2px 8px', background: '#FFD86A', boxShadow: R2, fontSize: '13px', lineHeight: '18px', fontWeight: 700 }}>NEW</span>}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px 14px' }}>
+                  <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    <b style={{ fontSize: '20px', lineHeight: '24px' }}>{metaName(META)}</b>
+                    <span style={{ fontSize: '13px', lineHeight: '17px', fontWeight: 500, color: 'var(--ink-2)' }}>{metaTagline(META)}</span>
+                  </div>
+                  <button type="button" class="px-btn pink" onClick={() => onMini(META.id)} style={{ height: '44px', padding: '0 20px', fontSize: '18px' }}>Play</button>
+                </div>
+              </div>
+            ))}
             <div style={{ flex: 'none', display: 'flex', flexDirection: 'column', background: 'var(--cream)', boxShadow: 'var(--ring-4), var(--block-8)' }}>
               <div style={{ position: 'relative', borderBottom: `4px solid ${INK}`, lineHeight: 0 }}>
                 <WrapPoster />
-                <span style={{ position: 'absolute', right: '10px', top: '10px', padding: '2px 8px', background: '#FFD86A', boxShadow: R2, fontSize: '13px', lineHeight: '18px', fontWeight: 700 }}>NEW</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px 14px' }}>
                 <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -145,11 +160,12 @@ export function Home({ tab, onTab, onEditLook, onPlay, onWrap, onMini, openThrea
                 <button type="button" class="px-btn pink" onClick={onPlay} style={{ height: '44px', padding: '0 20px', fontSize: '18px' }}>Play</button>
               </div>
             </div>
-            {MINI_GAMES.map(({ META, Poster }) => (
+            {MINI_GAMES.filter((g) => !g.META.isNew).map(({ META, Poster }) => (
               <div key={META.id} style={{ flex: 'none', display: 'flex', flexDirection: 'column', background: 'var(--cream)', boxShadow: 'var(--ring-4), var(--block-8)' }}>
                 <div style={{ position: 'relative', borderBottom: `4px solid ${INK}`, lineHeight: 0, overflow: 'hidden' }}>
                   <Poster />
                   <span class="on-scene-title" style={{ position: 'absolute', left: '14px', top: '8px', fontSize: '28px', lineHeight: '32px', fontWeight: 700 }}>{metaName(META)}</span>
+                  {META.isNew && <span style={{ position: 'absolute', right: '10px', top: '10px', padding: '2px 8px', background: '#FFD86A', boxShadow: R2, fontSize: '13px', lineHeight: '18px', fontWeight: 700 }}>NEW</span>}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px 14px' }}>
                   <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: '4px' }}>
