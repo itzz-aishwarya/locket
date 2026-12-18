@@ -1,4 +1,4 @@
-// Petal Dash progress, kept on the phone (localStorage 'locket.dash.v1'): per level the best stars, the lockets ever
+// Star Dash progress, kept on the phone (localStorage 'locket.dash.v2'): per level the best stars, the lockets ever
 // found, the best time and most hearts; plus every heart ever collected. Total stars go to the circle's board.
 import { submitScore } from '../scores';
 import { LEVELS } from './levels';
@@ -6,8 +6,11 @@ import { LEVELS } from './levels';
 export type LevelSave = { stars: number; lockets: boolean[]; time: number; hearts: number };
 export type Save = { levels: Record<string, LevelSave>; hearts: number; last?: string };
 
-const KEY = 'locket.dash.v1';
+// v2 (decision 111): the levels became Super Mario Bros.' 32, so everyone starts again from 1-1 (v1 saves are left alone)
+const KEY = 'locket.dash.v2';
 export const GAME_ID = 'dash';
+/** The circle board's period: a fresh board for the new levels (decision 111; it was 'all'). */
+export const BOARD = 'v2';
 
 export function loadSave(): Save {
   try {
@@ -41,7 +44,7 @@ export function recordClear(s: Save, r: Omit<Result, 'bestTime' | 'newStars'>): 
   };
   const save: Save = { ...s, levels: { ...s.levels, [r.id]: next }, hearts: s.hearts + r.hearts, last: r.id };
   write(save);
-  submitScore(GAME_ID, 'all', totalStars(save));
+  submitScore(GAME_ID, BOARD, totalStars(save));
   return { save, res: { ...r, bestTime: !prev || r.time < prev.time, newStars: r.stars > (prev?.stars ?? 0) } };
 }
 
