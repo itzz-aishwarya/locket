@@ -10,6 +10,7 @@
 // Chunks are bottom-aligned (missing top rows are empty) and padded on the right (ground and liquid rows continue).
 import type { World } from './assets';
 import type { LevelDef } from './engine';
+import SMB11 from './smb11.json';
 
 function chunk(s: string): string[] {
   const lines = s.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -545,8 +546,9 @@ function level(world: World, n: number, name: string, pieces: Piece[], par?: num
 
 export const LEVELS: LevelDef[] = [
   // ---- World 1 · Candy Clouds: the ground world. Run, jump, bump blocks; lemons; then your first bees ----
-  // 1-1 teaches: walk, a safe pit, jump heights (pipes), the block corridor, a real pit, the staircase
-  level('candy', 1, 'First Steps', ['start', 'walk', 'safePit', 'rest', 'pipes', 'corridor', 'checkpoint', 'shot', 'gap3', 'alcove', 'rest', 'gap4', 'lockLow', 'lockLedge', 'staircase', 'end']),
+  // 1-1 is Super Mario Bros' World 1-1 (decision 109), converted from feresr/super-mario-bros by games/dash/smb11.py:
+  // the same layout in Candy Clouds' tiles, ?-blocks with hearts, the wand where the mushrooms were, the hidden 1-up
+  { id: 'candy-1', world: 'candy', name: 'Classic Road', par: 50, map: SMB11 as string[] },
   // 1-2 teaches lemons: one alone, then a pen, then lemons on a ledge; the wand surprise
   level('candy', 2, 'Lemon Lane', ['start', 'lemon', 'rest', 'lemonPen', 'corridor', 'checkpoint', 'shot', 'wand', 'lemonLedge', 'alcove', 'pipes', 'lockPillar', 'lockLedge', 'staircase', 'end']),
   // 1-3 escalates: syrup pools, the first bee over a bridge, everything from 1-1 and 1-2 together
