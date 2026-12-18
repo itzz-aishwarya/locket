@@ -72,8 +72,13 @@ export async function connect() {
     }
     inviteUsed();
     await loadCircle(row.circle_id);
-    // The server copy of my profile wins on a new phone; otherwise keep the phone's.
-    if (!getProfile()) saveProfile({ name: row.name, look: row.look as Look });
+    // The server copy of my profile wins on a new phone; otherwise the phone's wins, and the circle gets it
+    // (so someone added to the circle by hand shows their own name and look straight away)
+    const mine = getProfile();
+    if (!mine) saveProfile({ name: row.name, look: row.look as Look });
+    else if (mine.name !== row.name || JSON.stringify(mine.look) !== JSON.stringify(row.look)) {
+      void supabase.from('members').update({ name: mine.name, look: mine.look }).eq('user_id', me).then(refreshMembers);
+    }
     await pullGarden();
   } catch (e) {
     set({ status: 'error', error: (e as Error).message });
