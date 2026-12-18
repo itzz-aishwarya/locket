@@ -91,7 +91,7 @@ export async function enterCircle(prof: Profile) {
     if (/invite needed/.test(res.error.message)) set({ status: 'needs-invite', error: undefined });
     else {
       const why = /invite not found/.test(res.error.message) ? 'That invite link doesn’t work any more. Ask for a new one.'
-        : /full/.test(res.error.message) ? 'The circle is full: it holds 6 people. Ask the friend who invited you to make room, then try again.'
+        : /full/.test(res.error.message) ? 'The circle is full right now. Ask the friend who invited you to make room, then tap Try again.'
         : `Couldn’t join the circle: ${res.error.message}`;
       set({ status: 'error', error: why, joinError: code ? why : undefined });
     }
