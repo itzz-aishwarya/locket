@@ -56,7 +56,9 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
       let jump = k.jump, fire = k.fire, rainbow = !!k.rainbow;
       buttons.current.forEach((b) => { if (b === 'jump') jump = true; else if (b === 'rainbow') rainbow = true; else fire = true; });
       const jp = pressed.current; pressed.current = false;
-      return { left: k.left || dx < -0.38, right: k.right || dx > 0.38, up: k.up || dy < -0.45, down: k.down || dy > 0.45, jump: jump || jp, jumpPressed: jp, fire, rainbow };
+      // forgiving on a phone: a thumb anywhere right of the pad's centre runs forward (left needs a clearer push),
+      // and aiming up or crouching needs a firm push up or down, so running isn't lost to a wobbly thumb
+      return { left: k.left || dx < -0.22, right: k.right || dx > 0.06, up: k.up || dy < -0.5, down: k.down || dy > 0.55, jump: jump || jp, jumpPressed: jp, fire, rainbow };
     };
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -118,13 +120,13 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
   }, []);
   const sync = () => {
     const s = stick.current, b = [...buttons.current.values()], k = keys.current;
-    const n2 = { dx: s.id >= 0 ? Math.sign(Math.round(s.x * 1.3)) : (k.right ? 1 : 0) - (k.left ? 1 : 0), dy: s.id >= 0 ? Math.sign(Math.round(s.y * 1.2)) : (k.down ? 1 : 0) - (k.up ? 1 : 0), jump: k.jump || b.includes('jump'), fire: k.fire || b.includes('fire') };
+    const n2 = { dx: s.id >= 0 ? (s.x > 0.06 ? 1 : s.x < -0.22 ? -1 : 0) : (k.right ? 1 : 0) - (k.left ? 1 : 0), dy: s.id >= 0 ? (s.y > 0.55 ? 1 : s.y < -0.5 ? -1 : 0) : (k.down ? 1 : 0) - (k.up ? 1 : 0), jump: k.jump || b.includes('jump'), fire: k.fire || b.includes('fire') };
     setHeld((o) => (o.dx === n2.dx && o.dy === n2.dy && o.jump === n2.jump && o.fire === n2.fire ? o : n2));
   };
 
   // touch: where the pad and buttons are, in art px of the landscape box
   const { vw, vh, pad, s } = L;
-  const PAD = { cx: pad.l + 30, cy: vh - pad.b - 30, r: 26 };
+  const PAD = { cx: pad.l + 32, cy: vh - pad.b - 32, r: 30 };
   const JUMP = { x: vw - pad.r - 38, y: vh - pad.b - 34, w: 38, h: 34 };
   const FIRE = { x: JUMP.x - 44, y: vh - pad.b - 34, w: 38, h: 34 };
   const RAINBOW = { x: FIRE.x, y: FIRE.y - 34, w: 82, h: 24 };
