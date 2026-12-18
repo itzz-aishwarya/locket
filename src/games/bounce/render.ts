@@ -122,7 +122,12 @@ export function draw(g: CanvasRenderingContext2D, s: GameState, sc: Scene, vw: n
   } else if (b.phase === 0) {
     const d = b.ballSize === 16 ? 21 : 16;
     const look = b.vx > 8 ? 1 : b.vx < -8 ? -1 : 0, blink = clock % 3.1 < 0.12;
-    g.drawImage(ballArt(d, sc.colour, look, blink), Math.round(tw.bx * K - d / 2) + ox, Math.round(tw.by * K - d / 2) + oy);
+    // squash on landing, stretch when flying fast up or down (decision 107: it should feel bouncy)
+    const sq = b.squash > 0 ? b.squash / 4 : 0, fast = Math.min(1, Math.max(0, (Math.abs(b.vy) - 30) / 90));
+    const w = Math.round(d * (1 + 0.3 * sq - 0.12 * fast)), h = Math.round(d * (1 - 0.28 * sq + 0.16 * fast));
+    const cx = tw.bx * K, bottom = tw.by * K + d / 2;
+    g.drawImage(ballArt(d, sc.colour, look, blink), Math.round(cx - w / 2) + ox, Math.round(bottom - h) + oy, w, h);
+    if (sq > 0.5) { g.fillStyle = 'rgba(255,255,255,0.8)'; for (const s2 of [-1, 1]) { g.fillRect(Math.round(cx + s2 * (w / 2 + 2 + (1 - sq) * 6)) + ox, Math.round(bottom - 3) + oy, 2, 2); g.fillRect(Math.round(cx + s2 * (w / 2 + 5 + (1 - sq) * 8)) + ox, Math.round(bottom - 5) + oy, 1, 1); } }
   }
   for (const [im, x, y] of fronts) g.drawImage(im, x, y);
   // a little water over the ball when it's under, so it reads as submerged

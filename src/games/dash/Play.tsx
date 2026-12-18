@@ -122,6 +122,9 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
     return () => { alive = false; cancelAnimationFrame(raf); };
   }, []);
 
+  // the finish can only be skipped once your prince or princess has come out (a jump press while grabbing the pole
+  // used to skip the whole scene straight to the panel)
+  const canSkip = () => { const w = run.current.win; return !!w && (w.stage === 'meet' || w.stage === 'done'); };
   const finish = () => {
     if (finished.current) return;
     finished.current = true;
@@ -139,8 +142,8 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (key === 'ArrowLeft' || key === 'a') k.left = on;
       else if (key === 'ArrowRight' || key === 'd') k.right = on;
-      else if (key === ' ' || key === 'ArrowUp' || key === 'w' || key === 'z') { if (on && !k.jump && !e.repeat) pressed.current = true; k.jump = on; if (on && run.current.cleared > 0) finish(); }
-      else if (key === 'x' || key === 'f' || key === 'Shift' || key === 'Enter') { k.fire = on; if (on && run.current.cleared > 0) finish(); }
+      else if (key === ' ' || key === 'ArrowUp' || key === 'w' || key === 'z') { if (on && !k.jump && !e.repeat) pressed.current = true; k.jump = on; if (on && canSkip()) finish(); }
+      else if (key === 'x' || key === 'f' || key === 'Shift' || key === 'Enter') { k.fire = on; if (on && canSkip()) finish(); }
       else return false;
       return true;
     };
@@ -176,7 +179,7 @@ export function Play({ L, idx, save, onSave, onPlay, onMap, onExit }: { L: Layou
   const onDown = (e: PointerEvent) => {
     if (phaseRef.current !== 'play') return;
     e.preventDefault();
-    if (run.current.cleared > 0) { finish(); return; } // tap to skip the castle
+    if (run.current.cleared > 0) { if (canSkip()) finish(); return; } // a tap skips the rest, once they've come out to meet you
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     const z = zoneOf(e);
     touches.current.set(e.pointerId, z);
