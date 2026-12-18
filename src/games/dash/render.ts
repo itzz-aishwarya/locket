@@ -3,7 +3,7 @@
 import { type Art, CELL, drawSprite, piecesOf, skinOf, skyOf } from './assets';
 import { castleArt, CASTLE_H, CASTLE_W, drawFlag, drawPole, loveArt, shotArt, starItem } from './castle';
 import { BLOCK, bossFrame, FLOAT, GIFT, GIFT_EMPTY, GROUND, HAZARD, heroInside, HH, HW, itemY, type Level, LIQUID, LIQUID_TOP, mateOut, ONEWAY, OY, POLE_TOP, ROWS, type Run, T, VIEW_H } from './engine';
-import { FW, type HeroFrames } from './hero';
+import { blit, FW, type HeroFrames } from './hero';
 
 const tile = (g: CanvasRenderingContext2D, sheet: CanvasImageSource, [c, r]: [number, number], x: number, y: number, w = T, h = T) =>
   g.drawImage(sheet, c * T, r * T, w, h, x, y, w, h);
@@ -160,27 +160,23 @@ function drawHero(g: CanvasRenderingContext2D, r: Run, sc: Scene, cam: number, o
   if (h.inv > 0 && Math.floor(h.inv * 14) % 2 === 0) return; // flashing while you can't be hurt
   let fr: HTMLCanvasElement;
   const grounded = h.onGround || r.cleared > 0 && h.vy === 0;
-  if (grounded && Math.abs(h.vx) > 8) fr = hf.run[Math.floor(h.run / 9) % 4];
+  if (grounded && Math.abs(h.vx) > 8) fr = hf.run[Math.floor(h.run / 8) % hf.run.length];
   else if (grounded) fr = r.clock % 3.2 < 0.12 ? hf.blink : hf.idle[Math.floor(r.clock * 1.6) % 2];
   else fr = h.vy < 0 ? hf.jump : hf.fall;
   const x = Math.round(h.x + HW / 2 - FW / 2) - cam, y = Math.round(h.y + HH - hf.feet - 1) + oy;
   // a soft shadow under her feet on the ground
   if (grounded) { g.fillStyle = 'rgba(58,34,48,0.18)'; g.fillRect(x + 10, y + hf.feet + 1, 14, 1); }
+  const left = h.face < 0, front = (dx: number, w: number) => (left ? x + FW - dx - w : x + dx); // a spot in front of her, mirrored when she faces left
   if (h.floating) {
-    // the umbrella held up over her head with both hands
+    // the umbrella held up over her head
     drawSprite(g, S, piecesOf(r.lv.def.world).umbrella_open, 0, x - 1, y - 16);
-    g.fillStyle = '#B5835A'; g.fillRect(x + 17, y + 1, 1, 5);
+    g.fillStyle = '#B5835A'; g.fillRect(front(20, 1), y + 1, 1, 18);
   }
-  g.drawImage(fr, x, y);
-  if (h.floating) {
-    for (const hx of [x + 12, x + 19]) {
-      g.fillStyle = '#5A3A57'; g.fillRect(hx - 1, y + 1, 5, 5);
-      g.fillStyle = hf.skin; g.fillRect(hx, y + 2, 3, 3);
-      g.fillStyle = hf.skinEdge; g.fillRect(hx, y + 4, 3, 1);
-    }
-  } else if (h.power === 'wand') drawSprite(g, S, piecesOf(r.lv.def.world).wand, Math.floor(r.clock / 0.3) % 2, x + 24, y + 26);
-  else if (h.power === 'umbrella') drawSprite(g, S, piecesOf(r.lv.def.world).umbrella, 0, x - 6, y + 26, true);
-  else if (h.power === 'shot') g.drawImage(shotArt(r.lv.def.world, Math.floor(r.clock / 0.25) % 2), x + 25, y + 27);
+  blit(g, fr, x, y, left);
+  if (h.floating) return;
+  if (h.power === 'wand') drawSprite(g, S, piecesOf(r.lv.def.world).wand, Math.floor(r.clock / 0.3) % 2, front(21, 16), y + 24, left);
+  else if (h.power === 'umbrella') drawSprite(g, S, piecesOf(r.lv.def.world).umbrella, 0, front(-4, 16), y + 26, !left);
+  else if (h.power === 'shot') g.drawImage(shotArt(r.lv.def.world, Math.floor(r.clock / 0.25) % 2), front(22, 7), y + 30);
 }
 
 /** Your prince or princess, once they've come out of the castle to meet you. */
@@ -188,9 +184,10 @@ function drawMate(g: CanvasRenderingContext2D, r: Run, sc: Scene, cam: number, o
   const mf = sc.mate, w = r.win;
   if (!mf || !w || !mateOut(r)) return;
   const m = w.mate, ground = r.lv.goal.y;
-  const fr = Math.abs(m.vx) > 8 ? mf.run[Math.floor(m.run / 9) % 4] : r.clock % 2.7 < 0.12 ? mf.blink : mf.idle[Math.floor(r.clock * 1.6 + 0.5) % 2];
+  const fr = Math.abs(m.vx) > 8 ? mf.run[Math.floor(m.run / 8) % mf.run.length] : r.clock % 2.7 < 0.12 ? mf.blink : mf.idle[Math.floor(r.clock * 1.6 + 0.5) % 2];
   const x = Math.round(m.x + HW / 2 - FW / 2) - cam, y = Math.round(ground - mf.feet - 1) + oy;
   g.fillStyle = 'rgba(58,34,48,0.18)'; g.fillRect(x + 10, y + mf.feet + 1, 14, 1);
-  g.drawImage(fr, x, y);
+  // walking out they face the way they walk; then they turn to you (you stand to their left)
+  blit(g, fr, x, y, m.vx < -8 || (Math.abs(m.vx) <= 8 && r.hero.x < m.x));
 }
 

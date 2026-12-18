@@ -1,7 +1,7 @@
 // Draws a Color Blast frame (decision 107). Each place is pre-rendered twice: in full colour, and drained by the Gloom
 // (scenery.gloom). Every paint splash cuts a blob into a mask; the colour version shows through the mask, so the world
 // returns wherever your paint lands. The sky and the far scenery regain their colour as your painted share rises.
-import { FW, type HeroFrames } from '../dash/hero';
+import { blit, FW, type HeroFrames } from '../dash/hero';
 import { badgeArt, bossArt, burstArt, crouchFrame, drawBeam, foeArt, gunArt, inkArt, paintBlob, podArt } from './art';
 import { BLOCK, BOSS_H, BOSS_W, fh, FOE_SIZE, GOO, GROUND, LEDGE, LIFT_W, paintPct, pH, PW, ROWS, type Run, type Splat, type Stage, T, THORN } from './engine';
 import { blockTile, drawProp, gloom, gooTile, groundTile, INK, LAYER_H, LAYER_W, layerArt, ledgeTile, PAL, type Place, skyArt, spikeTile } from './scenery';
@@ -145,15 +145,16 @@ function drawPlayer(g: CanvasRenderingContext2D, r: Run, sc: Scene, cam: number,
   if (p.inv > 0 && Math.floor(p.inv * 14) % 2 === 0) return;
   const h = pH(p);
   let fr: HTMLCanvasElement;
-  if (p.crouch) fr = crouchFrame(hf);
+  if (p.crouch) fr = hf.crouch ?? crouchFrame(hf);
   else if (!p.onGround) fr = p.vy < 0 ? hf.jump : hf.fall;
-  else if (Math.abs(p.vx) > 8) fr = hf.run[Math.floor(p.run / 9) % 4];
+  else if (Math.abs(p.vx) > 8) fr = hf.run[Math.floor(p.run / 8) % hf.run.length];
   else fr = r.clock % 3.2 < 0.12 ? hf.blink : hf.idle[Math.floor(r.clock * 1.6) % 2];
   const x = Math.round(p.x + PW / 2 - FW / 2) - cam, y = Math.round(p.y + h - hf.feet - 1) + oy;
   if (p.onGround) { g.fillStyle = 'rgba(30,20,40,0.25)'; g.fillRect(x + 10, y + hf.feet + 1, 14, 1); }
-  g.drawImage(fr, x, y);
+  const facing = p.aim[0] !== 0 ? p.aim[0] : p.face;
+  blit(g, fr, x, y, facing < 0);
   const gun = gunArt(p.aim[0], p.aim[1], paints[Math.floor(r.clock * 2) % paints.length]);
-  const hx = Math.round(p.x + PW / 2 + (p.aim[0] !== 0 ? p.aim[0] : p.face) * 8) - cam, hy = Math.round(p.y + h * 0.5 + p.aim[1] * 6) + oy;
+  const hx = Math.round(p.x + PW / 2 + facing * 9) - cam, hy = Math.round(p.y + h * 0.55 + p.aim[1] * 6) + oy;
   g.drawImage(gun, hx - Math.floor(gun.width / 2), hy - Math.floor(gun.height / 2));
 }
 export { BOSS_H, BOSS_W };
