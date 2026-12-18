@@ -46,7 +46,7 @@ export function measure(): Layout {
   return { W, H, rot, winW: w, winH: h, s, vw, vh, pad };
 }
 
-function useLayout() {
+export function useLayout() {
   const [L, setL] = useState(measure);
   useEffect(() => {
     let t = 0;
