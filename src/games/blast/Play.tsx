@@ -1,23 +1,26 @@
-// Playing a Blast Run stage (decision 106): the canvas at a fixed 120 Hz, the HUD, and the controls. Touch: under the
-// left thumb an eight-way pad (run, aim up / diagonally, crouch); under the right, FIRE (hold to keep firing) and JUMP
-// (down + JUMP drops through a ledge). Keyboard: arrows or WASD to move and aim, Z / Space to jump, X / J to fire.
+// Playing a Color Blast place (decision 107): the canvas at a fixed 120 Hz, the HUD (hearts, lives, weapon, how much
+// you've painted, the Rainbow meter), and the controls. Touch: under the left thumb an eight-way pad (run, aim up or
+// diagonally, crouch); under the right, FIRE (hold to keep firing) and JUMP (down + JUMP drops through a ledge), and
+// RAINBOW once the meter is full. Keyboard: arrows / WASD, Z / Space to jump, X / J to fire, C / K for the rainbow.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { DEFAULT_LOOK } from '../../avatar/catalog';
 import { play, type Sfx } from '../../lib/sound';
 import { useProfile } from '../../state/profile';
-import { loadArt, skyOf } from '../dash/assets';
 import type { Layout } from '../dash/Game';
 import { buildHero } from '../dash/hero';
 import { Btn, BUTTER, Chip, CREAM, ICON, INK, PINK, PINK_D, Px, raised } from '../dash/ui';
 import { letterGrid, WEAPON_COLOUR } from './art';
-import { DT, type Ev, type Input, LIVES, newRun, NO_INPUT, parseStage, type Run, step, WEAPON_NAME, type Weapon } from './engine';
+import { PAL } from './scenery';
+import { DT, type Ev, HEARTS, type Input, LIVES, newRun, NO_INPUT, paintPct, parseStage, type Run, setPaints, step, WEAPON_NAME, type Weapon } from './engine';
 import { STAGES } from './levels';
 import { recordClear, type Save } from './progress';
-import { draw, prerender, type Scene } from './render';
+import { applySplats, draw, prerender, type Scene } from './render';
+
+setPaints(Object.fromEntries(Object.entries(PAL).map(([k, v]) => [k, v.paint])));
 
 type Phase = 'play' | 'paused' | 'clear' | 'over';
-type Hud = { lives: number; score: number; weapon: Weapon; boss: { name: string; hp: number; max: number } | null };
-const SFX: Partial<Record<Ev, Sfx>> = { shoot: 'tap', pop: 'shoo', die: 'bump', power: 'unlock', jump: 'step', bossDown: 'harvest', clear: 'win', arena: 'message', hit: 'push' };
+type Hud = { lives: number; hearts: number; score: number; weapon: Weapon; paint: number; meter: number; boss: { name: string; hp: number; max: number } | null };
+const SFX: Partial<Record<Ev, Sfx>> = { shoot: 'tap', pop: 'shoo', hurt: 'bump', die: 'bump', power: 'unlock', jump: 'step', bossDown: 'harvest', clear: 'win', arena: 'message', hit: 'push', rainbow: 'gift', ready: 'coins', block: 'push' };
 
 export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: number; save: Save; onSave: (s: Save) => void; onPlay: (n: number) => void; onMenu: () => void }) {
   const def = STAGES[n - 1];
@@ -32,11 +35,11 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
   const phaseRef = useRef<Phase>('play');
   const [phase, setPhaseState] = useState<Phase>('play');
   const setPhase = (p: Phase) => { phaseRef.current = p; setPhaseState(p); };
-  const [hud, setHud] = useState<Hud>({ lives: LIVES, score: 0, weapon: 'basic', boss: null });
+  const [hud, setHud] = useState<Hud>({ lives: LIVES, hearts: HEARTS, score: 0, weapon: 'basic', paint: 0, meter: 0, boss: null });
   const [result, setResult] = useState<{ score: number; best: boolean } | null>(null);
   const keys = useRef({ ...NO_INPUT });
   const stick = useRef({ id: -1, x: 0, y: 0 }); // the pad's thumb, as a direction (-1..1 each way)
-  const buttons = useRef(new Map<number, 'jump' | 'fire'>());
+  const buttons = useRef(new Map<number, 'jump' | 'fire' | 'rainbow'>());
   const pressed = useRef(false);
   const [held, setHeld] = useState({ dx: 0, dy: 0, jump: false, fire: false });
   useEffect(() => { if (scene.current) scene.current.hero = hero; }, [hero]);
@@ -45,15 +48,15 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
     let raf = 0, alive = true, last = performance.now(), acc = 0, lastHud = '', lastShot = 0;
     const r = run.current;
     r.viewW = Lr.current.vw;
-    loadArt(def.world).then((art) => { if (alive) scene.current = { art, still: prerender(st, art), hero }; }).catch(() => { /* offline */ });
+    scene.current = prerender(st, hero);
     const input = (): Input => {
       if (phaseRef.current !== 'play') { pressed.current = false; return NO_INPUT; }
       const k = keys.current, s = stick.current;
       const dx = s.id >= 0 ? s.x : 0, dy = s.id >= 0 ? s.y : 0;
-      let jump = k.jump, fire = k.fire;
-      buttons.current.forEach((b) => { if (b === 'jump') jump = true; else fire = true; });
+      let jump = k.jump, fire = k.fire, rainbow = !!k.rainbow;
+      buttons.current.forEach((b) => { if (b === 'jump') jump = true; else if (b === 'rainbow') rainbow = true; else fire = true; });
       const jp = pressed.current; pressed.current = false;
-      return { left: k.left || dx < -0.38, right: k.right || dx > 0.38, up: k.up || dy < -0.45, down: k.down || dy > 0.45, jump: jump || jp, jumpPressed: jp, fire };
+      return { left: k.left || dx < -0.38, right: k.right || dx > 0.38, up: k.up || dy < -0.45, down: k.down || dy > 0.45, jump: jump || jp, jumpPressed: jp, fire, rainbow };
     };
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -63,6 +66,7 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
           acc -= DT;
           const inp = input(); if (!first) inp.jumpPressed = false; first = false;
           step(r, inp, DT);
+          if (scene.current) applySplats(scene.current, r.splats);
         }
         for (const e of r.events) {
           if (e === 'shoot') { if (now - lastShot > 90) { play('tap'); lastShot = now; } }
@@ -73,10 +77,11 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
         r.events.length = 0;
       }
       const cv = canvas.current, g = cv?.getContext('2d');
-      if (g && cv) { if (scene.current) draw(g, r, scene.current, cv.width, cv.height); else { g.fillStyle = skyOf(def.world); g.fillRect(0, 0, cv.width, cv.height); } }
+      if (g && cv && scene.current) draw(g, r, scene.current, cv.width, cv.height);
       const b = r.boss && r.arenaLock && r.boss.state !== 'gone' ? { name: def.boss, hp: r.boss.hp, max: r.boss.max } : null;
-      const key = `${r.lives}|${r.score}|${r.p.weapon}|${b ? b.hp : '-'}`;
-      if (key !== lastHud) { lastHud = key; setHud({ lives: Math.max(0, r.lives), score: r.score, weapon: r.p.weapon, boss: b }); }
+      const pct = paintPct(r), meter = Math.floor(r.meter / 5) * 5;
+      const key = `${r.lives}|${r.p.hearts}|${r.score}|${r.p.weapon}|${b ? b.hp : '-'}|${pct}|${meter}`;
+      if (key !== lastHud) { lastHud = key; setHud({ lives: Math.max(0, r.lives), hearts: Math.max(0, r.p.hearts), score: r.score, weapon: r.p.weapon, paint: pct, meter, boss: b }); }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -97,6 +102,7 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
       else if (key === 'ArrowDown' || key === 's') k.down = on;
       else if (key === ' ' || key === 'z') { if (on && !k.jump && !e.repeat) pressed.current = true; k.jump = on; }
       else if (key === 'x' || key === 'j') k.fire = on;
+      else if (key === 'c' || key === 'k') k.rainbow = on;
       else return false;
       return true;
     };
@@ -121,6 +127,8 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
   const PAD = { cx: pad.l + 30, cy: vh - pad.b - 30, r: 26 };
   const JUMP = { x: vw - pad.r - 38, y: vh - pad.b - 34, w: 38, h: 34 };
   const FIRE = { x: JUMP.x - 44, y: vh - pad.b - 34, w: 38, h: 34 };
+  const RAINBOW = { x: FIRE.x, y: FIRE.y - 34, w: 82, h: 24 };
+  const zone = (a: { x: number; y: number }): 'jump' | 'fire' | 'rainbow' => (hud.meter >= 100 && a.y < RAINBOW.y + RAINBOW.h + 2 && a.y > RAINBOW.y - 6 ? 'rainbow' : a.x >= JUMP.x - 3 ? 'jump' : 'fire');
   const toArt = (e: PointerEvent) => { const { rot, s: sc, winW } = Lr.current; return { x: (rot ? e.clientY : e.clientX) / sc, y: (rot ? winW - e.clientX : e.clientY) / sc }; };
   const aimStick = (x: number, y: number) => { const dx = (x - PAD.cx) / PAD.r, dy = (y - PAD.cy) / PAD.r, d = Math.hypot(dx, dy); stick.current.x = d > 1 ? dx / d : dx; stick.current.y = d > 1 ? dy / d : dy; };
   const onDown = (e: PointerEvent) => {
@@ -129,7 +137,7 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     const a = toArt(e);
     if (a.x < vw * 0.45) { stick.current.id = e.pointerId; aimStick(a.x, a.y); }
-    else { const b = a.x >= JUMP.x - 3 ? 'jump' : 'fire'; buttons.current.set(e.pointerId, b); if (b === 'jump') pressed.current = true; }
+    else { const b = zone(a); buttons.current.set(e.pointerId, b); if (b === 'jump') pressed.current = true; }
     sync();
   };
   const onMove = (e: PointerEvent) => {
@@ -137,21 +145,25 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
     if (e.pointerId === stick.current.id) { aimStick(a.x, a.y); sync(); return; }
     const was = buttons.current.get(e.pointerId);
     if (!was) return;
-    const b = a.x >= JUMP.x - 3 ? 'jump' : 'fire';
+    const b = zone(a);
     if (b !== was) { buttons.current.set(e.pointerId, b); if (b === 'jump') pressed.current = true; sync(); }
   };
   const onUp = (e: PointerEvent) => { if (e.pointerId === stick.current.id) stick.current.id = -1; buttons.current.delete(e.pointerId); sync(); };
 
   const next = n < STAGES.length ? n + 1 : null;
   return (
-    <div style={{ position: 'absolute', inset: 0, background: skyOf(def.world) }}>
-      <canvas ref={canvas} aria-label={`Blast Run, stage ${n}: ${def.name}`} style={{ position: 'absolute', left: 0, top: 0, width: `${vw * s}px`, height: `${vh * s}px`, imageRendering: 'pixelated' }} />
+    <div style={{ position: 'absolute', inset: 0, background: '#2A2236' }}>
+      <canvas ref={canvas} aria-label={`Color Blast, place ${n}: ${def.name}`} style={{ position: 'absolute', left: 0, top: 0, width: `${vw * s}px`, height: `${vh * s}px`, imageRendering: 'pixelated' }} />
       <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => e.preventDefault()} style={{ position: 'absolute', inset: 0, touchAction: 'none' }} />
       <div style={{ position: 'absolute', left: 0, top: 0, width: `${vw}px`, height: `${vh}px`, transform: `scale(${s})`, transformOrigin: '0 0', pointerEvents: 'none' }}>
         <div style={{ position: 'absolute', left: `${pad.l}px`, top: `${pad.t}px`, display: 'flex', gap: '8px' }}>
-          <Chip label={`${hud.lives} lives`} style={{ gap: '2px' }}>{Array.from({ length: Math.max(LIVES, hud.lives) }, (_, i) => <Px key={`${i}${i < hud.lives}`} grid={ICON.heart} colours={{ Y: i < hud.lives ? '#FFD86A' : 'var(--shade-3)', H: i < hud.lives ? 'var(--pink-hot)' : 'var(--shade-3)', W: i < hud.lives ? '#FFC2D6' : 'var(--shade-3)' }} />)}</Chip>
+          <Chip label={`${hud.hearts} of ${HEARTS} hearts, ${hud.lives} spare lives`} style={{ gap: '2px' }}>
+            {Array.from({ length: HEARTS }, (_, i) => <Px key={`${i}${i < hud.hearts}`} grid={ICON.heart} colours={{ Y: i < hud.hearts ? '#FFD86A' : 'var(--shade-3)', H: i < hud.hearts ? 'var(--pink-hot)' : 'var(--shade-3)', W: i < hud.hearts ? '#FFC2D6' : 'var(--shade-3)' }} />)}
+            <span class="db-t" style={{ marginLeft: '2px' }}>×{hud.lives}</span>
+          </Chip>
           <Chip face={WEAPON_COLOUR[hud.weapon]} label={`weapon: ${WEAPON_NAME[hud.weapon]}`}><Px grid={letterGrid(hud.weapon)} /><span class="db-t">{WEAPON_NAME[hud.weapon]}</span></Chip>
-          <Chip label={`score ${hud.score}`}><span class="db-t" style={{ fontSize: '10px', minWidth: '30px', textAlign: 'right' }}>{hud.score}</span></Chip>
+          <Chip label={`painted ${hud.paint} percent`}><span class="db-t" style={{ color: PAL[def.place].paint[0] }}>■</span><span class="db-t">{hud.paint}%</span></Chip>
+          <Chip label={`rainbow meter ${hud.meter} percent`} style={{ gap: '1px' }}>{PAL[def.place].paint.map((c, i) => <span key={c} style={{ width: '5px', height: '6px', background: hud.meter >= (i + 1) * (100 / 6) - 0.5 ? c : 'var(--shade-3)', boxShadow: `0 0 0 1px ${INK}` }} />)}</Chip>
           {hud.boss && (
             <Chip face="#EFE6F7" label={`${hud.boss.name}: ${hud.boss.hp} of ${hud.boss.max}`}>
               <span class="db-t">{hud.boss.name}</span>
@@ -170,6 +182,11 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
           ))}
           <span style={{ position: 'absolute', left: `${PAD.r - 7 + held.dx * 9}px`, top: `${PAD.r - 7 + held.dy * 9}px`, width: '14px', height: '14px', borderRadius: '50%', background: CREAM, boxShadow: `0 0 0 2px ${INK}` }} />
         </div>
+        {hud.meter >= 100 && (
+          <div class="db-pop" aria-hidden="true" style={{ position: 'absolute', left: `${RAINBOW.x}px`, top: `${RAINBOW.y}px`, width: `${RAINBOW.w}px`, height: `${RAINBOW.h}px`, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `linear-gradient(90deg, ${PAL[def.place].paint.join(', ')})`, boxShadow: `0 -2px 0 0 ${INK}, 0 2px 0 0 ${INK}, -2px 0 0 0 ${INK}, 2px 0 0 0 ${INK}, 0 4px 0 0 ${INK}` }}>
+            <span class="db-t" style={{ color: '#FFFFFF', textShadow: `1px 0 ${INK}, -1px 0 ${INK}, 0 1px ${INK}, 0 -1px ${INK}` }}>Rainbow!</span>
+          </div>
+        )}
         <Pad x={FIRE.x} y={FIRE.y} w={FIRE.w} h={FIRE.h} gold on={held.fire}><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}><Px grid={ICON.star} /><span class="db-t" style={{ fontSize: '8px', lineHeight: '8px', fontWeight: 600 }}>Fire</span></span></Pad>
         <Pad x={JUMP.x} y={JUMP.y} w={JUMP.w} h={JUMP.h} pink on={held.jump}><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}><Px grid={ICON.up} /><span class="db-t" style={{ fontSize: '8px', lineHeight: '8px', fontWeight: 600 }}>Jump</span></span></Pad>
         {phase === 'paused' && (
@@ -177,7 +194,7 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
             <Btn pink onClick={() => { play('tap'); setPhase('play'); }} style={{ height: '18px', width: '100%' }}><Px grid={ICON.play} /><span class="db-t">Resume</span></Btn>
             <div style={{ display: 'flex', gap: '8px', width: '100%' }}>
               <Btn onClick={() => onPlay(n)} style={{ height: '16px', flex: '1 1 0' }}><Px grid={ICON.replay} /><span class="db-t">Restart</span></Btn>
-              <Btn onClick={onMenu} style={{ height: '16px', flex: '1 1 0' }}><Px grid={ICON.home} /><span class="db-t">Stages</span></Btn>
+              <Btn onClick={onMenu} style={{ height: '16px', flex: '1 1 0' }}><Px grid={ICON.home} /><span class="db-t">Places</span></Btn>
             </div>
           </Panel>
         )}
@@ -185,18 +202,19 @@ export function Play({ L, n, save, onSave, onPlay, onMenu }: { L: Layout; n: num
           <Panel title="Out of lives!">
             <span class="db-t" style={{ fontWeight: 600, color: 'var(--ink-2)' }}>Score {hud.score}</span>
             <Btn pink onClick={() => onPlay(n)} style={{ height: '18px', width: '100%' }}><Px grid={ICON.replay} /><span class="db-t">Try again</span></Btn>
-            <Btn onClick={onMenu} style={{ height: '16px', width: '100%' }}><Px grid={ICON.home} /><span class="db-t">Stages</span></Btn>
+            <Btn onClick={onMenu} style={{ height: '16px', width: '100%' }}><Px grid={ICON.home} /><span class="db-t">Places</span></Btn>
           </Panel>
         )}
         {phase === 'clear' && result && (
-          <Panel title={next ? 'Stage clear!' : 'All eight cleared!'}>
+          <Panel title={next ? 'Colour restored!' : 'The Gloom is gone!'}>
+            <span class="db-t" style={{ color: 'var(--ink-2)' }}>Painted {hud.paint}%</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span class="db-t">Score</span><span class="db-t" style={{ color: PINK_D, fontSize: '12px' }}>{result.score}</span>{result.best && <span class="db-t" style={{ color: PINK_D }}>Best!</span>}</div>
             {next !== null
-              ? <Btn pink onClick={() => onPlay(next)} style={{ height: '18px', width: '100%' }}><span class="db-t">Next stage</span><Px grid={ICON.next} /></Btn>
+              ? <Btn pink onClick={() => onPlay(next)} style={{ height: '18px', width: '100%' }}><span class="db-t">Next place</span><Px grid={ICON.next} /></Btn>
               : <Btn pink onClick={onMenu} style={{ height: '18px', width: '100%', background: BUTTER }}><span class="db-t">All done!</span></Btn>}
             <div style={{ display: 'flex', gap: '8px', width: '100%' }}>
               <Btn onClick={() => onPlay(n)} style={{ height: '16px', flex: '1 1 0' }}><Px grid={ICON.replay} /><span class="db-t">Again</span></Btn>
-              <Btn onClick={onMenu} style={{ height: '16px', flex: '1 1 0' }}><Px grid={ICON.home} /><span class="db-t">Stages</span></Btn>
+              <Btn onClick={onMenu} style={{ height: '16px', flex: '1 1 0' }}><Px grid={ICON.home} /><span class="db-t">Places</span></Btn>
             </div>
           </Panel>
         )}
