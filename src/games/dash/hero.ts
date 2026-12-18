@@ -4,11 +4,12 @@
 import type { Look } from '../../avatar/catalog';
 import { compose, type Composed } from '../../avatar/compose';
 import { SLOTS } from '../../avatar/catalog';
+import { FEET, sideFrames } from '../../avatar/side';
 
 export const FW = 34, FH = 52; // a hero frame: the avatar with 2 px of headroom
 const LEG_TOP = 42, SPLIT = 17; // legs are rows 42–49; the left leg is x < 17
 
-export type HeroFrames = { idle: HTMLCanvasElement[]; blink: HTMLCanvasElement; run: HTMLCanvasElement[]; jump: HTMLCanvasElement; fall: HTMLCanvasElement; feet: number; skin: string; skinEdge: string };
+export type HeroFrames = { idle: HTMLCanvasElement[]; blink: HTMLCanvasElement; run: HTMLCanvasElement[]; jump: HTMLCanvasElement; fall: HTMLCanvasElement; crouch?: HTMLCanvasElement; feet: number; skin: string; skinEdge: string };
 
 const canvas = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
@@ -60,7 +61,8 @@ function feetRow(c: HTMLCanvasElement) {
   return c.height - 1;
 }
 
-export function buildHero(look: Look): HeroFrames {
+/** The old front-facing hero (your avatar as drawn in the menus, posed by moving its parts). */
+export function buildFrontHero(look: Look): HeroFrames {
   const still = compose(look);
   const av = paint(still, false), avBlink = paint(still, true);
   const idle = [pose(av, 'idle', 0), pose(av, 'idle', 1)];
@@ -93,4 +95,17 @@ export function buildMate(you: Look): HeroFrames {
   const f = buildHero(you.body === 'boy' ? PRINCESS : PRINCE);
   [...f.idle, f.blink, ...f.run, f.jump, f.fall].forEach(crown);
   return f;
+}
+
+/** The games' hero (decision 108): your avatar side-on, facing right (the games mirror it to face left), with a
+ * six-frame walk, a tucked jump, a fall, a crouch, a breathing idle and a blink. */
+export function buildHero(look: Look): HeroFrames {
+  const f = sideFrames(look), still = compose(look);
+  return { idle: f.idle, blink: f.blink, run: f.run, jump: f.jump, fall: f.fall, crouch: f.crouch, feet: FEET, skin: still.c.s2, skinEdge: still.c.s4 };
+}
+
+/** Draws a frame facing right, or mirrored to face left. */
+export function blit(g: CanvasRenderingContext2D, im: CanvasImageSource & { width: number }, x: number, y: number, left: boolean) {
+  if (!left) { g.drawImage(im, x, y); return; }
+  g.save(); g.translate(x + im.width, y); g.scale(-1, 1); g.drawImage(im, 0, 0); g.restore();
 }
